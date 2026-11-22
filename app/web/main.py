@@ -139,6 +139,31 @@ def chat(request: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+@app.post("/api/chat/stream")
+def chat_stream(request: ChatRequest) -> StreamingResponse:
+    """旧版首页用的 SSE 接口：逐字回放答案。
+
+    4.13 那次 RAG 重构时这个路由被漏掉了，而 static/app.js 一直在调它——线上首页因此
+    一直返回 404。补回来，并在 scripts/final_audit.py 之外用接口冒烟测过。
+    """
+    messages = [message.model_dump() for message in request.messages]
+
+    def event_source():
+        try:
+            for event in pipeline.answer_stream(messages, mode=request.mode):
+                yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+        except ProviderError as exc:
+            yield "data: " + json.dumps({"type": "error", "detail": str(exc)}, ensure_ascii=False) + "\n\n"
+        except Exception as exc:  # 兜底：任何异常都要让前端知道，而不是静默断流
+            yield "data: " + json.dumps({"type": "error", "detail": f"服务端异常：{exc}"}, ensure_ascii=False) + "\n\n"
+
+    return StreamingResponse(
+        event_source(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 # ---------------- 论文精读 ----------------
 
 
