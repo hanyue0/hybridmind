@@ -5,7 +5,7 @@
 
 **一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
 
-> **国赛版开发中（2026-12-14，D1+D2+D3）**：语料已扩到 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；`agent` / `tools` / `graph` 已具备 DeepSeek Function Calling 多轮工具循环、9 个工具、本地引用图、Guardrails 与前端 Agent 思考过程工作台。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **国赛版开发中（2026-12-14，D1–D4）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、10 个工具、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格与 PDF 书签/字号标题树。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > 下方「实测结果」仍是**省赛版 3 篇 / 115 题**的冻结评测基线，扩容未替换原检索或判分实现，也没有改动这些数字。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -17,7 +17,7 @@
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，真人配音 + 烧入字幕 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，对应报名表七项 |
-| 代码仓库 | 本仓库 | 89 项单元测试（旧 22 + 论文 26 + D1 Agent 14 + D2 9 + D3 18） |
+| 代码仓库 | 本仓库 | 96 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7） |
 
 ## 实测结果
 
@@ -107,7 +107,7 @@ python -m app.eval.run_eval_rag --mode gated    # 证据门控（本作品）
 
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 89 项测试
+python -m unittest discover -s tests -t .   # 96 项测试
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
@@ -120,13 +120,15 @@ app/
   pipeline.py            编排：决策 → 推理 → 降级 → 记账
   corpus.py              20 篇语料清单的读取/校验/版本归并
   rag/
-    parser.py            PDF → 片段（页码、行级 bbox、章节）
+    parser.py            PDF → 片段（页码/行级 bbox/章节）+ OCR/标题树/表格
+    ocr.py               RapidOCR 扫描页识别（ONNX CPU）
+    tables.py            pdfplumber 表格 → 结构化行 + Markdown
     retriever.py         BM25 + 中文 bigram + 离线双语索引
     prompt.py            受约束 prompt
     anchor.py            确定性对齐 + 三条一致性校验
     qa.py                端到端：检索 → 门控 → 生成 → 锚点（含流式版本）
   agent/                 Function Calling、规则回退、Guardrails、证据合成、SSE 协议
-  tools/                 注册表 + 语料/图谱/Future Work/版本/GitHub/CSV 图表工具
+  tools/                 注册表 + 语料/图谱/Future Work/版本/GitHub/CSV 图表/表格工具
   graph/                 引用图、References 边抽取、PageRank/Centrality
   router/                特征、策略、学习型分类器（14/18 维）
   eval/                  判分口径、论文评测、证据指标
@@ -144,7 +146,7 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项
+tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项
 docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
 data/papers/             语料清单、PDF 与索引（PDF/译文不进 git）
 ```
@@ -168,7 +170,8 @@ data/papers/             语料清单、PDF 与索引（PDF/译文不进 git）
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」（7 条失败案例属于此类）；
 - 本地推理约 15.2 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
 - 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立独立评测集；
-- Agent 已有 Function Calling 多轮工具循环、9 个工具、Guardrails 与 `/agent` 思考过程工作台；OCR/表格/标题树、Dense 检索、Future Work 语义去重、图谱可视化、中英联动、CSV→Matplotlib 图注与 arXiv 追踪尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- Agent 已有 Function Calling 多轮工具循环、10 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格与标题树；Dense 检索、Future Work 语义去重、图谱可视化、中英联动、CSV→Matplotlib 图注与 arXiv 追踪尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- RapidOCR 在无 GPU 的笔记本上很慢：15 页扫描件实测 1040 s（约 69 s/页），得到 74 个 chunk / 31,302 字符；表格抽取对跨页/合并单元格仍会丢失结构（D4 已如实记录，D10 再补测试与展示）；
 - 官方 `1706.03762v1_img.pdf` 与 `UnderstandingDeepLearning_02_09_26_C.pdf` 原文件未找到；当前使用自生成扫描件与 2024 版 541 页长书作为替代件单独存放，不混入 20 篇语料统计。
 
 ## 许可

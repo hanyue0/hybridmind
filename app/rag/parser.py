@@ -93,6 +93,9 @@ class Paper:
     path: str
     n_pages: int
     chunks: List[Chunk] = field(default_factory=list)
+    outline: List[dict] = field(default_factory=list)
+    tables: List[dict] = field(default_factory=list)
+    ocr_pages: List[int] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -100,6 +103,9 @@ class Paper:
             "path": self.path,
             "n_pages": self.n_pages,
             "chunks": [c.to_dict() for c in self.chunks],
+            "outline": self.outline,
+            "tables": self.tables,
+            "ocr_pages": self.ocr_pages,
         }
 
     @classmethod
@@ -109,6 +115,9 @@ class Paper:
             path=d.get("path", ""),
             n_pages=int(d.get("n_pages", 0)),
             chunks=[Chunk.from_dict(c) for c in d.get("chunks", [])],
+            outline=list(d.get("outline") or []),
+            tables=list(d.get("tables") or []),
+            ocr_pages=list(d.get("ocr_pages") or []),
         )
 
 
@@ -189,21 +198,147 @@ def _union(bboxes: List[Tuple[float, float, float, float]]) -> Tuple[float, floa
     return (round(min(xs0), 2), round(min(ys0), 2), round(max(xs1), 2), round(max(ys1), 2))
 
 
+_KNOWN_HEADINGS = {
+    "abstract", "introduction", "background", "related work", "model architecture",
+    "training", "results", "discussion", "conclusion", "conclusions", "references",
+    "bibliography", "acknowledgements", "acknowledgments", "appendix", "limitations",
+    "future work", "future directions", "broader impacts", "methods", "experiments",
+    "evaluation", "preface", "contents",
+}
+_METADATA_HINTS = (
+    "@", "arxiv:", "university", "institute", "department", "google", "microsoft",
+    "facebook", "openai", "research", "laboratory", "inc.", "corporation",
+    "equal contribution", "work performed", "conference on", "proceedings",
+)
+
+
+def _outline_from_toc(doc: "pymupdf.Document") -> List[dict]:
+    entries = []
+    for level, title, page in doc.get_toc(simple=True) or []:
+        title = _normalize(str(title))
+        if title:
+            entries.append({"level": int(level), "title": title, "page": int(page), "source": "bookmark"})
+    return entries
+
+
+def _outline_from_lines(lines: List[_Line], body: float) -> List[dict]:
+    """没有 PDF 书签时，用字号/编号/常见标题名构造标题树。"""
+    candidates = [
+        line for line in lines
+        if _is_heading(line, body) and not _is_noise(line)
+        and not any(hint in line.text.lower() for hint in _METADATA_HINTS)
+    ]
+    if not candidates:
+        return []
+    largest = max(line.size for line in candidates if line.page == 1) if any(
+        line.page == 1 for line in candidates
+    ) else 0.0
+    outline: List[dict] = []
+    for line in candidates:
+        text = line.text.strip()
+        low = text.lower().strip(" .:")
+        numbered = _SECTION_RE.match(text)
+        known = low in _KNOWN_HEADINGS
+        title_line = line.page == 1 and line.size >= largest - 0.1
+        # 第一页摘要之前常混入作者/机构；只保留标题、编号与常见章节名
+        if line.page == 1 and not (title_line or numbered or known):
+            continue
+        if numbered:
+            level = min(3, numbered.group(1).count(".") + 1)
+        elif known:
+            level = 1
+        elif line.size >= body + 3.0:
+            level = 1
+        elif line.size >= body + 1.5:
+            level = 2
+        else:
+            level = 3
+        outline.append(
+            {
+                "level": level,
+                "title": text,
+                "page": line.page,
+                "bbox": list(line.bbox),
+                "source": "font",
+            }
+        )
+    return outline
+
+
+def _ocr_lines_for_page(page: "pymupdf.Page", page_no: int, dpi: int) -> List[_Line]:
+    from .ocr import ocr_page_lines
+
+    return [
+        _Line(
+            page=page_no,
+            text=str(row["text"]),
+            bbox=tuple(row["bbox"]),
+            size=10.0,
+            bold=False,
+        )
+        for row in ocr_page_lines(page, dpi=dpi)
+    ]
+
+
 def parse_pdf(
     path: str | Path,
     max_chars: int = 420,
     min_chars: int = 150,
     name: Optional[str] = None,
+    with_ocr: bool = True,
+    with_tables: bool = False,
+    ocr_dpi: int = 150,
 ) -> Paper:
     """把 PDF 解析成 Chunk 列表。
 
     分块策略：按阅读顺序累积文本，攒到 ``max_chars`` 就断开；
     遇到标题行先落盘当前块，并把它记为后续块的 ``section``；
     跨页必断（保证一个 bbox 只落在一页里）。
+
+    D4 扩展：
+    - 无文本层（< 20 字符）的页用 RapidOCR 识别，行插入原页顺序；
+    - 标题树优先读 PDF 书签，没有书签才用字号/编号启发式；
+    - 可选 pdfplumber 表格抽取；默认关闭，避免影响旧评测的解析耗时。
     """
     path = Path(path)
     doc = pymupdf.open(str(path))
     lines, body = _collect_lines(doc)
+
+    page_chars = {
+        pno + 1: len(doc[pno].get_text("text").strip()) for pno in range(doc.page_count)
+    }
+    ocr_by_page: Dict[int, List[_Line]] = {}
+    ocr_pages: List[int] = []
+    if with_ocr:
+        for page_no, char_count in page_chars.items():
+            if char_count >= 20:
+                continue
+            page_obj = doc[page_no - 1]
+            # 纯矢量空白页没有可 OCR 的图像；避免长篇书籍/插图页空转
+            if not page_obj.get_images(full=True):
+                continue
+            scanned = _ocr_lines_for_page(page_obj, page_no, ocr_dpi)
+            if scanned:
+                ocr_by_page[page_no] = scanned
+                ocr_pages.append(page_no)
+    if ocr_by_page:
+        existing: Dict[int, List[_Line]] = {}
+        for line in lines:
+            existing.setdefault(line.page, []).append(line)
+        merged: List[_Line] = []
+        for page_no in range(1, doc.page_count + 1):
+            merged.extend(existing.get(page_no, []))
+            merged.extend(ocr_by_page.get(page_no, []))
+        lines = merged
+
+    outline = _outline_from_toc(doc)
+    if not outline:
+        outline = _outline_from_lines(lines, body)
+    tables: List[dict] = []
+    if with_tables:
+        from .tables import extract_tables
+
+        tables = extract_tables(path)
     repeated = _repeated_lines(lines, doc.page_count)
 
     chunks: List[Chunk] = []
@@ -248,7 +383,15 @@ def parse_pdf(
             flush()
     flush()
 
-    paper = Paper(name=name or path.stem, path=str(path), n_pages=doc.page_count, chunks=chunks)
+    paper = Paper(
+        name=name or path.stem,
+        path=str(path),
+        n_pages=doc.page_count,
+        chunks=chunks,
+        outline=outline,
+        tables=tables,
+        ocr_pages=ocr_pages,
+    )
     doc.close()
     return paper
 

@@ -79,6 +79,8 @@ def main() -> int:
     parser.add_argument("--skip-zh", action="store_true", help="只建分块，不翻译")
     parser.add_argument("--workers", type=int, default=4, help="并发批次数（默认 4）")
     parser.add_argument("--only", default="", help="只处理 name 含该子串的论文")
+    parser.add_argument("--tables", action="store_true", help="解析时同时抽取表格（较慢）")
+    parser.add_argument("--no-ocr", action="store_true", help="关闭扫描页 OCR")
     args = parser.parse_args()
 
     root = Path(args.papers)
@@ -101,7 +103,7 @@ def main() -> int:
             paper = json.loads(cache.read_text(encoding="utf-8"))
             print(f"[{name}] 复用解析缓存：{len(paper['chunks'])} 块 / {paper['n_pages']} 页")
         else:
-            p = parse_pdf(pdf, name=name)
+            p = parse_pdf(pdf, name=name, with_ocr=not args.no_ocr, with_tables=args.tables)
             paper = p.to_dict()
             cache.write_text(json.dumps(paper, ensure_ascii=False), encoding="utf-8")
             print(f"[{name}] 解析完成：{len(paper['chunks'])} 块 / {paper['n_pages']} 页")

@@ -52,6 +52,9 @@ def make_scanned(src: Path, dest: Path, dpi: int = 150) -> int:
             image = pix.tobytes("jpeg", jpg_quality=85)
             new_page = out.new_page(width=page.rect.width, height=page.rect.height)
             new_page.insert_image(new_page.rect, stream=image)
+        toc = source.get_toc(simple=True)
+        if toc:
+            out.set_toc(toc)
         out.save(str(dest), garbage=4, deflate=True)
         return len(source)
     finally:

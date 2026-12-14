@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-14 晚（D1 + D2 + D3）
+> 更新时间：2026-12-14 晚（D1–D4）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -73,16 +73,17 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | `check_repo` | 查 GitHub stars/license/更新/README/tests/CI | 论文中自动找链接，结果进程内缓存 |
 | `csv_to_tikz` | CSV → pgfplots TikZ 代码 | 自动识别标签列/数值列，bar/line |
 | `csv_to_mermaid` | CSV → Mermaid xychart-beta | 同上，含坐标轴范围 |
+| `read_tables` | 读取论文表格（Markdown） | pdfplumber 懒抽取，可按页过滤 |
 
 Agent API：
 
 - `GET /agent`：前端 Agent 工作台（Task Plan / 工具调用 / Guardrails / 流式答案 / 证据卡片）；
-- `GET /api/agent/health`：论文数、9 个工具名、规划器模式、合成模型；
+- `GET /api/agent/health`：论文数、10 个工具名、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
 
-验证结果（2026-12-14）：`89` 项单测全绿；`/api/health`、`/`、`/paper`、`/agent`、`/api/papers` 均 200；`/api/agent/ask` 已用真实 20 篇语料和 DeepSeek Function Calling 跑通：模型自主调用 `search_corpus → list_papers → read_section`，最终回答带 `[E#]` 引用且 `guardrails.citation_valid=true`。本地浏览器已验证 `/agent` 的 Task Plan、4 次工具调用、流式答案、证据卡片、CSV→TikZ 代码块与 Guardrails 阻断。
+验证结果（2026-12-14）：`96` 项单测全绿；`/api/health`、`/`、`/paper`、`/agent`、`/api/papers` 均 200；`/api/agent/ask` 已用真实 20 篇语料和 DeepSeek Function Calling 跑通：模型自主调用 `search_corpus → list_papers → read_section`，最终回答带 `[E#]` 引用且 `guardrails.citation_valid=true`。本地浏览器已验证 `/agent` 的 Task Plan、4 次工具调用、流式答案、证据卡片、CSV→TikZ 代码块与 Guardrails 阻断。
 
 ### 2.3 D2：Function Calling 与图谱/Future Work
 
@@ -104,13 +105,25 @@ Agent API：
 - 真实调用验证：CSV→TikZ 成功生成并流式展示代码块；Attention v1/v7 差异回答引用摘要/章节；LoRA 仓库检查回答“现有证据不足以判断可复现”且引用校验通过；
 - 浏览器验证：/agent 首页、真实提问（BERT 预训练任务）、CSV→TikZ、Guardrails 阻断均通过。
 
-### 2.5 与省赛基线的边界
+### 2.5 D4：OCR、表格与标题树
+
+- 新增 `app/rag/ocr.py`：RapidOCR（ONNX Runtime CPU），对文本层 < 20 字符且含图像的页做 OCR，bbox 换算回 PDF point；
+- `parse_pdf` 支持 `with_ocr/with_tables`：OCR 行按原页顺序合并，默认 OCR 开启，表格默认关闭以免拖慢旧评测；
+- 新增 `app/rag/tables.py`：pdfplumber 抽表，输出结构化 rows + Markdown；
+- `Paper` 新增 `outline / tables / ocr_pages`；标题树优先读 PDF 书签，无书签时用字号/编号/常见章节名启发式；
+- `read_tables` 工具（第 10 个工具）支持按页读取表格；
+- `/api/paper/{name}/meta` 返回 outline/tables_count/ocr_pages；上传 PDF 时启用表格抽取；
+- 20 份语料解析缓存已刷新（chunk 数不变，仍 2670 块），补齐 outline；
+- 官方替代件：15 页扫描件逐页 OCR 完成（**74 个 chunk、31,302 字符、ocr_pages=15**）；541 页长书 2406 块、约 20.3 s（标题树来自 181 条书签，无空白页 OCR）。
+- 已知限制：CPU 上 RapidOCR 慢（单页约 40–90 s）；表格合并单元格/跨页结构会丢失；BERT 等无书签论文的标题树是启发式，需人工复核。
+
+### 2.6 与省赛基线的边界
 
 省赛 115 题评测数字（3 篇、63 页、328 块、本地 73.0% / 云端 89.6% / 门控 87.8%）**本轮未改动**：扩容只是增加国赛演示/图谱语料，没有替换原检索或判分实现。README 已注明这是省赛评测基线，避免把新增 20 篇混进旧数字。
 
-## 3. 当前缺口（D4 起继续）
+## 3. 当前缺口（D5 起继续）
 
-- 扫描件 OCR、表格、标题树、公式尚未接入（D4）；已有 OCR/长书替代件；
+- 公式 LaTeX 抽取/KaTeX 渲染与参考文献结构尚未接入（D5/D6）；OCR/表格/标题树已有基础实现；
 - Dense 混合检索 + RRF 尚未接入（M4）；
 - 引用图目前是 References 的确定性规则抽取（66 边），尚无引用含金量、跨页引用上下文与 Future Work 去重（D6/D7）；
 - CSV→Matplotlib + Caption、arXiv 追踪/推荐、论文框架生成、学术翻译尚未实现（D8/D10）；
@@ -125,7 +138,7 @@ python scripts/build_paper_index.py --workers 4
 python scripts/audit_corpus.py --require-zh
 python scripts/build_citation_graph.py
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 89 项
+python -m unittest discover -s tests -t .   # 96 项
 ```
 
 API 冒烟可在本地启动后执行：

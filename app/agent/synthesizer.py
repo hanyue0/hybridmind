@@ -255,6 +255,26 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                     text=_repo_text({"found": True, "repos": [row]}),
                     score=0.93,
                 )
+        elif tool == "read_tables":
+            paper_name = str(data.get("paper") or "")
+            for index, table in enumerate(data.get("tables") or []):
+                markdown = str(table.get("markdown") or "")
+                if not paper_name or not markdown:
+                    continue
+                page = int(table.get("page") or 0)
+                key = ("__table__", paper_name, page, index)
+                if key in seen:
+                    continue
+                seen[key] = Evidence(
+                    eid="",
+                    paper=paper_name,
+                    title=f"{paper_name} · 表格",
+                    chunk_id=f"table:{paper_name}:p{page}:{index}",
+                    page=page,
+                    section="table",
+                    text=markdown,
+                    score=0.90,
+                )
         elif tool in ("csv_to_tikz", "csv_to_mermaid"):
             code = str(data.get("code") or "")
             if not code:
@@ -306,7 +326,7 @@ def _messages(question: str, evidence: Sequence[Evidence]) -> List[dict]:
     for item in evidence:
         is_code = item.section == "generated_code" or item.chunk_id.startswith("chart:")
         text = item.text if is_code else item.text.replace("\n", " ")
-        limit = 4000 if item.section in ("generated_code", "version_diff", "citation_graph", "repository") else 1000
+        limit = 4000 if item.section in ("generated_code", "version_diff", "citation_graph", "repository", "table") else 1000
         if len(text) > limit:
             text = text[:limit] + "…"
         section = f" section={item.section}" if item.section else ""

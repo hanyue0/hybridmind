@@ -45,6 +45,7 @@ from ..tools import (
     register_data_viz_tools,
     register_insight_tools,
     register_repo_tools,
+    register_table_tools,
     register_version_tools,
 )
 
@@ -121,6 +122,7 @@ def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusInd
                 register_version_tools(registry, index)
                 register_repo_tools(registry, index)
                 register_data_viz_tools(registry)
+                register_table_tools(registry, index)
                 use_function_calling = (
                     settings.agent_planner in ("auto", "function_calling")
                     and settings.cloud_ready
@@ -383,6 +385,9 @@ def paper_meta(name: str) -> dict:
         "pages": paper.n_pages,
         "page_sizes": sizes,
         "indexed_zh": bool(store.zh_map(name)),
+        "outline": paper.outline,
+        "tables_count": len(paper.tables),
+        "ocr_pages": paper.ocr_pages,
         "chunks": [
             {"id": c.id, "page": c.page, "section": c.section, "bbox": list(c.bbox)}
             for c in paper.chunks
@@ -439,7 +444,7 @@ async def paper_upload(file: UploadFile = File(...)) -> dict:
     stem = re.sub(r"[^A-Za-z0-9_.\-]+", "_", Path(file.filename).stem)[:60] or "upload"
     target = UPLOAD_DIR / f"{stem}.pdf"
     target.write_bytes(await file.read())
-    paper = parse_pdf(target, name=stem)
+    paper = parse_pdf(target, name=stem, with_tables=True)
     (UPLOAD_DIR / f"{stem}.chunks.json").write_text(
         json.dumps(paper.to_dict(), ensure_ascii=False), encoding="utf-8"
     )
@@ -448,5 +453,8 @@ async def paper_upload(file: UploadFile = File(...)) -> dict:
         "name": stem,
         "pages": paper.n_pages,
         "chunks": len(paper.chunks),
-        "note": "已解析。中文检索需要建库（云端逐块翻译），在此之前英文提问可直接用。",
+        "outline": len(paper.outline),
+        "tables": len(paper.tables),
+        "ocr_pages": paper.ocr_pages,
+        "note": "已解析（含 OCR / 标题树 / 表格）。中文检索需要建库（云端逐块翻译），在此之前英文提问可直接用。",
     }
