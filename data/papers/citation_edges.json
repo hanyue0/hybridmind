@@ -1,6 +1,6 @@
 {
   "description": "本地 20 篇语料的语料内引用边；由 scripts/build_citation_graph.py 生成。",
-  "edge_count": 66,
+  "edge_count": 71,
   "edges": [
     {
       "source": "1810.04805",
@@ -14,7 +14,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        46
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "1907.11692",
@@ -28,7 +36,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        43
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "1907.11692",
@@ -41,7 +57,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        9
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "1910.10683",
@@ -55,7 +79,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        117
+      ],
+      "reference_pages": [
+        66
+      ],
+      "reference_labels": []
     },
     {
       "source": "1910.10683",
@@ -68,7 +100,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        25
+      ],
+      "reference_pages": [
+        59
+      ],
+      "reference_labels": []
     },
     {
       "source": "1910.10683",
@@ -81,7 +121,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        72
+      ],
+      "reference_pages": [
+        63
+      ],
+      "reference_labels": []
     },
     {
       "source": "1910.10683",
@@ -94,7 +142,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        18
+      ],
+      "reference_pages": [
+        59
+      ],
+      "reference_labels": []
     },
     {
       "source": "2002.08909",
@@ -107,7 +163,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        8
+      ],
+      "reference_pages": [
+        9
+      ],
+      "reference_labels": []
     },
     {
       "source": "2002.08909",
@@ -120,7 +184,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        20
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2002.08909",
@@ -133,7 +205,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        31
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2003.10555",
@@ -147,7 +227,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        39
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2003.10555",
@@ -160,7 +248,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        10
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2003.10555",
@@ -171,9 +267,17 @@
       "target_papers": [
         "roberta_1907.11692"
       ],
-      "evidence": "arxiv",
+      "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        22
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.04906",
@@ -186,7 +290,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        7
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.04906",
@@ -199,7 +311,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        32
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.04906",
@@ -212,7 +332,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        11
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.04906",
@@ -225,7 +353,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        24
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.04906",
@@ -238,7 +374,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        16
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.05150",
@@ -252,7 +396,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        43
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.05150",
@@ -265,7 +417,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        6
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.05150",
@@ -278,7 +438,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        23
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2004.05150",
@@ -291,7 +459,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        34
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2005.11401",
@@ -305,7 +481,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        58
+      ],
+      "reference_pages": [
+        15
+      ],
+      "reference_labels": [
+        "58"
+      ]
     },
     {
       "source": "2005.11401",
@@ -318,7 +504,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        8
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": [
+        "8"
+      ]
     },
     {
       "source": "2005.11401",
@@ -331,7 +527,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        51
+      ],
+      "reference_pages": [
+        14
+      ],
+      "reference_labels": [
+        "51"
+      ]
     },
     {
       "source": "2005.11401",
@@ -344,7 +550,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        20
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": [
+        "20"
+      ]
     },
     {
       "source": "2005.11401",
@@ -357,7 +573,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        26
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": [
+        "26"
+      ]
     },
     {
       "source": "2005.14165",
@@ -371,7 +597,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        134
+      ],
+      "reference_pages": [
+        74
+      ],
+      "reference_labels": [
+        "VSP+17"
+      ]
     },
     {
       "source": "2005.14165",
@@ -384,7 +620,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        20
+      ],
+      "reference_pages": [
+        68
+      ],
+      "reference_labels": [
+        "DCLT18"
+      ]
     },
     {
       "source": "2005.14165",
@@ -397,7 +643,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        74
+      ],
+      "reference_pages": [
+        71
+      ],
+      "reference_labels": [
+        "LOG+19"
+      ]
     },
     {
       "source": "2005.14165",
@@ -410,7 +666,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        116
+      ],
+      "reference_pages": [
+        73
+      ],
+      "reference_labels": [
+        "RSR+19"
+      ]
     },
     {
       "source": "2005.14165",
@@ -423,7 +689,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        33
+      ],
+      "reference_pages": [
+        69
+      ],
+      "reference_labels": [
+        "GLT+20"
+      ]
     },
     {
       "source": "2005.14165",
@@ -436,7 +712,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        75
+      ],
+      "reference_pages": [
+        71
+      ],
+      "reference_labels": [
+        "LPP+20"
+      ]
     },
     {
       "source": "2007.01282",
@@ -449,7 +735,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        1
+      ],
+      "reference_pages": [
+        5
+      ],
+      "reference_labels": []
     },
     {
       "source": "2007.01282",
@@ -462,7 +756,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        15
+      ],
+      "reference_pages": [
+        6
+      ],
+      "reference_labels": []
     },
     {
       "source": "2007.01282",
@@ -475,7 +777,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        1
+      ],
+      "reference_pages": [
+        5
+      ],
+      "reference_labels": []
     },
     {
       "source": "2007.01282",
@@ -488,7 +798,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        1
+      ],
+      "reference_pages": [
+        5
+      ],
+      "reference_labels": []
     },
     {
       "source": "2007.01282",
@@ -499,9 +817,17 @@
       "target_papers": [
         "rag_2005.11401"
       ],
-      "evidence": "arxiv",
+      "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        8
+      ],
+      "reference_pages": [
+        6
+      ],
+      "reference_labels": []
     },
     {
       "source": "2007.01282",
@@ -514,7 +840,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        1
+      ],
+      "reference_pages": [
+        5
+      ],
+      "reference_labels": []
     },
     {
       "source": "2106.09685",
@@ -528,7 +862,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        52
+      ],
+      "reference_pages": [
+        16
+      ],
+      "reference_labels": []
     },
     {
       "source": "2106.09685",
@@ -539,9 +881,18 @@
       "target_papers": [
         "bert_1810.04805"
       ],
-      "evidence": "arxiv,title",
+      "evidence": "arxiv,title,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        12,
+        13
+      ],
+      "reference_pages": [
+        13
+      ],
+      "reference_labels": []
     },
     {
       "source": "2106.09685",
@@ -554,7 +905,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        35
+      ],
+      "reference_pages": [
+        15
+      ],
+      "reference_labels": []
     },
     {
       "source": "2106.09685",
@@ -567,7 +926,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        7
+      ],
+      "reference_pages": [
+        13
+      ],
+      "reference_labels": []
     },
     {
       "source": "2201.11903",
@@ -580,7 +947,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        17
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2201.11903",
@@ -593,7 +968,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        51
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2201.11903",
@@ -606,7 +989,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        8
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2205.14135",
@@ -620,7 +1011,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        82
+      ],
+      "reference_pages": [
+        15
+      ],
+      "reference_labels": [
+        "82"
+      ]
     },
     {
       "source": "2205.14135",
@@ -633,7 +1034,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        22
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": [
+        "22"
+      ]
     },
     {
       "source": "2205.14135",
@@ -646,7 +1057,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        56
+      ],
+      "reference_pages": [
+        14
+      ],
+      "reference_labels": [
+        "56"
+      ]
     },
     {
       "source": "2205.14135",
@@ -659,7 +1080,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        3
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": [
+        "3"
+      ]
     },
     {
       "source": "2205.14135",
@@ -672,7 +1103,38 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        5
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": [
+        "5"
+      ]
+    },
+    {
+      "source": "2210.03629",
+      "target": "2005.11401",
+      "source_papers": [
+        "react_2210.03629"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        18
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2210.03629",
@@ -685,7 +1147,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        5
+      ],
+      "reference_pages": [
+        10
+      ],
+      "reference_labels": []
     },
     {
       "source": "2210.03629",
@@ -698,7 +1168,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        34
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2302.13971",
@@ -712,7 +1190,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        76
+      ],
+      "reference_pages": [
+        15
+      ],
+      "reference_labels": []
     },
     {
       "source": "2302.13971",
@@ -725,7 +1211,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        20
+      ],
+      "reference_pages": [
+        13
+      ],
+      "reference_labels": []
     },
     {
       "source": "2302.13971",
@@ -738,7 +1232,36 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        60
+      ],
+      "reference_pages": [
+        15
+      ],
+      "reference_labels": []
+    },
+    {
+      "source": "2302.13971",
+      "target": "2005.14165",
+      "source_papers": [
+        "llama_2302.13971"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        9
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2302.13971",
@@ -749,9 +1272,60 @@
       "target_papers": [
         "flashattention_2205.14135"
       ],
-      "evidence": "arxiv",
+      "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        19
+      ],
+      "reference_pages": [
+        13
+      ],
+      "reference_labels": []
+    },
+    {
+      "source": "2307.03172",
+      "target": "1706.03762",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0,
+      "mentions": 2,
+      "reference_indices": [
+        48
+      ],
+      "reference_pages": [
+        14
+      ],
+      "reference_labels": []
+    },
+    {
+      "source": "2307.03172",
+      "target": "1910.10683",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        32
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2307.03172",
@@ -762,9 +1336,38 @@
       "target_papers": [
         "longformer_2004.05150"
       ],
-      "evidence": "arxiv",
+      "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        2
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
+    },
+    {
+      "source": "2307.03172",
+      "target": "2007.01282",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "fid_2007.01282"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        11
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2307.03172",
@@ -777,7 +1380,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        6
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2307.03172",
@@ -790,7 +1401,15 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        45
+      ],
+      "reference_pages": [
+        13
+      ],
+      "reference_labels": []
     },
     {
       "source": "2310.11511",
@@ -803,7 +1422,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        21
+      ],
+      "reference_pages": [
+        12
+      ],
+      "reference_labels": []
     },
     {
       "source": "2310.11511",
@@ -816,7 +1443,15 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        7
+      ],
+      "reference_pages": [
+        11
+      ],
+      "reference_labels": []
     },
     {
       "source": "2312.10997",
@@ -829,7 +1464,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        102
+      ],
+      "reference_pages": [
+        19
+      ],
+      "reference_labels": [
+        "102"
+      ]
     },
     {
       "source": "2312.10997",
@@ -842,7 +1487,17 @@
       ],
       "evidence": "title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        4
+      ],
+      "reference_pages": [
+        17
+      ],
+      "reference_labels": [
+        "4"
+      ]
     },
     {
       "source": "2312.10997",
@@ -855,7 +1510,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        98
+      ],
+      "reference_pages": [
+        19
+      ],
+      "reference_labels": [
+        "98"
+      ]
     },
     {
       "source": "2312.10997",
@@ -868,7 +1533,17 @@
       ],
       "evidence": "arxiv,title",
       "kind": "reference",
-      "weight": 1.0
+      "weight": 1.0,
+      "mentions": 1,
+      "reference_indices": [
+        25
+      ],
+      "reference_pages": [
+        17
+      ],
+      "reference_labels": [
+        "25"
+      ]
     }
   ]
 }

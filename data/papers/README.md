@@ -7,8 +7,10 @@
 ```bash
 python scripts/fetch_papers.py              # 下载 20 份 PDF
 python scripts/build_paper_index.py --workers 4  # 解析 + 并发生成中文译文索引
+python scripts/build_paper_structure.py     # D5：把 References 结构化进解析缓存（不改 chunk）
 python scripts/audit_corpus.py --require-zh # 核对 20 篇 + 中文索引覆盖率
-python scripts/build_citation_graph.py      # 从 References 抽 66 条语料内引用边
+python scripts/build_citation_graph.py      # D5：按结构化 References 抽 71 条语料内引用边
+python scripts/build_embedding_cache.py     # D5：预建 Dense embedding 缓存（首次需模型）
 ```
 
 ## 语料清单
@@ -44,9 +46,10 @@ python scripts/build_citation_graph.py      # 从 References 抽 66 条语料内
 
 | 文件 | 内容 |
 | --- | --- |
-| `*.chunks.json` | 解析缓存：每块的页码、bbox、行级坐标 |
+| `*.chunks.json` | 解析缓存：chunk 页码/bbox/行级坐标，以及 D5 的 `references` 结构化参考文献（20 篇共 1403 条） |
 | `*.zh.json` | 逐块中文译文（建库期一次性生成，运行期零调用） |
-| `citation_edges.json` | 20 篇语料内的引用边（D2 规则抽取；体积小，可随仓库提交） |
+| `citation_edges.json` | 20 篇语料内的引用边（D5 按结构化 References 抽取 71 条；体积小，可随仓库提交） |
+| `.cache/embeddings/*.npz` | Dense 检索的 chunk 向量缓存（按文本 SHA1 去重；不进 git，可重建） |
 
 ## 版权
 

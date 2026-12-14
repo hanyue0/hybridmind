@@ -76,6 +76,21 @@ class Settings:
     # 避免把已经很有把握的简单题又送去云端
     escalation_margin: float = float(os.getenv("ESCALATION_MARGIN", "0.10"))
 
+    # D5 检索：bm25=旧基线；dense=仅向量；hybrid=BM25+双语索引 与 英文原文 Dense 做 RRF
+    # Dense 模型不可用时会自动回退 bm25，并在 /api/health 与评测 summary 里报告实际模式。
+    retrieval_mode: str = os.getenv("RETRIEVAL_MODE", "hybrid")
+    dense_model: str = os.getenv(
+        "DENSE_MODEL", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    )
+    dense_model_cache: str = os.getenv("DENSE_MODEL_CACHE", "models/fastembed")
+    dense_vector_cache: str = os.getenv("DENSE_VECTOR_CACHE", "data/papers/.cache/embeddings")
+    dense_batch_size: int = int(os.getenv("DENSE_BATCH_SIZE", "16"))
+    rrf_k: int = int(os.getenv("RRF_K", "60"))
+    # 在 101 道可答题的检索消融上，BM25 权重 6.0 的 hit@5 0.950 优于纯 BM25 0.941
+    # 与 1.5（0.911），因此默认保守地偏向已经很强的双语 BM25。
+    rrf_bm25_weight: float = float(os.getenv("RRF_BM25_WEIGHT", "6.0"))
+    rrf_dense_weight: float = float(os.getenv("RRF_DENSE_WEIGHT", "1.0"))
+
     # 生成参数
     # 默认 256：本地 CPU 推理约 4 tok/s，上限过高只会让单次请求拖到一分钟
     max_tokens: int = int(os.getenv("MAX_TOKENS", "256"))

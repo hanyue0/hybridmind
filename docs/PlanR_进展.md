@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-14 晚（D1–D4）
+> 更新时间：2026-12-14 晚（D1–D5）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -65,9 +65,11 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | 工具 | 作用 | 当前实现 |
 | --- | --- | --- |
 | `list_papers` | 列论文与索引状态 | 20 篇清单 + 解析缓存 |
-| `search_corpus` | 跨论文 BM25 中英检索 | 合并 20 篇 chunk，返回论文/页码/章节/原文 |
+| `search_corpus` | 跨论文混合检索 | 合并 20 篇 chunk；BM25 中英索引 + Dense 英文语义 + RRF，返回论文/页码/章节/原文 |
 | `read_section` | 按章节或页码读原文 | 返回连续片段，保留 chunk id 与 bbox |
-| `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | 66 条语料内引用边，PageRank 可解释 |
+| `read_outline` | 读取章节标题树 | D5：Paper.outline，并按 chunk.section 聚合页码与 chunk 数 |
+| `read_references` | 读取结构化 References | D5：序号/标签、页码、年份、arXiv id、URL、原文；支持分页/关键词/arxiv_only |
+| `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | D5 按结构化 References 抽取 71 条语料内引用边，PageRank 可解释 |
 | `future_work` | 抽取 Future Work / Limitations 句子 | 带论文、页码、chunk、抽取依据 |
 | `compare_versions` | 对比摘要/章节/长度，判断版本新旧 | v1↔v7 摘要相似度 0.9662，输出可复算 |
 | `check_repo` | 查 GitHub stars/license/更新/README/tests/CI | 论文中自动找链接，结果进程内缓存 |
@@ -78,7 +80,7 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 Agent API：
 
 - `GET /agent`：前端 Agent 工作台（Task Plan / 工具调用 / Guardrails / 流式答案 / 证据卡片）；
-- `GET /api/agent/health`：论文数、10 个工具名、规划器模式、合成模型；
+- `GET /api/agent/health`：论文数、12 个工具名、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
@@ -89,7 +91,7 @@ Agent API：
 
 - `OpenAICompatProvider.generate` 增加 tools/tool_choice 与 tool_calls 解析；
 - 新增 `FunctionCallingRuntime`：最多 3 轮、每轮最多 4 个工具调用，模型看到工具结果后可继续检索/读章节；云端不可用或模型不调用工具时自动回退规则规划；证据合成仍走 `EvidenceSynthesizer` 的 [E#] 校验；
-- 新增 `app/graph/references.py` 与 `scripts/build_citation_graph.py`：从本地 PDF References 段抽取语料内引用边，66 条边、19 节点；`data/papers/citation_edges.json` 可随仓库提交；
+- 新增 `app/graph/references.py` 与 `scripts/build_citation_graph.py`：从本地 PDF References 段抽取语料内引用边；D5 改为逐条结构化匹配后为 71 条边、19 节点；`data/papers/citation_edges.json` 可随仓库提交；
 - 新增 `graph_neighbors` / `future_work` 工具；图谱结果也会转成可引用证据，避免「工具返回了但答案看不见」；
 - 新增 `AGENT_PLANNER=auto|function_calling|rule` 配置，`auto` 时云端可用走 Function Calling；
 - 真实调用验证：`graph_neighbors` 能回答「BERT 被哪些库内论文引用」；`future_work` 能返回 LoRA 的未来工作候选；工具结果和最终答案均带论文/页码/边信息。
@@ -111,7 +113,7 @@ Agent API：
 - `parse_pdf` 支持 `with_ocr/with_tables`：OCR 行按原页顺序合并，默认 OCR 开启，表格默认关闭以免拖慢旧评测；
 - 新增 `app/rag/tables.py`：pdfplumber 抽表，输出结构化 rows + Markdown；
 - `Paper` 新增 `outline / tables / ocr_pages`；标题树优先读 PDF 书签，无书签时用字号/编号/常见章节名启发式；
-- `read_tables` 工具（第 10 个工具）支持按页读取表格；
+- `read_tables` 工具（D4 新增）支持按页读取表格；
 - `/api/paper/{name}/meta` 返回 outline/tables_count/ocr_pages；上传 PDF 时启用表格抽取；
 - 20 份语料解析缓存已刷新（chunk 数不变，仍 2670 块），补齐 outline；
 - 官方替代件：15 页扫描件逐页 OCR 完成（**74 个 chunk、31,302 字符、ocr_pages=15**）；541 页长书 2406 块、约 20.3 s（标题树来自 181 条书签，无空白页 OCR）。
@@ -119,15 +121,52 @@ Agent API：
 
 ### 2.6 与省赛基线的边界
 
-省赛 115 题评测数字（3 篇、63 页、328 块、本地 73.0% / 云端 89.6% / 门控 87.8%）**本轮未改动**：扩容只是增加国赛演示/图谱语料，没有替换原检索或判分实现。README 已注明这是省赛评测基线，避免把新增 20 篇混进旧数字。
+D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 冻结基线保留。D5 接入 Dense+RRF 后检索实现发生变化，按约定在同一判分口径下重跑了 local/cloud/gated 三组（`--router rule`），新数字见 2.7；语料 chunk 仍为 2670，标题树/锚点口径未改。
 
-## 3. 当前缺口（D5 起继续）
+### 2.7 D5：References 结构化、章节树接口与 Dense+RRF
 
-- 公式 LaTeX 抽取/KaTeX 渲染与参考文献结构尚未接入（D5/D6）；OCR/表格/标题树已有基础实现；
-- Dense 混合检索 + RRF 尚未接入（M4）；
-- 引用图目前是 References 的确定性规则抽取（66 边），尚无引用含金量、跨页引用上下文与 Future Work 去重（D6/D7）；
+**References 与章节结构**
+
+- 新增 `app/rag/references.py`：定位最后一个 References/Bibliography 标题，截到下一个章节标题；支持 `[n]` 编号、`[ADG+16]` 字符标签、无编号悬挂缩进；按 PDF block 合并同一视觉行并处理双栏；每条保存 index/label/page/bbox/raw/year/arxiv_id/url。
+- `Paper` 新增 `references`；`parse_pdf` 解析时写入；`scripts/build_paper_structure.py` 只刷新缓存中的 references，不重切 chunk、不重译文。20 篇语料共 **1403 条 References**，chunk 仍 **2670**，中文索引仍 **2670/2670**。
+- 章节树沿用 `Paper.outline`；新增 `read_outline`、`read_references` 两个 Agent 工具（共 12 个）和 `/api/paper/{name}/outline`、`/api/paper/{name}/references`；`/api/paper/{name}/meta` 增加 `references_count`；证据合成支持这两类工具结果。
+- 引用图改为按结构化条目逐条匹配：**71 条边 / 19 节点**（D4 为整段文本匹配的 66 条）；新增 5 条真实引用、无删除；边中记录 mentions / reference_indices / reference_pages / reference_labels。
+
+**Dense+RRF**
+
+- 新增 `app/rag/embedding.py`：fastembed + `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`（384 维，约 0.22 GB，ONNX CPU），向量按 chunk 文本 SHA1 缓存到 `data/papers/.cache/embeddings/`；模型/依赖不可用时自动回退 BM25，评测 summary 记录请求/实际模式、模型与回退次数。
+- `Retriever` 支持 `bm25 / dense / hybrid`；hybrid 中 BM25 索引英文原文 + 建库期中文译文，Dense 只索引英文原文；RRF 为 `w_b/(RRF_K+rank_b) + w_d/(RRF_K+rank_d)`，默认 `RRF_K=60, RRF_BM25_WEIGHT=6.0, RRF_DENSE_WEIGHT=1.0`。
+- 101 道可答题、以 `source_chunk` 为唯一相关片段的检索消融：
+
+  | 模式 | hit@1 | hit@5 | hit@10 | MRR | page hit@1 | page hit@5 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | BM25（双语索引） | 0.782 | 0.941 | 0.950 | 0.852 | 0.881 | 0.960 |
+  | Dense（英文原文） | 0.485 | 0.762 | 0.881 | 0.594 | 0.624 | 0.891 |
+  | Hybrid + RRF（默认） | 0.752 | 0.950 | 0.970 | 0.832 | 0.842 | 0.980 |
+
+  Dense 单独较弱；保守的 BM25 权重让 hybrid 的 chunk hit@5/@10 与 page hit@5 略优于纯 BM25（page hit@5 96.0%→98.0%，101 道可答题中仅 2 道未命中），但 top-1/MRR 仍略低。权重在同一消融集上选择，后续需换更独立的语义改写题集复核。
+
+**115 题重跑（hybrid 检索，`--router rule`）**
+
+| 策略 | 准确率 | 证据召回 | 引用有效 | 误拒率 | 云端占比 | 千次成本 | 平均延迟 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 全本地 1.5B | 71.3% | 69.3% | 100% | 14.9% | 0% | ¥0.00 | 13.94 s |
+| 全云端 DeepSeek | 89.6% | 93.1% | 100% | 6.9% | 100% | ¥1.65 | 0.73 s |
+| 证据门控路由 | 85.2% | 89.1% | 100% | 1.0% | 28.7% | ¥0.43 | 7.17 s |
+
+- 云端准确率与旧 BM25 基线相同（89.6%），证据召回 91.1%→93.1%、误拒率 7.9%→6.9%；本地准确率 73.0%→71.3%（2 题）、证据召回保持 69.3%、误拒率 17.8%→14.9%。
+- 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
+- 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
+- 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
+- 单测 **107 项全绿**（D5 新增 11 项）。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+
+## 3. 当前缺口（D6 起继续）
+
+- 公式 LaTeX/KaTeX 渲染仍未接入；OCR/表格/标题树已有基础实现，但 DPR/Longformer/Lost 等无书签论文的标题树仍主要靠字号启发式；
+- 引用图已按结构化 References 抽取 71 条边，但引用含金量、被引上下文、跨页上下文与 Future Work 语义去重尚未做（D6/D7）；
 - CSV→Matplotlib + Caption、arXiv 追踪/推荐、论文框架生成、学术翻译尚未实现（D8/D10）；
-- 中英联动、标题树与图谱可视化尚未实现（D6/D9）；
+- 中英联动、标题树/图谱可视化尚未实现（D6/D9）；
+- References 解析是确定性启发式：编号/标签与悬挂缩进已覆盖 1403 条，个别断词、双栏/跨页排版仍需人工抽检（D5 已记录）；
 - 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
 
 ## 4. 复现命令
@@ -135,11 +174,26 @@ Agent API：
 ```bash
 python scripts/fetch_papers.py
 python scripts/build_paper_index.py --workers 4
+python scripts/build_paper_structure.py     # D5：References 结构化进缓存（不改 chunk）
 python scripts/audit_corpus.py --require-zh
-python scripts/build_citation_graph.py
+python scripts/build_citation_graph.py      # D5：71 条结构化引用边
+python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
+python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 96 项
+python -m unittest discover -s tests -t .   # 107 项
 ```
+
+> 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，
+> 要与本文冻结基线对比时用 `--router rule` 显式固定规则路由）：
+>
+> ```bash
+> python -m app.eval.run_eval_rag --mode local --router rule
+> python -m app.eval.run_eval_rag --mode cloud --router rule
+> python -m app.eval.run_eval_rag --mode gated --router rule
+> ```
+>
+> D5 默认 `RETRIEVAL_MODE=hybrid`（RRF_K=60、RRF_BM25_WEIGHT=6.0、RRF_DENSE_WEIGHT=1.0）；
+> 评测 summary 会记录请求/实际检索模式、Dense 模型与回退次数。
 
 API 冒烟可在本地启动后执行：
 

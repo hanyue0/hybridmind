@@ -26,19 +26,34 @@ C_GATE = "#f5a524"
 C_MUTED = "#8494a7"
 
 
-def latest(pattern: str) -> dict:
-    files = sorted(glob.glob(str(ROOT / "data" / "results" / pattern)))
+def latest_payload(pattern: str) -> dict:
+    """取最新一次评测结果；同一批结果若存在 _rescored 版本则优先它。"""
+    files = glob.glob(str(ROOT / "data" / "results" / pattern))
     if not files:
         raise SystemExit(f"缺少结果：{pattern}")
-    # 有重判版本就用重判版本（见 scripts/rescore_rag.py）
-    rescored = [f for f in files if "_rescored" in f]
-    return json.loads(Path((rescored or files)[-1]).read_text(encoding="utf-8"))["summary"]
+    groups = {}
+    for name in files:
+        path = Path(name)
+        stem = path.stem
+        base = stem[:-len("_rescored")] if stem.endswith("_rescored") else stem
+        groups.setdefault(base, {})[stem.endswith("_rescored")] = path
+    candidates = []
+    for versions in groups.values():
+        candidates.append(versions.get(True) or versions.get(False))
+    chosen = max(candidates, key=lambda path: (path.stat().st_mtime, path.name))
+    print(f"使用结果文件：{chosen.name}")
+    return json.loads(chosen.read_text(encoding="utf-8"))
+
+
+def latest(pattern: str) -> dict:
+    return latest_payload(pattern)["summary"]
 
 
 def main() -> None:
-    local = latest("rag_rule_local_*.json")
-    cloud = latest("rag_rule_cloud_*.json")
-    gated = latest("rag_rule_gated_*.json")
+    # 匹配旧命名（rag_rule_local_*）与 D5 命名（rag_rule_hybrid_local_*）
+    local = latest("rag_rule_*local_*.json")
+    cloud = latest("rag_rule_*cloud_*.json")
+    gated = latest("rag_rule_*gated_*.json")
 
     names = ["全本地 1.5B", "全云端 DeepSeek", "证据门控路由"]
     colors = [C_LOCAL, C_CLOUD, C_GATE]
@@ -61,7 +76,14 @@ def main() -> None:
     ax.set_xticklabels(names, fontsize=9)
     ax.set_ylim(0, 1.12)
     ax.set_ylabel("比例")
-    ax.set_title("三类策略：答案准确率与证据召回（n=68，含 6 道不可答题）", fontsize=10, pad=26)
+    by_type = gated.get("by_type") or {}
+    n_total = gated.get("n_total") or gated.get("n") or 115
+    n_unanswerable = (by_type.get("unanswerable") or {}).get("n", 0)
+    ax.set_title(
+        f"三类策略：答案准确率与证据召回（n={n_total}，含 {n_unanswerable} 道不可答题）",
+        fontsize=10,
+        pad=26,
+    )
     # 图例放到坐标区上方：柱子占满下半区，放里面会压住数据
     ax.legend(fontsize=8, frameon=False, loc="upper center",
               bbox_to_anchor=(0.5, 1.02), ncol=2)
@@ -88,7 +110,7 @@ def main() -> None:
     ax.set_ylabel("答案准确率")
     ax.set_xlim(-0.12, max(cost) * 1.45)
     ax.set_ylim(0.55, 0.92)
-    ax.set_title("成本—质量：门控路由在更低的成本下取得更高准确率", fontsize=10)
+    ax.set_title("成本—质量：门控路由以更低成本取得接近全云端的准确率", fontsize=10)
     ax.grid(alpha=0.25)
     ax.set_axisbelow(True)
     fig.tight_layout()
@@ -96,10 +118,12 @@ def main() -> None:
     plt.close(fig)
 
     # ---------- 图 3：门控信号的判别力 ----------
-    files = sorted(glob.glob(str(ROOT / "data" / "results" / "rag_rule_local_*.json")))
-    rescored = [f for f in files if "_rescored" in f]
-    records = [r for r in json.loads(Path((rescored or files)[-1]).read_text(encoding="utf-8"))["records"]
-               if r.get("error") is None and r.get("answerable", True)]
+    # 本地模式的结果里保留了本地答案自己的 gate_pass 与 correct，正好可以按
+    # 「能否通过校验」分组看本地答对率，不需要额外跑一次门控模式。
+    records = [
+        r for r in latest_payload("rag_rule_*local_*.json")["records"]
+        if r.get("error") is None and r.get("answerable", True)
+    ]
 
     def passed_gate(r: dict) -> bool:
         # 早期结果文件没有 gate_pass 字段，用同样口径重算一遍

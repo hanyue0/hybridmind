@@ -62,7 +62,7 @@ def _graph_text(data: dict) -> str:
     rows = data.get("neighbors") or []
     direction = data.get("direction") or "both"
     lines = [
-        f"本地引用图谱（语料内 20 篇，规则抽取 References）：《{title}》节点 {node}，"
+        f"本地引用图谱（语料内 20 篇，结构化 References 抽取）：《{title}》节点 {node}，"
         f"PageRank={rank:.4f}，查询方向={direction}。"
     ]
     cited_by = [row for row in rows if row.get("relation") == "cited_by"]
@@ -114,6 +114,46 @@ def _version_text(data: dict) -> str:
                 f"{row.get('section')} 相似度 {row.get('similarity')}" for row in changed[:4]
             )
         )
+    return "\n".join(lines)
+
+
+def _outline_text(data: dict) -> str:
+    paper = data.get("paper") or ""
+    title = data.get("title") or paper
+    outline = data.get("outline") or []
+    sections = data.get("sections") or []
+    lines = [
+        f"《{title}》({paper}) 章节结构：标题树 {len(outline)} 项，"
+        f"正文分节 {len(sections)} 段，结构化参考文献 {data.get('references_count', 0)} 条。"
+    ]
+    for row in outline[:30]:
+        lines.append(
+            f"- L{row.get('level')} {row.get('title')}（p.{row.get('page')}，{row.get('source')}）"
+        )
+    for row in sections[:30]:
+        lines.append(
+            f"- 正文节「{row.get('section')}」p.{row.get('page_start')}-{row.get('page_end')}，"
+            f"{row.get('chunk_count')} 块"
+        )
+    return "\n".join(lines)
+
+
+def _references_text(data: dict) -> str:
+    paper = data.get("paper") or ""
+    title = data.get("title") or paper
+    total = data.get("total", 0)
+    filtered = data.get("filtered", total)
+    rows = data.get("references") or []
+    lines = [
+        f"《{title}》({paper}) 结构化 References：共 {total} 条，"
+        f"当前过滤后 {filtered} 条，本页返回 {len(rows)} 条。"
+    ]
+    for row in rows:
+        label = row.get("label")
+        tag = f"[{label}]" if label else f"#{row.get('index')}"
+        year = f" ({row.get('year')})" if row.get("year") else ""
+        arxiv = f" arXiv:{row.get('arxiv_id')}" if row.get("arxiv_id") else ""
+        lines.append(f"- {tag}{year}{arxiv} p.{row.get('page')}: {row.get('raw')}")
     return "\n".join(lines)
 
 
@@ -255,6 +295,41 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                     text=_repo_text({"found": True, "repos": [row]}),
                     score=0.93,
                 )
+        elif tool == "read_outline":
+            paper_name = str(data.get("paper") or "")
+            if not paper_name:
+                continue
+            key = ("__outline__", paper_name)
+            if key in seen:
+                continue
+            seen[key] = Evidence(
+                eid="",
+                paper=paper_name,
+                title=f"章节结构：{data.get('title') or paper_name}",
+                chunk_id=f"outline:{paper_name}",
+                page=0,
+                section="outline",
+                text=_outline_text(data),
+                score=0.90,
+            )
+        elif tool == "read_references":
+            paper_name = str(data.get("paper") or "")
+            if not paper_name:
+                continue
+            key = ("__references__", paper_name, str(data.get("offset") or 0),
+                   str(data.get("query") or ""), bool(data.get("arxiv_only")))
+            if key in seen:
+                continue
+            seen[key] = Evidence(
+                eid="",
+                paper=paper_name,
+                title=f"参考文献：{data.get('title') or paper_name}",
+                chunk_id=f"references:{paper_name}",
+                page=0,
+                section="references",
+                text=_references_text(data),
+                score=0.88,
+            )
         elif tool == "read_tables":
             paper_name = str(data.get("paper") or "")
             for index, table in enumerate(data.get("tables") or []):
@@ -326,7 +401,10 @@ def _messages(question: str, evidence: Sequence[Evidence]) -> List[dict]:
     for item in evidence:
         is_code = item.section == "generated_code" or item.chunk_id.startswith("chart:")
         text = item.text if is_code else item.text.replace("\n", " ")
-        limit = 4000 if item.section in ("generated_code", "version_diff", "citation_graph", "repository", "table") else 1000
+        limit = 4000 if item.section in (
+            "generated_code", "version_diff", "citation_graph", "repository", "table",
+            "outline", "references",
+        ) else 1000
         if len(text) > limit:
             text = text[:limit] + "…"
         section = f" section={item.section}" if item.section else ""

@@ -93,3 +93,15 @@ cloudflared tunnel --url http://127.0.0.1:8000
 - 云端密钥通过环境变量注入（`CLOUD_API_KEY`），**绝不写进镜像层**。
 - 公网实例会被爬虫扫到，密钥泄露会导致账单损失；建议单独申请一个限额密钥专供演示。
 - 若平台支持，给 `/api/chat` 加一层简单的速率限制。
+
+## 七、D5 检索依赖（2026-12-14，部署前必读）
+
+- `requirements.txt` 已加入 `fastembed`、`numpy`；默认 Dense 模型是
+  `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`（384 维，约 0.22 GB）。
+- 首次使用会下载模型到 `models/fastembed/`。国内网络可在构建/启动环境设置
+  `HF_ENDPOINT=https://hf-mirror.com`，或把模型目录一起打进镜像。
+- 评测/演示前预建向量缓存：`python scripts/build_embedding_cache.py`；
+  缓存位于 `data/papers/.cache/embeddings/`（不进 git，可由仓库脚本重建）。
+- Dense 不可用时应用会自动回退 BM25；`GET /api/health` 返回请求的
+  `retrieval_mode` 与 `dense_model`，评测 summary 记录实际模式与回退次数。
+- 本次（D5）**未重新部署** ModelScope；线上仍是省赛版。按用户要求，等作品完成后再部署。

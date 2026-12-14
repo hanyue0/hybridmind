@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Sequence
 from ..corpus import DEFAULT_MANIFEST, base_arxiv, load_manifest, manifest_by_name
 from ..rag.parser import Chunk
 from ..rag.qa import PaperStore
-from ..rag.retriever import Retriever
+from ..rag.retriever import Retriever, build_retriever
 from .base import ToolError, ToolRegistry, ToolSpec, object_schema
 
 
@@ -124,7 +124,7 @@ class CorpusIndex:
                     if zh.get(chunk.id):
                         zh_all[global_id] = zh[chunk.id]
             self._mapping = mapping
-            self._retriever = Retriever(all_chunks, zh=zh_all)
+            self._retriever = build_retriever(all_chunks, zh=zh_all)
 
     def search(self, query: str, k: int = 6, paper: Optional[str] = None) -> List[CorpusHit]:
         if k < 1:
@@ -170,6 +170,81 @@ class CorpusIndex:
                 )
             )
         return out
+
+    # ---------- 章节树与结构化参考文献（D5） ----------
+    def outline(self, paper: str, include_chunks: bool = False) -> dict:
+        if paper not in self.available_names():
+            raise ToolError(f"论文不存在或未下载：{paper}")
+        loaded = self.store.load(paper)
+        sections: List[dict] = []
+        for chunk in loaded.chunks:
+            name = (chunk.section or "").strip() or "（无章节标题）"
+            if not sections or sections[-1]["section"] != name:
+                sections.append(
+                    {
+                        "section": name,
+                        "page_start": chunk.page,
+                        "page_end": chunk.page,
+                        "chunk_count": 0,
+                        "chunk_ids": [],
+                    }
+                )
+            row = sections[-1]
+            row["page_end"] = chunk.page
+            row["chunk_count"] += 1
+            if include_chunks:
+                row["chunk_ids"].append(chunk.id)
+        for row in sections:
+            if not include_chunks:
+                row.pop("chunk_ids", None)
+        return {
+            "paper": paper,
+            "title": self.by_name.get(paper, {}).get("title", paper),
+            "outline": loaded.outline,
+            "sections": sections,
+            "references_count": len(loaded.references),
+        }
+
+    def references(
+        self,
+        paper: str,
+        limit: int = 20,
+        offset: int = 0,
+        query: str = "",
+        arxiv_only: bool = False,
+    ) -> dict:
+        if paper not in self.available_names():
+            raise ToolError(f"论文不存在或未下载：{paper}")
+        loaded = self.store.load(paper)
+        rows = list(loaded.references)
+        needle = (query or "").strip().lower()
+        if needle:
+            rows = [row for row in rows if needle in str(row.get("raw") or "").lower()]
+        if arxiv_only:
+            rows = [row for row in rows if row.get("arxiv_id")]
+        start = max(0, int(offset))
+        size = max(1, min(int(limit), 50))
+        selected = rows[start : start + size]
+        return {
+            "paper": paper,
+            "title": self.by_name.get(paper, {}).get("title", paper),
+            "total": len(loaded.references),
+            "filtered": len(rows),
+            "offset": start,
+            "count": len(selected),
+            "references": [
+                {
+                    "index": row.get("index"),
+                    "label": row.get("label", ""),
+                    "page": row.get("page"),
+                    "year": row.get("year"),
+                    "arxiv_id": row.get("arxiv_id", ""),
+                    "url": row.get("url", ""),
+                    "raw": row.get("raw", ""),
+                }
+                for row in selected
+            ],
+        }
 
     # ---------- 按章节/页读原文 ----------
     def read_section(
@@ -265,6 +340,20 @@ def build_corpus_registry(index: CorpusIndex) -> ToolRegistry:
             limit=int(args.get("limit") or 4),
         )
 
+    def read_outline(args: dict) -> dict:
+        paper = resolve_paper_name(index, str(args["paper"]))
+        return index.outline(paper, include_chunks=bool(args.get("include_chunks")))
+
+    def read_references(args: dict) -> dict:
+        paper = resolve_paper_name(index, str(args["paper"]))
+        return index.references(
+            paper,
+            limit=int(args.get("limit") or 20),
+            offset=int(args.get("offset") or 0),
+            query=str(args.get("query") or ""),
+            arxiv_only=bool(args.get("arxiv_only")),
+        )
+
     specs = [
         ToolSpec(
             name="list_papers",
@@ -276,8 +365,8 @@ def build_corpus_registry(index: CorpusIndex) -> ToolRegistry:
         ToolSpec(
             name="search_corpus",
             description=(
-                "在全部或指定论文中做 BM25 中英检索，返回带论文名、页码、章节和原文的片段。"
-                "回答任何跨文献问题前应先调用它。"
+                "在全部或指定论文中做混合检索（BM25 中英索引 + Dense 英文语义 + RRF 融合），"
+                "返回带论文名、页码、章节和原文的片段。回答任何跨文献问题前应先调用它。"
             ),
             parameters=object_schema(
                 {
@@ -303,6 +392,44 @@ def build_corpus_registry(index: CorpusIndex) -> ToolRegistry:
                 required=["paper"],
             ),
             handler=read_section,
+            read_only=True,
+        ),
+        ToolSpec(
+            name="read_outline",
+            description=(
+                "读取某篇论文的标题树/章节结构和各章节对应的页码、chunk 数；"
+                "遇到「论文有哪些章节」「目录/标题树」问题时使用。"
+            ),
+            parameters=object_schema(
+                {
+                    "paper": {"type": "string", "description": "论文 name 或 arXiv id"},
+                    "include_chunks": {
+                        "type": "boolean",
+                        "description": "是否返回每章包含的 chunk 编号（默认 false）",
+                    },
+                },
+                required=["paper"],
+            ),
+            handler=read_outline,
+            read_only=True,
+        ),
+        ToolSpec(
+            name="read_references",
+            description=(
+                "读取某篇论文的结构化 References：序号/标签、页码、年份、arXiv id、URL 与原文。"
+                "可按关键词或是否含 arXiv id 过滤；不要用模型记忆编造参考文献。"
+            ),
+            parameters=object_schema(
+                {
+                    "paper": {"type": "string", "description": "论文 name 或 arXiv id"},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "最多返回条数（默认 20）"},
+                    "offset": {"type": "integer", "minimum": 0, "description": "从第几条开始（默认 0）"},
+                    "query": {"type": "string", "description": "可选：在参考文献原文中过滤的关键词"},
+                    "arxiv_only": {"type": "boolean", "description": "可选：只返回带 arXiv id 的条目"},
+                },
+                required=["paper"],
+            ),
+            handler=read_references,
             read_only=True,
         ),
     ]

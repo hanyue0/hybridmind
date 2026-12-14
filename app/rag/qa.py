@@ -53,6 +53,10 @@ class AnswerResult:
                         "score": h.score,
                         "section": h.chunk.section,
                         "text": h.chunk.text,
+                        "bm25_score": h.bm25_score,
+                        "dense_score": h.dense_score,
+                        "bm25_rank": h.bm25_rank,
+                        "dense_rank": h.dense_rank,
                     }
                     for h in self.hits
                 ],
@@ -152,6 +156,22 @@ class PaperStore:
         """建完索引后清缓存，下一次请求就会重新加载。"""
         self._zh.pop(name, None)
         self._retrievers.pop(name, None)
+
+    def retrieval_info(self) -> dict:
+        """返回已构建检索器的实际模式（便于评测/健康检查识别回退）。"""
+        rows = []
+        for name, retriever in sorted(self._retrievers.items()):
+            rows.append(
+                {
+                    "paper": name,
+                    "requested": retriever.requested_mode,
+                    "effective": retriever.effective_mode,
+                    "dense_model": retriever.dense_model,
+                    "dense_error": retriever.dense_error,
+                    "dense_fallbacks": retriever.dense_fallbacks,
+                }
+            )
+        return {"retrievers": rows}
 
 
 class PaperQA:
@@ -286,6 +306,10 @@ class PaperQA:
                     "score": h.score,
                     "section": h.chunk.section,
                     "text": h.chunk.text,
+                    "bm25_score": h.bm25_score,
+                    "dense_score": h.dense_score,
+                    "bm25_rank": h.bm25_rank,
+                    "dense_rank": h.dense_rank,
                 }
                 for h in hits
             ],

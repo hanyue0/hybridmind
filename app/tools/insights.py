@@ -125,8 +125,8 @@ def register_insight_tools(registry: ToolRegistry, index: CorpusIndex, graph: Ci
         ToolSpec(
             name="graph_neighbors",
             description=(
-                "查询 20 篇论文的本地引用图谱：某篇论文引用了哪些库内论文（references），"
-                "或被哪些库内论文引用（cited_by）。"
+                "查询 20 篇论文的本地引用图谱（由结构化 References 抽取）："
+                "某篇论文引用了哪些库内论文（references），或被哪些库内论文引用（cited_by）。"
             ),
             parameters=object_schema(
                 {

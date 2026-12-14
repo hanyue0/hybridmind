@@ -51,7 +51,12 @@ TARGET_ACCURACY = 0.90
 
 
 def load_latest(pattern: str) -> dict:
-    files = sorted(glob.glob(str(DATA / "results" / pattern)))
+    # 按修改时间取最新，而不是按文件名字典序：D5 起结果文件名带检索模式
+    # （rag_rule_hybrid_local_*），字典序会排在 rag_rule_local_* 前面。
+    files = sorted(
+        glob.glob(str(DATA / "results" / pattern)),
+        key=lambda path: (Path(path).stat().st_mtime, path),
+    )
     if not files:
         raise SystemExit(f"缺少结果文件：{pattern}")
     payload = json.loads(Path(files[-1]).read_text(encoding="utf-8"))

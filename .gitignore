@@ -13,6 +13,7 @@ venv/
 # 数据与产物（评测结果按需保留，避免仓库膨胀）
 data/results/*.json
 data/results/*.jsonl
+data/results/*.log
 
 # 论文语料：PDF 与解析缓存不进 git
 # 20 篇语料是 arXiv non-exclusive license，重建方式见 data/papers/README.md

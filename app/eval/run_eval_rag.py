@@ -53,11 +53,13 @@ def build_pipeline() -> HybridPipeline:
 
 
 def run(mode: str, dataset: Path, limit: Optional[int], theta: Optional[float],
-        k: int, router: Optional[str]) -> Dict:
+        k: int, router: Optional[str], retrieval_mode: Optional[str] = None) -> Dict:
     if theta is not None:
         settings.theta_local = theta
     if router:
         settings.router_mode = router
+    if retrieval_mode:
+        settings.retrieval_mode = retrieval_mode
 
     items = load_dataset(dataset)
     if limit:
@@ -129,6 +131,8 @@ def run(mode: str, dataset: Path, limit: Optional[int], theta: Optional[float],
 
     scored = [r for r in records if r.get("error") is None]
     summary = metrics_rag.summarize(scored)
+    retrieval_info = qa.store.retrieval_info()
+    retrievers = retrieval_info.get("retrievers") or []
     summary.update(
         {
             "mode": mode,
@@ -138,6 +142,11 @@ def run(mode: str, dataset: Path, limit: Optional[int], theta: Optional[float],
             "top_k": k,
             "n_total": len(records),
             "n_scored": len(scored),
+            "retrieval_mode_requested": settings.retrieval_mode,
+            "retrieval_mode_effective": sorted({row["effective"] for row in retrievers}),
+            "dense_model": sorted({row["dense_model"] for row in retrievers if row["dense_model"]}),
+            "dense_fallbacks": sum(int(row.get("dense_fallbacks") or 0) for row in retrievers),
+            "dense_errors": sorted({row["dense_error"] for row in retrievers if row["dense_error"]}),
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         }
     )
@@ -152,12 +161,21 @@ def main() -> None:
     parser.add_argument("--theta", type=float, default=None)
     parser.add_argument("--k", type=int, default=5, help="检索返回的片段数")
     parser.add_argument("--router", choices=["rule", "learned"], default=None)
+    parser.add_argument(
+        "--retrieval-mode",
+        choices=["bm25", "dense", "hybrid"],
+        default=None,
+        help="覆盖 RETRIEVAL_MODE（消融实验用）",
+    )
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
-    result = run(args.mode, args.dataset, args.limit, args.theta, args.k, args.router)
+    result = run(
+        args.mode, args.dataset, args.limit, args.theta, args.k, args.router,
+        retrieval_mode=args.retrieval_mode,
+    )
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    tag = f"{settings.router_mode}_{args.mode}"
+    tag = f"{settings.router_mode}_{settings.retrieval_mode}_{args.mode}"
     out = args.out or (ROOT / "data" / "results" / f"rag_{tag}_{stamp}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -172,6 +190,10 @@ def main() -> None:
     print("\n分题型：")
     for t, b in (s.get("by_type") or {}).items():
         print(f"  {t}: n={b['n']} 准确率={b['accuracy']:.1%} 证据召回={b['evidence_recall']:.1%}")
+    print(
+        f"\n检索：请求={s.get('retrieval_mode_requested')} 实际={s.get('retrieval_mode_effective')} "
+        f"模型={s.get('dense_model')} 回退次数={s.get('dense_fallbacks')}"
+    )
     print(f"\n结果已写入 {out}")
 
 

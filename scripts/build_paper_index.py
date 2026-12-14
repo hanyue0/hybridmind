@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 from app.config import settings  # noqa: E402
 from app.providers import OpenAICompatProvider  # noqa: E402
 from app.rag.parser import parse_pdf  # noqa: E402
+from app.rag.references import extract_references_from_pdf  # noqa: E402
 
 BATCH = 5
 _LINE = re.compile(r"^\s*(S\d+)\s*\|{3}\s*(.+?)\s*$")
@@ -101,6 +102,9 @@ def main() -> int:
         cache = root / f"{name}.chunks.json"
         if cache.exists() and not args.force:
             paper = json.loads(cache.read_text(encoding="utf-8"))
+            if "references" not in paper:
+                paper["references"] = extract_references_from_pdf(pdf)
+                cache.write_text(json.dumps(paper, ensure_ascii=False), encoding="utf-8")
             print(f"[{name}] 复用解析缓存：{len(paper['chunks'])} 块 / {paper['n_pages']} 页")
         else:
             p = parse_pdf(pdf, name=name, with_ocr=not args.no_ocr, with_tables=args.tables)

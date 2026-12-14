@@ -22,6 +22,8 @@ from typing import Iterable, List, Optional, Tuple
 
 import pymupdf
 
+from .references import parse_reference_entries
+
 # 连字与软连字符：arXiv 的 PDF 里 ffi/fl 经常是单个字形，检索时会漏命中
 _LIGATURES = {
     "\ufb00": "ff",
@@ -96,6 +98,8 @@ class Paper:
     outline: List[dict] = field(default_factory=list)
     tables: List[dict] = field(default_factory=list)
     ocr_pages: List[int] = field(default_factory=list)
+    # D5：结构化参考文献（每条含 index/page/bbox/raw/year/arxiv_id/url）。
+    references: List[dict] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return {
@@ -106,6 +110,7 @@ class Paper:
             "outline": self.outline,
             "tables": self.tables,
             "ocr_pages": self.ocr_pages,
+            "references": self.references,
         }
 
     @classmethod
@@ -118,6 +123,7 @@ class Paper:
             outline=list(d.get("outline") or []),
             tables=list(d.get("tables") or []),
             ocr_pages=list(d.get("ocr_pages") or []),
+            references=list(d.get("references") or []),
         )
 
 
@@ -128,6 +134,8 @@ class _Line:
     bbox: Tuple[float, float, float, float]
     size: float
     bold: bool
+    block: int = 0
+    page_width: float = 0.0
 
 
 def _collect_lines(doc: "pymupdf.Document") -> Tuple[List[_Line], float]:
@@ -136,7 +144,8 @@ def _collect_lines(doc: "pymupdf.Document") -> Tuple[List[_Line], float]:
     sizes: Counter = Counter()
     for pno in range(doc.page_count):
         page = doc[pno]
-        for block in page.get_text("dict")["blocks"]:
+        page_width = float(page.rect.width)
+        for block_index, block in enumerate(page.get_text("dict")["blocks"]):
             if block.get("type") != 0:  # 0=文本块，1=图片
                 continue
             for line in block.get("lines", []):
@@ -149,7 +158,12 @@ def _collect_lines(doc: "pymupdf.Document") -> Tuple[List[_Line], float]:
                 size = max((s.get("size", 0.0) for s in spans), default=0.0)
                 bold = any("Bold" in (s.get("font") or "") for s in spans)
                 bbox = tuple(round(v, 2) for v in line.get("bbox", (0, 0, 0, 0)))
-                lines.append(_Line(pno + 1, text, bbox, size, bold))
+                lines.append(
+                    _Line(
+                        pno + 1, text, bbox, size, bold,
+                        block=block_index, page_width=page_width,
+                    )
+                )
                 sizes[round(size, 1)] += len(text)
     body = sizes.most_common(1)[0][0] if sizes else 10.0
     return lines, body
@@ -275,6 +289,7 @@ def _ocr_lines_for_page(page: "pymupdf.Page", page_no: int, dpi: int) -> List[_L
             bbox=tuple(row["bbox"]),
             size=10.0,
             bold=False,
+            page_width=float(page.rect.width),
         )
         for row in ocr_page_lines(page, dpi=dpi)
     ]
@@ -339,6 +354,9 @@ def parse_pdf(
         from .tables import extract_tables
 
         tables = extract_tables(path)
+    # D5：References 结构化入库。只读文本行，不参与 chunk 切分，
+    # 因此不会改变旧 115 题评测的 chunk 编号/数量。
+    references = parse_reference_entries(lines, page_count=doc.page_count)
     repeated = _repeated_lines(lines, doc.page_count)
 
     chunks: List[Chunk] = []
@@ -391,6 +409,7 @@ def parse_pdf(
         outline=outline,
         tables=tables,
         ocr_pages=ocr_pages,
+        references=references,
     )
     doc.close()
     return paper

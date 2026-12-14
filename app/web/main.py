@@ -189,6 +189,8 @@ def health() -> dict:
         "tau_confidence": settings.tau_confidence,
         "escalation": settings.enable_escalation,
         "router_mode": settings.router_mode,
+        "retrieval_mode": settings.retrieval_mode,
+        "dense_model": settings.dense_model,
     }
 
 
@@ -386,12 +388,59 @@ def paper_meta(name: str) -> dict:
         "page_sizes": sizes,
         "indexed_zh": bool(store.zh_map(name)),
         "outline": paper.outline,
+        "references_count": len(paper.references),
         "tables_count": len(paper.tables),
         "ocr_pages": paper.ocr_pages,
         "chunks": [
             {"id": c.id, "page": c.page, "section": c.section, "bbox": list(c.bbox)}
             for c in paper.chunks
         ],
+    }
+
+
+@app.get("/api/paper/{name}/outline")
+def paper_outline(name: str) -> dict:
+    """D5：返回章节标题树与结构化 References 概览。"""
+    name = _safe_paper(name)
+    paper = store.load(name)
+    meta = PAPER_META.get(name, {})
+    return {
+        "name": name,
+        "title": meta.get("title", name),
+        "outline": paper.outline,
+        "references_count": len(paper.references),
+        "outline_count": len(paper.outline),
+    }
+
+
+@app.get("/api/paper/{name}/references")
+def paper_references(
+    name: str,
+    limit: int = 50,
+    offset: int = 0,
+    query: str = "",
+    arxiv_only: bool = False,
+) -> dict:
+    """D5：分页读取结构化 References（不返回整段 PDF 文本）。"""
+    name = _safe_paper(name)
+    paper = store.load(name)
+    rows = list(paper.references)
+    needle = (query or "").strip().lower()
+    if needle:
+        rows = [row for row in rows if needle in str(row.get("raw") or "").lower()]
+    if arxiv_only:
+        rows = [row for row in rows if row.get("arxiv_id")]
+    start = max(0, offset)
+    end = start + max(1, min(limit, 200))
+    meta = PAPER_META.get(name, {})
+    return {
+        "name": name,
+        "title": meta.get("title", name),
+        "total": len(paper.references),
+        "filtered": len(rows),
+        "offset": start,
+        "count": len(rows[start:end]),
+        "references": rows[start:end],
     }
 
 
@@ -454,6 +503,7 @@ async def paper_upload(file: UploadFile = File(...)) -> dict:
         "pages": paper.n_pages,
         "chunks": len(paper.chunks),
         "outline": len(paper.outline),
+        "references": len(paper.references),
         "tables": len(paper.tables),
         "ocr_pages": paper.ocr_pages,
         "note": "已解析（含 OCR / 标题树 / 表格）。中文检索需要建库（云端逐块翻译），在此之前英文提问可直接用。",
