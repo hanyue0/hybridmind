@@ -39,7 +39,14 @@ from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
 from ..rag.qa import PaperQA, PaperStore
 from ..schemas import ChatRequest, ChatResponse
-from ..tools import CorpusIndex, build_corpus_registry, register_insight_tools
+from ..tools import (
+    CorpusIndex,
+    build_corpus_registry,
+    register_data_viz_tools,
+    register_insight_tools,
+    register_repo_tools,
+    register_version_tools,
+)
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
@@ -111,6 +118,9 @@ def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusInd
                 index = CorpusIndex(store)
                 registry = build_corpus_registry(index)
                 register_insight_tools(registry, index, CitationGraph.from_files())
+                register_version_tools(registry, index)
+                register_repo_tools(registry, index)
+                register_data_viz_tools(registry)
                 use_function_calling = (
                     settings.agent_planner in ("auto", "function_calling")
                     and settings.cloud_ready
@@ -158,6 +168,11 @@ def index() -> FileResponse:
 @app.get("/paper")
 def paper_index() -> FileResponse:
     return FileResponse(STATIC_DIR / "paper.html")
+
+
+@app.get("/agent")
+def agent_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "agent.html")
 
 
 @app.get("/api/health")

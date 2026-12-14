@@ -18,6 +18,7 @@ import time
 from typing import List, Optional
 
 from ..tools.base import ToolRegistry, ToolResult
+from .guardrails import inspect_question, refusal_events
 from .models import AgentPlan
 from .planner import RuleBasedPlanner
 from .synthesizer import EvidenceSynthesizer
@@ -42,6 +43,11 @@ class AgentRuntime:
     def stream(self, question: str, max_tokens: int = 512):
         started = time.perf_counter()
         question = (question or "").strip()
+        input_guard = inspect_question(question)
+        if input_guard["blocked"]:
+            for event in refusal_events(question, input_guard):
+                yield event
+            return
         try:
             plan: AgentPlan = self.planner.plan(question)
         except Exception as exc:  # 规划器异常也要给出可解释的 done
@@ -116,9 +122,10 @@ class AgentRuntime:
             "question": question,
             "answer": final.get("answer", ""),
             "model": final.get("model", ""),
+            "planner": self.planner_mode,
             "usage": final.get("usage", {}),
             "citations": final.get("citations", []),
-            "guardrails": final.get("guardrails", {}),
+            "guardrails": {**(final.get("guardrails") or {}), "input": input_guard},
             "evidence": final.get("evidence", []),
             "plan": plan.to_dict(),
             "tool_trace": trace,

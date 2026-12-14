@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HybridMind · Agent 工作台</title>
+  <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
+  <link rel="stylesheet" href="/static/paper.css?v=4" />
+  <link rel="stylesheet" href="/static/agent.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>HybridMind<span class="tag">Agent 工作台</span></h1>
+        <p class="subtitle">Function Calling · 多轮工具 · 原文证据 [E#] 溯源</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="chip" id="planner-chip">规划器：加载中</span>
+      <a class="upload-btn" href="/paper" title="回到论文精读">论文精读</a>
+      <button class="upload-btn" id="new-session" title="清空当前对话与思考过程">新会话</button>
+    </div>
+  </header>
+
+  <main class="agent-layout">
+    <section class="panel thinking-panel">
+      <div class="panel-head">
+        <h2>Agent 思考过程</h2>
+        <span class="hint" id="agent-status">空闲</span>
+      </div>
+      <div class="thinking-body">
+        <section class="trace-block">
+          <h3>Task Plan</h3>
+          <ol class="plan-list" id="plan-list">
+            <li class="empty-line">等待提问…</li>
+          </ol>
+        </section>
+
+        <section class="trace-block">
+          <h3>工具调用</h3>
+          <div class="tool-list" id="tool-list">
+            <div class="empty-line">尚未调用工具</div>
+          </div>
+        </section>
+
+        <section class="trace-block">
+          <h3>Guardrails</h3>
+          <div class="guard-box" id="guard-box">等待输入与引用校验…</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel chat-panel">
+      <div class="panel-head">
+        <h2>研究对话</h2>
+        <span class="hint" id="model-hint">准备就绪</span>
+      </div>
+
+      <div class="thread" id="thread">
+        <div class="empty" id="empty">
+          <strong>从一句话开始，Agent 自己选工具。</strong><br />
+          例如：
+          <button class="example" data-q="BERT 的预训练任务是什么？">BERT 的预训练任务是什么？</button>
+          <button class="example" data-q="Attention Is All You Need 的 v1 和 v7 主要差异是什么？">对比 Attention v1 与 v7</button>
+          <button class="example" data-q="LoRA 论文的未来工作有哪些？">LoRA 的未来工作</button>
+          <button class="example" data-q="BERT 被语料库里的哪些论文引用？">BERT 的被引图谱</button>
+          <button class="example" data-q="把这段 CSV 转成 TikZ 图表：model,bleu&#10;Transformer,28.4&#10;BERT,31.0&#10;GPT-3,175.0">CSV → TikZ</button>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="2" placeholder="用中文提问；Enter 发送，Shift+Enter 换行"></textarea>
+        <button type="submit" id="send">提问</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span>请求 <b id="stat-requests">0</b></span>
+    <span>工具 <b id="stat-tools">0</b></span>
+    <span>Token <b id="stat-tokens">0</b></span>
+    <span>累计成本 <b id="stat-cost">¥0.000000</b></span>
+    <span class="spacer"></span>
+    <span id="conn">就绪</span>
+  </footer>
+
+  <script src="/static/agent.js?v=1"></script>
+</body>
+</html>

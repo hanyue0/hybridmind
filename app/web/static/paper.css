@@ -67,6 +67,7 @@ select:focus { outline: 1px solid var(--cloud); }
   border-radius: 9px; padding: 7px 11px; font-size: 12.5px; cursor: pointer;
   font-family: inherit; white-space: nowrap;
 }
+a.upload-btn { text-decoration: none; }
 .upload-btn:hover { color: var(--text); border-color: var(--cloud); }
 .upload-btn[disabled] { opacity: 0.55; cursor: progress; }
 /* display 会把 [hidden] 的默认样式覆盖掉，必须显式关掉 */

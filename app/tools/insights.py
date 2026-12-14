@@ -12,10 +12,9 @@ from __future__ import annotations
 import re
 from typing import List
 
-from ..corpus import base_arxiv
 from ..graph import CitationGraph
 from .base import ToolError, ToolRegistry, ToolSpec, object_schema
-from .corpus import CorpusIndex
+from .corpus import CorpusIndex, resolve_paper_name
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _FUTURE_CUE = re.compile(
@@ -96,21 +95,10 @@ def all_future_items(index: CorpusIndex, limit: int = 12) -> List[dict]:
     return rows[:limit]
 
 
-def _resolve_paper(index: CorpusIndex, paper: str) -> str:
-    value = (paper or "").strip()
-    for meta in index.by_name.values():
-        if value == meta.get("name") or value == meta.get("arxiv") or value == base_arxiv(meta):
-            return meta["name"]
-    for name, meta in index.by_name.items():
-        if value.lower() in str(meta.get("title", "")).lower():
-            return name
-    raise ToolError(f"未找到论文：{paper}")
-
-
 def register_insight_tools(registry: ToolRegistry, index: CorpusIndex, graph: CitationGraph) -> None:
     def graph_neighbors(args: dict) -> dict:
         raw = str(args["paper"])
-        name = _resolve_paper(index, raw)
+        name = resolve_paper_name(index, raw)
         node = graph.resolve_node(name)
         info = graph.node_info(node)
         direction = str(args.get("direction") or "both")
@@ -128,7 +116,7 @@ def register_insight_tools(registry: ToolRegistry, index: CorpusIndex, graph: Ci
         paper = str(args.get("paper") or "").strip()
         limit = int(args.get("limit") or 6)
         if paper:
-            items = extract_future_items(index, _resolve_paper(index, paper), limit=limit)
+            items = extract_future_items(index, resolve_paper_name(index, paper), limit=limit)
         else:
             items = all_future_items(index, limit=limit)
         return {"paper": paper, "count": len(items), "items": items}

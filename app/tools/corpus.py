@@ -11,12 +11,13 @@ chunk 在全局索引里的 id 形如 ``bert_1810.04805::S3``；工具返回时�
 
 from __future__ import annotations
 
+import re
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
-from ..corpus import DEFAULT_MANIFEST, load_manifest, manifest_by_name
+from ..corpus import DEFAULT_MANIFEST, base_arxiv, load_manifest, manifest_by_name
 from ..rag.parser import Chunk
 from ..rag.qa import PaperStore
 from ..rag.retriever import Retriever
@@ -209,6 +210,36 @@ class CorpusIndex:
                 for c in selected[: max(1, min(limit, 12))]
             ],
         }
+
+
+def resolve_paper_name(index: CorpusIndex, value: str) -> str:
+    """把 name / arXiv id / 标题片段统一解析成语料清单里的 name。"""
+    raw = (value or "").strip()
+    if not raw:
+        raise ToolError("论文名不能为空")
+    for meta in index.by_name.values():
+        if raw in (meta.get("name"), meta.get("arxiv"), base_arxiv(meta)):
+            return str(meta["name"])
+    # 允许模型自然语言写法：「Attention Is All You Need v1」「Attention v7」
+    version_match = re.match(r"^(.*?)[\s_\-]*(v\d+)$", raw, flags=re.IGNORECASE)
+    if version_match:
+        title_part = version_match.group(1).strip(" _-").lower()
+        wanted = version_match.group(2).lower()
+        candidates = []
+        if title_part:
+            for name, meta in index.by_name.items():
+                if str(meta.get("version") or "").lower() != wanted:
+                    continue
+                title = str(meta.get("title") or "").lower()
+                if title_part in title or title in title_part:
+                    candidates.append(name)
+        if len(candidates) == 1:
+            return candidates[0]
+    low = raw.lower()
+    for name, meta in index.by_name.items():
+        if low in str(meta.get("title", "")).lower():
+            return name
+    raise ToolError(f"未找到论文：{value}")
 
 
 def build_corpus_registry(index: CorpusIndex) -> ToolRegistry:

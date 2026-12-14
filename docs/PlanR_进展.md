@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-14 晚（D1 + D2）
+> 更新时间：2026-12-14 晚（D1 + D2 + D3）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -36,7 +36,7 @@
   - `UnderstandingDeepLearning_02_15_24_C.pdf`：公开镜像的 2024-02-15 版，**541 页**，用于长文档测试（当前解析为 2406 块、约 12.9 s）；官方 `_02_09_26_C` 原文件仍未找到。
 - 官网国赛报名/提交时间与交接说明的差异已记录：报名截止以个人中心为准，提交截止按 12/27 15:00 严控。
 
-## 2. D1 + D2 已完成
+## 2. D1 + D2 + D3 已完成
 
 ### 2.1 语料扩容到 20 份 PDF
 
@@ -69,15 +69,20 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | `read_section` | 按章节或页码读原文 | 返回连续片段，保留 chunk id 与 bbox |
 | `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | 66 条语料内引用边，PageRank 可解释 |
 | `future_work` | 抽取 Future Work / Limitations 句子 | 带论文、页码、chunk、抽取依据 |
+| `compare_versions` | 对比摘要/章节/长度，判断版本新旧 | v1↔v7 摘要相似度 0.9662，输出可复算 |
+| `check_repo` | 查 GitHub stars/license/更新/README/tests/CI | 论文中自动找链接，结果进程内缓存 |
+| `csv_to_tikz` | CSV → pgfplots TikZ 代码 | 自动识别标签列/数值列，bar/line |
+| `csv_to_mermaid` | CSV → Mermaid xychart-beta | 同上，含坐标轴范围 |
 
 Agent API：
 
-- `GET /api/agent/health`：论文数、5 个工具名、规划器模式、合成模型；
+- `GET /agent`：前端 Agent 工作台（Task Plan / 工具调用 / Guardrails / 流式答案 / 证据卡片）；
+- `GET /api/agent/health`：论文数、9 个工具名、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
 
-验证结果（2026-12-14）：`71` 项单测全绿；`/api/health`、`/`、`/paper`、`/api/papers` 均 200；`/api/agent/ask` 已用真实 20 篇语料和 DeepSeek Function Calling 跑通：模型自主调用 `search_corpus → list_papers → read_section → search_corpus`，最终回答带 `[E#]` 引用且 `guardrails.citation_valid=true`。图谱与 Future Work 工具也已通过真实模型调用验证。
+验证结果（2026-12-14）：`89` 项单测全绿；`/api/health`、`/`、`/paper`、`/agent`、`/api/papers` 均 200；`/api/agent/ask` 已用真实 20 篇语料和 DeepSeek Function Calling 跑通：模型自主调用 `search_corpus → list_papers → read_section`，最终回答带 `[E#]` 引用且 `guardrails.citation_valid=true`。本地浏览器已验证 `/agent` 的 Task Plan、4 次工具调用、流式答案、证据卡片、CSV→TikZ 代码块与 Guardrails 阻断。
 
 ### 2.3 D2：Function Calling 与图谱/Future Work
 
@@ -88,17 +93,28 @@ Agent API：
 - 新增 `AGENT_PLANNER=auto|function_calling|rule` 配置，`auto` 时云端可用走 Function Calling；
 - 真实调用验证：`graph_neighbors` 能回答「BERT 被哪些库内论文引用」；`future_work` 能返回 LoRA 的未来工作候选；工具结果和最终答案均带论文/页码/边信息。
 
-### 2.4 与省赛基线的边界
+### 2.4 D3：版本、GitHub、CSV 工具与 Agent 工作台
+
+- `compare_versions`：抽象/章节/长度差异，v1↔v7 摘要相似度 0.9662，识别 41.0→41.8 BLEU 等修改；
+- `check_repo`：从论文发现 GitHub 链接或直接查仓库，返回 stars/license/pushed_at/README/tests/CI；LoRA 真实查询为 microsoft/LoRA（13970 stars、MIT）；
+- `csv_to_tikz` / `csv_to_mermaid`：数据可复算的 pgfplots / xychart-beta 代码，自动识别标签列与数值列，支持 bar/line，标签安全转义；
+- Guardrails：输入注入/越狱/密钥/系统提示词阻断（中英文规则），模型调用前直接安全拒答；引用校验新增 `refused/grounded/missing_citations`；工具返回内容明确视为不可信数据；
+- 证据合成器支持版本差异、GitHub、CSV 代码结果，CSV 代码块保留换行并作为高优先级证据；
+- 新增 `/agent` 前端：Task Plan、工具调用、Guardrails、token 流式答案、[E#] 证据卡片、错误提示；支持示例问题与 `?ask=`；
+- 真实调用验证：CSV→TikZ 成功生成并流式展示代码块；Attention v1/v7 差异回答引用摘要/章节；LoRA 仓库检查回答“现有证据不足以判断可复现”且引用校验通过；
+- 浏览器验证：/agent 首页、真实提问（BERT 预训练任务）、CSV→TikZ、Guardrails 阻断均通过。
+
+### 2.5 与省赛基线的边界
 
 省赛 115 题评测数字（3 篇、63 页、328 块、本地 73.0% / 云端 89.6% / 门控 87.8%）**本轮未改动**：扩容只是增加国赛演示/图谱语料，没有替换原检索或判分实现。README 已注明这是省赛评测基线，避免把新增 20 篇混进旧数字。
 
-## 3. 当前缺口（D3 起继续）
+## 3. 当前缺口（D4 起继续）
 
-- 扫描件 OCR、表格、标题树、公式尚未接入（D3/D4）；已有 OCR/长书替代件；
+- 扫描件 OCR、表格、标题树、公式尚未接入（D4）；已有 OCR/长书替代件；
 - Dense 混合检索 + RRF 尚未接入（M4）；
 - 引用图目前是 References 的确定性规则抽取（66 边），尚无引用含金量、跨页引用上下文与 Future Work 去重（D6/D7）；
-- 版本差异、GitHub 复现性、CSV→TikZ/Mermaid 尚未实现（D8/D10）；
-- 前端 Agent 思考过程面板、中英联动、图谱可视化尚未实现（D6/D7/D9）；
+- CSV→Matplotlib + Caption、arXiv 追踪/推荐、论文框架生成、学术翻译尚未实现（D8/D10）；
+- 中英联动、标题树与图谱可视化尚未实现（D6/D9）；
 - 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
 
 ## 4. 复现命令
@@ -109,7 +125,7 @@ python scripts/build_paper_index.py --workers 4
 python scripts/audit_corpus.py --require-zh
 python scripts/build_citation_graph.py
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 71 项
+python -m unittest discover -s tests -t .   # 89 项
 ```
 
 API 冒烟可在本地启动后执行：

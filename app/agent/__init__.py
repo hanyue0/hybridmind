@@ -1,4 +1,5 @@
 from .function_calling import FunctionCallingRuntime
+from .guardrails import inspect_question, refusal_events
 from .models import AgentPlan, Evidence, PlanStep
 from .planner import RuleBasedPlanner, classify_intent
 from .runtime import AgentRuntime
@@ -15,4 +16,6 @@ __all__ = [
     "EvidenceSynthesizer",
     "collect_evidence",
     "verify_citations",
+    "inspect_question",
+    "refusal_events",
 ]

@@ -20,6 +20,7 @@ from typing import Any, Dict, List, Optional
 
 from ..providers.base import ToolCall
 from ..tools.base import ToolRegistry, ToolResult
+from .guardrails import inspect_question, refusal_events
 from .models import AgentPlan, PlanStep
 from .planner import RuleBasedPlanner, classify_intent
 from .synthesizer import EvidenceSynthesizer
@@ -133,6 +134,11 @@ class FunctionCallingRuntime:
     def stream(self, question: str, max_tokens: int = 512):
         started = time.perf_counter()
         question = (question or "").strip()
+        input_guard = inspect_question(question)
+        if input_guard["blocked"]:
+            for event in refusal_events(question, input_guard):
+                yield event
+            return
         plan = AgentPlan(
             goal=question,
             intent=classify_intent(question),
@@ -298,7 +304,7 @@ class FunctionCallingRuntime:
             "usage": usage,
             "planner_usage": planner_usage,
             "citations": final.get("citations", []),
-            "guardrails": final.get("guardrails", {}),
+            "guardrails": {**(final.get("guardrails") or {}), "input": input_guard},
             "evidence": final.get("evidence", []),
             "plan": plan.to_dict(),
             "tool_trace": trace,
