@@ -8,6 +8,7 @@
 python scripts/fetch_papers.py              # 下载 20 份 PDF
 python scripts/build_paper_index.py --workers 4  # 解析 + 并发生成中文译文索引
 python scripts/audit_corpus.py --require-zh # 核对 20 篇 + 中文索引覆盖率
+python scripts/build_citation_graph.py      # 从 References 抽 66 条语料内引用边
 ```
 
 ## 语料清单
@@ -45,6 +46,7 @@ python scripts/audit_corpus.py --require-zh # 核对 20 篇 + 中文索引覆盖
 | --- | --- |
 | `*.chunks.json` | 解析缓存：每块的页码、bbox、行级坐标 |
 | `*.zh.json` | 逐块中文译文（建库期一次性生成，运行期零调用） |
+| `citation_edges.json` | 20 篇语料内的引用边（D2 规则抽取；体积小，可随仓库提交） |
 
 ## 版权
 

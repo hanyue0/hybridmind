@@ -1,4 +1,4 @@
-from .base import Generation, Provider, ProviderError
+from .base import Generation, Provider, ProviderError, ToolCall
 from .llamacpp_provider import LlamaCppProvider
 from .ollama_provider import OllamaProvider
 from .openai_provider import OpenAICompatProvider
@@ -7,6 +7,7 @@ __all__ = [
     "Generation",
     "Provider",
     "ProviderError",
+    "ToolCall",
     "OllamaProvider",
     "LlamaCppProvider",
     "OpenAICompatProvider",

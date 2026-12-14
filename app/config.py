@@ -56,6 +56,9 @@ class Settings:
     cloud_api_key: str = os.getenv("CLOUD_API_KEY", "")
     prices: Dict[str, Price] = field(default_factory=lambda: dict(DEFAULT_PRICES))
 
+    # 国赛 Agent 规划器：auto=云端可用时走 Function Calling，否则规则回退
+    agent_planner: str = os.getenv("AGENT_PLANNER", "auto")
+
     # 路由旋钮
     theta_local: float = float(os.getenv("THETA_LOCAL", "0.45"))
     tau_confidence: float = float(os.getenv("TAU_CONFIDENCE", "0.55"))

@@ -1,3 +1,4 @@
+from .function_calling import FunctionCallingRuntime
 from .models import AgentPlan, Evidence, PlanStep
 from .planner import RuleBasedPlanner, classify_intent
 from .runtime import AgentRuntime
@@ -10,6 +11,7 @@ __all__ = [
     "RuleBasedPlanner",
     "classify_intent",
     "AgentRuntime",
+    "FunctionCallingRuntime",
     "EvidenceSynthesizer",
     "collect_evidence",
     "verify_citations",

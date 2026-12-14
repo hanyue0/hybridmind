@@ -22,9 +22,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import __version__
-from ..agent import AgentRuntime, EvidenceSynthesizer, RuleBasedPlanner
+from ..agent import (
+    AgentRuntime,
+    EvidenceSynthesizer,
+    FunctionCallingRuntime,
+    RuleBasedPlanner,
+)
 from ..config import ROOT, settings
 from ..corpus import manifest_by_name
+from ..graph import CitationGraph
 from ..pipeline import HybridPipeline, Ledger
 from ..providers import OpenAICompatProvider, ProviderError, build_local_provider
 from ..rag.anchor import extract_anchors, verify_anchors
@@ -33,7 +39,7 @@ from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
 from ..rag.qa import PaperQA, PaperStore
 from ..schemas import ChatRequest, ChatResponse
-from ..tools import CorpusIndex, build_corpus_registry
+from ..tools import CorpusIndex, build_corpus_registry, register_insight_tools
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
@@ -96,21 +102,33 @@ AGENT_LOCK = threading.Lock()
 _AGENT_BUNDLE = None
 
 
-def get_agent_bundle() -> tuple[AgentRuntime, CorpusIndex]:
-    """懒加载 20 篇语料的 Agent；首次请求才建全局 BM25 索引。"""
+def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusIndex]:
+    """懒加载 20 篇语料的 Agent；首次请求才建全局 BM25 索引与引用图。"""
     global _AGENT_BUNDLE
     if _AGENT_BUNDLE is None:
         with AGENT_LOCK:
             if _AGENT_BUNDLE is None:
                 index = CorpusIndex(store)
                 registry = build_corpus_registry(index)
-                runtime = AgentRuntime(
-                    registry,
-                    planner=RuleBasedPlanner(registry.names()),
-                    synthesizer=EvidenceSynthesizer(
-                        paper_pipeline.cloud if settings.cloud_ready else None
-                    ),
+                register_insight_tools(registry, index, CitationGraph.from_files())
+                use_function_calling = (
+                    settings.agent_planner in ("auto", "function_calling")
+                    and settings.cloud_ready
                 )
+                if use_function_calling:
+                    runtime = FunctionCallingRuntime(
+                        registry,
+                        provider=paper_pipeline.cloud,
+                        synthesizer=EvidenceSynthesizer(paper_pipeline.cloud),
+                    )
+                else:
+                    runtime = AgentRuntime(
+                        registry,
+                        planner=RuleBasedPlanner(registry.names()),
+                        synthesizer=EvidenceSynthesizer(
+                            paper_pipeline.cloud if settings.cloud_ready else None
+                        ),
+                    )
                 _AGENT_BUNDLE = (runtime, index)
     return _AGENT_BUNDLE
 
@@ -240,6 +258,7 @@ def agent_health() -> dict:
         "status": "ok",
         "papers": len(index.available_names()),
         "tools": runtime.registry.names(),
+        "planner": runtime.planner_mode,
         "synthesis_model": settings.cloud_model if settings.cloud_ready else "extractive-fallback",
     }
 

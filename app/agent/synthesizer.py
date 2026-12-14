@@ -51,37 +51,109 @@ class SynthesisResult:
         }
 
 
+def _graph_text(data: dict) -> str:
+    info = data.get("info") or {}
+    title = info.get("title") or data.get("paper") or "未知论文"
+    node = data.get("node") or info.get("id") or ""
+    rank = float(info.get("pagerank") or 0.0)
+    rows = data.get("neighbors") or []
+    direction = data.get("direction") or "both"
+    lines = [
+        f"本地引用图谱（语料内 20 篇，规则抽取 References）：《{title}》节点 {node}，"
+        f"PageRank={rank:.4f}，查询方向={direction}。"
+    ]
+    cited_by = [row for row in rows if row.get("relation") == "cited_by"]
+    references = [row for row in rows if row.get("relation") == "references"]
+    if cited_by:
+        lines.append(
+            "被以下库内论文引用："
+            + "；".join(
+                f"《{row.get('title')}》({row.get('year') or '?'}, {row.get('id')})"
+                for row in cited_by
+            )
+        )
+    if references:
+        lines.append(
+            "引用了以下库内论文："
+            + "；".join(
+                f"《{row.get('title')}》({row.get('year') or '?'}, {row.get('id')})"
+                for row in references
+            )
+        )
+    if not rows:
+        lines.append("图谱中没有记录到该方向上的库内引用关系。")
+    return "\n".join(lines)
+
+
 def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> List[Evidence]:
-    """从 search_corpus / read_section 的观测里抽证据，按 (paper, chunk) 去重。"""
+    """从工具观测里抽证据，按 (paper, chunk) 去重。
+
+    - search_corpus / read_section：原文片段；
+    - future_work：带页码的展望句；
+    - graph_neighbors：合成一条「图查询事实」，引用时标注 [E#] 仍可追溯。
+    """
     seen: Dict[tuple, Evidence] = {}
     for obs in observations:
         if not obs.get("ok"):
             continue
         tool = obs.get("tool")
         data = obs.get("data") or {}
-        if tool == "search_corpus":
-            rows = data.get("hits") or []
-        elif tool == "read_section":
-            rows = data.get("chunks") or []
-        else:
-            continue
-        for row in rows:
-            paper = str(row.get("paper") or data.get("paper") or "")
-            chunk_id = str(row.get("chunk_id") or "")
-            if not paper or not chunk_id:
+        if tool in ("search_corpus", "read_section"):
+            rows = data.get("hits") if tool == "search_corpus" else data.get("chunks")
+            for row in rows or []:
+                paper = str(row.get("paper") or data.get("paper") or "")
+                chunk_id = str(row.get("chunk_id") or "")
+                if not paper or not chunk_id:
+                    continue
+                key = (paper, chunk_id)
+                if key in seen:
+                    continue
+                seen[key] = Evidence(
+                    eid="",
+                    paper=paper,
+                    title=str(row.get("title") or data.get("title") or paper),
+                    chunk_id=chunk_id,
+                    page=int(row.get("page") or 0),
+                    section=str(row.get("section") or ""),
+                    text=str(row.get("text") or ""),
+                    score=float(row.get("score") or 0.0),
+                )
+        elif tool == "future_work":
+            for row in data.get("items") or []:
+                paper = str(row.get("paper") or "")
+                chunk_id = str(row.get("chunk_id") or "")
+                if not paper or not chunk_id:
+                    continue
+                key = (paper, chunk_id)
+                if key in seen:
+                    continue
+                seen[key] = Evidence(
+                    eid="",
+                    paper=paper,
+                    title=str(row.get("title") or paper),
+                    chunk_id=chunk_id,
+                    page=int(row.get("page") or 0),
+                    section=str(row.get("section") or "Future Work"),
+                    text=str(row.get("text") or ""),
+                    score=0.82,
+                )
+        elif tool == "graph_neighbors":
+            node = str(data.get("node") or "")
+            direction = str(data.get("direction") or "both")
+            if not node:
                 continue
-            key = (paper, chunk_id)
+            key = ("__graph__", node, direction)
             if key in seen:
                 continue
             seen[key] = Evidence(
                 eid="",
-                paper=paper,
-                title=str(row.get("title") or data.get("title") or paper),
-                chunk_id=chunk_id,
-                page=int(row.get("page") or 0),
-                section=str(row.get("section") or ""),
-                text=str(row.get("text") or ""),
-                score=float(row.get("score") or 0.0),
+                paper=str(data.get("paper") or node),
+                title=str((data.get("info") or {}).get("title") or "本地引用图谱"),
+                chunk_id=f"graph:{node}:{direction}",
+                page=0,
+                section="citation_graph",
+                text=_graph_text(data),
+                score=0.95,
             )
     evidence = sorted(seen.values(), key=lambda item: (-item.score, item.paper, item.page, item.chunk_id))
     evidence = evidence[:max_evidence]
@@ -107,8 +179,8 @@ def _messages(question: str, evidence: Sequence[Evidence]) -> List[dict]:
     blocks = []
     for item in evidence:
         text = item.text.replace("\n", " ")
-        if len(text) > 700:
-            text = text[:700] + "…"
+        if len(text) > 1000:
+            text = text[:1000] + "…"
         section = f" section={item.section}" if item.section else ""
         blocks.append(
             f"[{item.eid}] 《{item.title}》 paper={item.paper} p.{item.page}{section} "

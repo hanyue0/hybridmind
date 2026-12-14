@@ -86,6 +86,8 @@ def _check_value(value: Any, schema: Dict[str, Any]) -> Optional[str]:
         return f"不能小于 {schema['minimum']}"
     if "maximum" in schema and isinstance(value, (int, float)) and value > schema["maximum"]:
         return f"不能大于 {schema['maximum']}"
+    if "enum" in schema and value not in schema["enum"]:
+        return f"必须是 {schema['enum']} 之一"
     if expected == "array" and "items" in schema:
         for item in value:
             error = _check_value(item, schema["items"])

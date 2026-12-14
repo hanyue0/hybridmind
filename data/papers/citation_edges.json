@@ -1,0 +1,874 @@
+{
+  "description": "本地 20 篇语料的语料内引用边；由 scripts/build_citation_graph.py 生成。",
+  "edge_count": 66,
+  "edges": [
+    {
+      "source": "1810.04805",
+      "target": "1706.03762",
+      "source_papers": [
+        "bert_1810.04805"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1907.11692",
+      "target": "1706.03762",
+      "source_papers": [
+        "roberta_1907.11692"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1907.11692",
+      "target": "1810.04805",
+      "source_papers": [
+        "roberta_1907.11692"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1910.10683",
+      "target": "1706.03762",
+      "source_papers": [
+        "t5_1910.10683"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1910.10683",
+      "target": "1810.04805",
+      "source_papers": [
+        "t5_1910.10683"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1910.10683",
+      "target": "1907.11692",
+      "source_papers": [
+        "t5_1910.10683"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "1910.10683",
+      "target": "2003.10555",
+      "source_papers": [
+        "t5_1910.10683"
+      ],
+      "target_papers": [
+        "electra_2003.10555"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2002.08909",
+      "target": "1810.04805",
+      "source_papers": [
+        "realm_2002.08909"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2002.08909",
+      "target": "1907.11692",
+      "source_papers": [
+        "realm_2002.08909"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2002.08909",
+      "target": "1910.10683",
+      "source_papers": [
+        "realm_2002.08909"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2003.10555",
+      "target": "1706.03762",
+      "source_papers": [
+        "electra_2003.10555"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2003.10555",
+      "target": "1810.04805",
+      "source_papers": [
+        "electra_2003.10555"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2003.10555",
+      "target": "1907.11692",
+      "source_papers": [
+        "electra_2003.10555"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.04906",
+      "target": "1810.04805",
+      "source_papers": [
+        "dpr_2004.04906"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.04906",
+      "target": "1910.10683",
+      "source_papers": [
+        "dpr_2004.04906"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.04906",
+      "target": "2002.08909",
+      "source_papers": [
+        "dpr_2004.04906"
+      ],
+      "target_papers": [
+        "realm_2002.08909"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.04906",
+      "target": "2005.11401",
+      "source_papers": [
+        "dpr_2004.04906"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.04906",
+      "target": "2007.01282",
+      "source_papers": [
+        "dpr_2004.04906"
+      ],
+      "target_papers": [
+        "fid_2007.01282"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.05150",
+      "target": "1706.03762",
+      "source_papers": [
+        "longformer_2004.05150"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.05150",
+      "target": "1810.04805",
+      "source_papers": [
+        "longformer_2004.05150"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.05150",
+      "target": "1907.11692",
+      "source_papers": [
+        "longformer_2004.05150"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2004.05150",
+      "target": "1910.10683",
+      "source_papers": [
+        "longformer_2004.05150"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.11401",
+      "target": "1706.03762",
+      "source_papers": [
+        "rag_2005.11401"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.11401",
+      "target": "1810.04805",
+      "source_papers": [
+        "rag_2005.11401"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.11401",
+      "target": "1910.10683",
+      "source_papers": [
+        "rag_2005.11401"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.11401",
+      "target": "2002.08909",
+      "source_papers": [
+        "rag_2005.11401"
+      ],
+      "target_papers": [
+        "realm_2002.08909"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.11401",
+      "target": "2004.04906",
+      "source_papers": [
+        "rag_2005.11401"
+      ],
+      "target_papers": [
+        "dpr_2004.04906"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "1706.03762",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "1810.04805",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "1907.11692",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "1910.10683",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "2002.08909",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "realm_2002.08909"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2005.14165",
+      "target": "2005.11401",
+      "source_papers": [
+        "gpt3_2005.14165"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "1810.04805",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "1910.10683",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "2002.08909",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "realm_2002.08909"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "2004.04906",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "dpr_2004.04906"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "2005.11401",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "arxiv",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2007.01282",
+      "target": "2005.14165",
+      "source_papers": [
+        "fid_2007.01282"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2106.09685",
+      "target": "1706.03762",
+      "source_papers": [
+        "lora_2106.09685"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2106.09685",
+      "target": "1810.04805",
+      "source_papers": [
+        "lora_2106.09685"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2106.09685",
+      "target": "1907.11692",
+      "source_papers": [
+        "lora_2106.09685"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2106.09685",
+      "target": "2005.14165",
+      "source_papers": [
+        "lora_2106.09685"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2201.11903",
+      "target": "1810.04805",
+      "source_papers": [
+        "cot_2201.11903"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2201.11903",
+      "target": "1910.10683",
+      "source_papers": [
+        "cot_2201.11903"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2201.11903",
+      "target": "2005.14165",
+      "source_papers": [
+        "cot_2201.11903"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2205.14135",
+      "target": "1706.03762",
+      "source_papers": [
+        "flashattention_2205.14135"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2205.14135",
+      "target": "1810.04805",
+      "source_papers": [
+        "flashattention_2205.14135"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2205.14135",
+      "target": "1907.11692",
+      "source_papers": [
+        "flashattention_2205.14135"
+      ],
+      "target_papers": [
+        "roberta_1907.11692"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2205.14135",
+      "target": "2004.05150",
+      "source_papers": [
+        "flashattention_2205.14135"
+      ],
+      "target_papers": [
+        "longformer_2004.05150"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2205.14135",
+      "target": "2005.14165",
+      "source_papers": [
+        "flashattention_2205.14135"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2210.03629",
+      "target": "2005.14165",
+      "source_papers": [
+        "react_2210.03629"
+      ],
+      "target_papers": [
+        "gpt3_2005.14165"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2210.03629",
+      "target": "2201.11903",
+      "source_papers": [
+        "react_2210.03629"
+      ],
+      "target_papers": [
+        "cot_2201.11903"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2302.13971",
+      "target": "1706.03762",
+      "source_papers": [
+        "llama_2302.13971"
+      ],
+      "target_papers": [
+        "attention_1706.03762v1",
+        "attention_1706.03762v7"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2302.13971",
+      "target": "1810.04805",
+      "source_papers": [
+        "llama_2302.13971"
+      ],
+      "target_papers": [
+        "bert_1810.04805"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2302.13971",
+      "target": "1910.10683",
+      "source_papers": [
+        "llama_2302.13971"
+      ],
+      "target_papers": [
+        "t5_1910.10683"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2302.13971",
+      "target": "2205.14135",
+      "source_papers": [
+        "llama_2302.13971"
+      ],
+      "target_papers": [
+        "flashattention_2205.14135"
+      ],
+      "evidence": "arxiv",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2307.03172",
+      "target": "2004.05150",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "longformer_2004.05150"
+      ],
+      "evidence": "arxiv",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2307.03172",
+      "target": "2205.14135",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "flashattention_2205.14135"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2307.03172",
+      "target": "2302.13971",
+      "source_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "target_papers": [
+        "llama_2302.13971"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2310.11511",
+      "target": "2005.11401",
+      "source_papers": [
+        "selfrag_2310.11511"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2310.11511",
+      "target": "2205.14135",
+      "source_papers": [
+        "selfrag_2310.11511"
+      ],
+      "target_papers": [
+        "flashattention_2205.14135"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2312.10997",
+      "target": "2004.04906",
+      "source_papers": [
+        "rag_survey_2312.10997"
+      ],
+      "target_papers": [
+        "dpr_2004.04906"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2312.10997",
+      "target": "2005.11401",
+      "source_papers": [
+        "rag_survey_2312.10997"
+      ],
+      "target_papers": [
+        "rag_2005.11401"
+      ],
+      "evidence": "title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2312.10997",
+      "target": "2307.03172",
+      "source_papers": [
+        "rag_survey_2312.10997"
+      ],
+      "target_papers": [
+        "lost_in_middle_2307.03172"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    },
+    {
+      "source": "2312.10997",
+      "target": "2310.11511",
+      "source_papers": [
+        "rag_survey_2312.10997"
+      ],
+      "target_papers": [
+        "selfrag_2310.11511"
+      ],
+      "evidence": "arxiv,title",
+      "kind": "reference",
+      "weight": 1.0
+    }
+  ]
+}

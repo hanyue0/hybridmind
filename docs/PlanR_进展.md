@@ -1,18 +1,19 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-14 晚（D1 提前启动）
+> 更新时间：2026-12-14 晚（D1 + D2）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
 
 | 项 | 要求 |
 | --- | --- |
-| 国赛报名 | 官网赛氪页面写 **2026-12-10–12-21**；需在个人中心确认已报名/缴费 |
+| 国赛报名 | **张云迪本人已确认报名并缴费**（2026-12-14 晚通过对话确认）；官网页面报名期为 2026-12-10–12-21 |
 | 作品提交 | **2026-12-27 15:00 截止**，逾期不补、提交后不可修改；交接说明中的 15:00 以官方通知/个人中心为准 |
 | 官方页面 | <https://m.saikr.com/vse/2026AIDMX> |
 | 提交形态 | 完整 Web 前端 + Agent 后端/API；PDF 联动阅读、图谱可视化、可视化 Copilot |
 | 材料 | GitHub/Gitee（Public 或评审可访问）、README、完整 Git 历史、`.env` 模板、5–8 分钟 ≥1080p 视频、≤30 页技术文档 PDF、评审期在线演示 |
 | 红线 | API Key 不进公开仓库；作品提交后不可修改 |
+| 最终表单 | 截图确认 Step 3 为三项：①完整作品文件（网盘链接）②作品介绍文档（在线链接，含 7 项要求）③演示视频（B 站/抖音等公开视频链接，不能网盘） |
 
 六个命题模块（2026-12-14 20:xx 在赛氪页面复核，与 `01_国赛赛题与评分要求.md` 一致）：
 
@@ -28,11 +29,14 @@
 ## 1. D1 官方复核结果
 
 - **六大模块已复核**：来源为赛氪赛道详情页，页面正文确认六个模块及 35/25/10/10/10/10 六维评分表；其中 Agent 决策与工具调用相关的总分权重最高。
-- **报名状态未能代查**：本机浏览器已连接，但赛氪页面顶部显示「登录/注册」，没有登录态；无法替选手确认缴费/报名。**请张云迪本人在 12/21 前登录赛氪个人中心确认**。
-- **官方测试集仍缺**：在 `AMC-传智` 和桌面文件中未找到官方 `pdf/` 目录。D1 先用 arXiv 下载了 `1706.03762v1` 与 `v7` 作为版本对替代；`1706.03762v1_img.pdf` 与 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf` 仍需从报名群/官网获取，或后续用自建扫描件/公开长书做近似测试。
+- **报名已确认**：张云迪本人 2026-12-14 说明「已经报名并缴费」；浏览器无登录态不再作为阻塞项。
+- **官方测试集结论**：报名群/官网没有找到组委会 `pdf/` 原目录；已通过公开源准备可复现替代件：
+  - `1706.03762v1` / `v7`：arXiv 下载；
+  - `1706.03762v1_img_surrogate.pdf`：由 v1 逐页 150 dpi 栅格化，15 页、文本层为 0，用于 OCR 测试；
+  - `UnderstandingDeepLearning_02_15_24_C.pdf`：公开镜像的 2024-02-15 版，**541 页**，用于长文档测试（当前解析为 2406 块、约 12.9 s）；官方 `_02_09_26_C` 原文件仍未找到。
 - 官网国赛报名/提交时间与交接说明的差异已记录：报名截止以个人中心为准，提交截止按 12/27 15:00 严控。
 
-## 2. D1 已完成
+## 2. D1 + D2 已完成
 
 ### 2.1 语料扩容到 20 份 PDF
 
@@ -54,7 +58,7 @@ app/graph/         CitationGraph + PageRank/Centrality 骨架，支持多版本�
 app/corpus.py      语料清单读取与校验
 ```
 
-Agent 事件协议：`plan → tool_call → tool_result → synthesis_start → token → done`，异常会走 `error`，不静默断流。
+Agent 事件协议：`plan → tool_call → tool_result → plan_update → synthesis_start → token → done`，异常会走 `error`，不静默断流。
 
 已注册工具：
 
@@ -63,29 +67,39 @@ Agent 事件协议：`plan → tool_call → tool_result → synthesis_start →
 | `list_papers` | 列论文与索引状态 | 20 篇清单 + 解析缓存 |
 | `search_corpus` | 跨论文 BM25 中英检索 | 合并 20 篇 chunk，返回论文/页码/章节/原文 |
 | `read_section` | 按章节或页码读原文 | 返回连续片段，保留 chunk id 与 bbox |
+| `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | 66 条语料内引用边，PageRank 可解释 |
+| `future_work` | 抽取 Future Work / Limitations 句子 | 带论文、页码、chunk、抽取依据 |
 
 Agent API：
 
-- `GET /api/agent/health`：论文数、工具名、合成模型；
+- `GET /api/agent/health`：论文数、5 个工具名、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
 
-验证结果（2026-12-14）：`62` 项单测全绿；`/api/health`、`/`、`/paper`、`/api/papers` 均 200；`/api/agent/ask` 用真实 20 篇语料回答「RAG 论文用了多少篇 Wikipedia 文档？」并返回 `[E#]` 引用，`guardrails.citation_valid=true`。
+验证结果（2026-12-14）：`71` 项单测全绿；`/api/health`、`/`、`/paper`、`/api/papers` 均 200；`/api/agent/ask` 已用真实 20 篇语料和 DeepSeek Function Calling 跑通：模型自主调用 `search_corpus → list_papers → read_section → search_corpus`，最终回答带 `[E#]` 引用且 `guardrails.citation_valid=true`。图谱与 Future Work 工具也已通过真实模型调用验证。
 
-### 2.3 与省赛基线的边界
+### 2.3 D2：Function Calling 与图谱/Future Work
+
+- `OpenAICompatProvider.generate` 增加 tools/tool_choice 与 tool_calls 解析；
+- 新增 `FunctionCallingRuntime`：最多 3 轮、每轮最多 4 个工具调用，模型看到工具结果后可继续检索/读章节；云端不可用或模型不调用工具时自动回退规则规划；证据合成仍走 `EvidenceSynthesizer` 的 [E#] 校验；
+- 新增 `app/graph/references.py` 与 `scripts/build_citation_graph.py`：从本地 PDF References 段抽取语料内引用边，66 条边、19 节点；`data/papers/citation_edges.json` 可随仓库提交；
+- 新增 `graph_neighbors` / `future_work` 工具；图谱结果也会转成可引用证据，避免「工具返回了但答案看不见」；
+- 新增 `AGENT_PLANNER=auto|function_calling|rule` 配置，`auto` 时云端可用走 Function Calling；
+- 真实调用验证：`graph_neighbors` 能回答「BERT 被哪些库内论文引用」；`future_work` 能返回 LoRA 的未来工作候选；工具结果和最终答案均带论文/页码/边信息。
+
+### 2.4 与省赛基线的边界
 
 省赛 115 题评测数字（3 篇、63 页、328 块、本地 73.0% / 云端 89.6% / 门控 87.8%）**本轮未改动**：扩容只是增加国赛演示/图谱语料，没有替换原检索或判分实现。README 已注明这是省赛评测基线，避免把新增 20 篇混进旧数字。
 
-## 3. 当前缺口（D2 起继续）
+## 3. 当前缺口（D3 起继续）
 
-- Agent 仍是规则规划器（D2 接入 Function Calling / 多步工具循环，并补 read_section 的动态参数）；
+- 扫描件 OCR、表格、标题树、公式尚未接入（D3/D4）；已有 OCR/长书替代件；
 - Dense 混合检索 + RRF 尚未接入（M4）；
-- 引用图只有数据结构和算法，尚无 References 解析/边抽取（D6）；
-- 扫描件 OCR、表格、标题树、公式尚未接入（D3/D4）；
+- 引用图目前是 References 的确定性规则抽取（66 边），尚无引用含金量、跨页引用上下文与 Future Work 去重（D6/D7）；
 - 版本差异、GitHub 复现性、CSV→TikZ/Mermaid 尚未实现（D8/D10）；
 - 前端 Agent 思考过程面板、中英联动、图谱可视化尚未实现（D6/D7/D9）；
-- 官方 `v1_img` 与 541 页测试书仍未拿到；官方报名状态待本人确认。
+- 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
 
 ## 4. 复现命令
 
@@ -93,7 +107,9 @@ Agent API：
 python scripts/fetch_papers.py
 python scripts/build_paper_index.py --workers 4
 python scripts/audit_corpus.py --require-zh
-python -m unittest discover -s tests -t .
+python scripts/build_citation_graph.py
+python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
+python -m unittest discover -s tests -t .   # 71 项
 ```
 
 API 冒烟可在本地启动后执行：

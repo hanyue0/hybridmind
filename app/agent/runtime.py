@@ -24,6 +24,8 @@ from .synthesizer import EvidenceSynthesizer
 
 
 class AgentRuntime:
+    planner_mode = "rule"
+
     def __init__(
         self,
         registry: ToolRegistry,

@@ -2,8 +2,24 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Protocol, Sequence
+from dataclasses import dataclass, field
+from typing import List, Protocol, Sequence
+
+
+@dataclass
+class ToolCall:
+    """OpenAI/DeepSeek Function Calling 的一次工具调用。"""
+
+    id: str
+    name: str
+    arguments: str = "{}"
+
+    def to_message(self) -> dict:
+        return {
+            "id": self.id,
+            "type": "function",
+            "function": {"name": self.name, "arguments": self.arguments},
+        }
 
 
 @dataclass
@@ -14,6 +30,7 @@ class Generation:
     completion_tokens: int
     latency_ms: float
     cost_cny: float = 0.0
+    tool_calls: List[ToolCall] = field(default_factory=list)
 
 
 class Provider(Protocol):

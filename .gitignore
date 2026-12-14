@@ -1,4 +1,4 @@
-﻿# 环境与密钥
+# 环境与密钥
 .env
 *.env.local
 
@@ -15,12 +15,18 @@ data/results/*.json
 data/results/*.jsonl
 
 # 论文语料：PDF 与解析缓存不进 git
-# 三篇语料是 arXiv non-exclusive license，重建方式见 data/papers/README.md
+# 20 篇语料是 arXiv non-exclusive license，重建方式见 data/papers/README.md
 data/papers/*.pdf
 data/papers/*.chunks.json
 data/papers/*.zh.json
 data/papers/.cache/
 data/papers/uploads/
+
+# 官方测试集替代件：只保留说明，PDF 不入 git
+data/official_fixtures/*.pdf
+data/official_fixtures/*.chunks.json
+data/official_fixtures/*.zh.json
+data/official_fixtures/.cache/
 
 # 系统与编辑器
 .DS_Store

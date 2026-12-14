@@ -10,13 +10,16 @@ D1 只做「图数据结构 + 图算法 + 多版本归并」，引用边的抽�
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, List, Optional
 
 import networkx as nx
 
-from ..corpus import DEFAULT_MANIFEST, base_arxiv, load_manifest
+from ..corpus import DEFAULT_MANIFEST, ROOT, base_arxiv, load_manifest
+
+DEFAULT_EDGES = ROOT / "data" / "papers" / "citation_edges.json"
 
 
 @dataclass
@@ -55,6 +58,29 @@ class CitationGraph:
             graph.add_work(meta)
         return graph
 
+    @classmethod
+    def from_files(
+        cls,
+        manifest_path: str | Path = DEFAULT_MANIFEST,
+        edges_path: str | Path = DEFAULT_EDGES,
+    ) -> "CitationGraph":
+        graph = cls.from_manifest(manifest_path)
+        if Path(edges_path).exists():
+            graph.load_edges(edges_path)
+        return graph
+
+    def load_edges(self, path: str | Path) -> None:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        rows = data.get("edges", []) if isinstance(data, dict) else data
+        for row in rows or []:
+            source, target = str(row.get("source") or ""), str(row.get("target") or "")
+            if source and target:
+                self.add_citation(
+                    source,
+                    target,
+                    weight=float(row.get("weight") or 1.0),
+                )
+
     def add_work(self, meta: dict) -> str:
         key = base_arxiv(meta)
         node_data = self.graph.nodes.get(key)
@@ -87,6 +113,33 @@ class CitationGraph:
             self.graph.add_edge(citing, cited, weight=weight, kind="reference")
 
     # ---------- 查询 ----------
+    def resolve_node(self, name_or_id: str) -> str:
+        """接受 base_arxiv、语料 name 或论文标题片段，返回图节点 id。"""
+        value = (name_or_id or "").strip()
+        if value in self.graph:
+            return value
+        for key, data in self.graph.nodes(data=True):
+            work: CitationNode = data["work"]
+            if value in work.names:
+                return key
+        low = value.lower()
+        for key, data in self.graph.nodes(data=True):
+            work: CitationNode = data["work"]
+            if work.title.lower() == low:
+                return key
+        for key, data in self.graph.nodes(data=True):
+            work: CitationNode = data["work"]
+            if low and low in work.title.lower():
+                return key
+        raise KeyError(value)
+
+    def node_info(self, key: str) -> dict:
+        if key not in self.graph:
+            raise KeyError(key)
+        info = self.graph.nodes[key]["work"].to_dict()
+        rank = {row["id"]: row for row in self.rank("pagerank")}
+        info["pagerank"] = rank.get(key, {}).get("score", 0.0)
+        return info
     def nodes(self) -> List[dict]:
         return [self.graph.nodes[key]["work"].to_dict() for key in self.graph.nodes]
 
@@ -123,18 +176,30 @@ class CitationGraph:
         if key not in self.graph:
             raise KeyError(key)
         if direction == "references":
-            ids = list(self.graph.successors(key))
+            pairs = [(other, "references") for other in self.graph.successors(key)]
         elif direction == "cited_by":
-            ids = list(self.graph.predecessors(key))
+            pairs = [(other, "cited_by") for other in self.graph.predecessors(key)]
         elif direction == "both":
-            ids = list(dict.fromkeys(list(self.graph.predecessors(key)) + list(self.graph.successors(key))))
+            pairs = [(other, "cited_by") for other in self.graph.predecessors(key)]
+            pairs += [(other, "references") for other in self.graph.successors(key)]
         else:
             raise ValueError(f"未知方向：{direction}")
         rows = []
-        for other in ids[:limit]:
+        seen = set()
+        for other, relation in pairs:
+            if other in seen:
+                continue
+            seen.add(other)
             node = self.graph.nodes[other]["work"]
-            rows.append({"id": other, "title": node.title, "year": node.year})
-        return {"id": key, "neighbors": rows}
+            rows.append(
+                {
+                    "id": other,
+                    "title": node.title,
+                    "year": node.year,
+                    "relation": relation,
+                }
+            )
+        return {"id": key, "neighbors": rows[:limit]}
 
     def summary(self) -> dict:
         return {

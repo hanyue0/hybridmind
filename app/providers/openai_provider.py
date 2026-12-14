@@ -9,7 +9,7 @@ from typing import Sequence
 import httpx
 
 from ..config import Price
-from .base import Generation, ProviderError
+from .base import Generation, ProviderError, ToolCall
 
 
 class OpenAICompatProvider:
@@ -93,6 +93,8 @@ class OpenAICompatProvider:
         messages: Sequence[dict],
         max_tokens: int = 512,
         temperature: float = 0.2,
+        tools: Sequence[dict] | None = None,
+        tool_choice: str | None = None,
     ) -> Generation:
         if not self.api_key:
             raise ProviderError(
@@ -105,6 +107,10 @@ class OpenAICompatProvider:
             "temperature": temperature,
             "stream": False,
         }
+        if tools:
+            payload["tools"] = list(tools)
+            if tool_choice:
+                payload["tool_choice"] = tool_choice
         headers = {"Authorization": f"Bearer {self.api_key}"}
         started = time.perf_counter()
         try:
@@ -125,7 +131,21 @@ class OpenAICompatProvider:
         latency_ms = (time.perf_counter() - started) * 1000.0
         data = resp.json()
         choice = (data.get("choices") or [{}])[0]
-        text = (choice.get("message") or {}).get("content", "")
+        message = choice.get("message") or {}
+        text = message.get("content") or ""
+        tool_calls = []
+        for raw in message.get("tool_calls") or []:
+            fn = raw.get("function") or {}
+            arguments = fn.get("arguments") or "{}"
+            if not isinstance(arguments, str):
+                arguments = json.dumps(arguments, ensure_ascii=False)
+            tool_calls.append(
+                ToolCall(
+                    id=str(raw.get("id") or f"call_{len(tool_calls) + 1}"),
+                    name=str(fn.get("name") or ""),
+                    arguments=arguments,
+                )
+            )
         usage = data.get("usage") or {}
         prompt_tokens = int(usage.get("prompt_tokens") or 0)
         completion_tokens = int(usage.get("completion_tokens") or 0)
@@ -140,4 +160,5 @@ class OpenAICompatProvider:
             completion_tokens=completion_tokens,
             latency_ms=latency_ms,
             cost_cny=cost,
+            tool_calls=tool_calls,
         )

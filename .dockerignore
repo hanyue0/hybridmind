@@ -5,6 +5,7 @@ __pycache__/
 data/results/
 data/papers/.cache/
 data/papers/uploads/
+data/official_fixtures/*.pdf
 docs/
 tests/
 .env
