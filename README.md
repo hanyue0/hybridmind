@@ -5,6 +5,9 @@
 
 **一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
 
+> **国赛版开发中（D1，2026-12-14）**：语料已扩到 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**，并落地 `agent` / `tools` / `graph` 骨架与 `/api/agent/*` 接口。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> 下方「实测结果」仍是**省赛版 3 篇 / 115 题**的冻结评测基线，扩容未替换原检索或判分实现，也没有改动这些数字。
+
 ## 交付物
 
 | 交付物 | 位置 | 说明 |
@@ -13,11 +16,11 @@
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，真人配音 + 烧入字幕 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，对应报名表七项 |
-| 代码仓库 | 本仓库 | 48 项单元测试（旧 22 + 新 26） |
+| 代码仓库 | 本仓库 | 62 项单元测试（旧 22 + 论文 26 + D1 Agent 14） |
 
 ## 实测结果
 
-3 篇公开论文（63 页、328 个片段）、115 道中文题（44 数字定位 / 57 事实抽取 / 14 不可答），同一判分口径下：
+**省赛冻结基线**：3 篇公开论文（63 页、328 个片段）、115 道中文题（44 数字定位 / 57 事实抽取 / 14 不可答），同一判分口径下：
 
 | 策略 | 准确率 | 证据召回 | 引用有效 | 误拒率 | 云端占比 | 千次成本 | 平均延迟 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,7 +65,7 @@ PDF ──▶ ① 解析层  pymupdf 抽块，保留 页码 + 行级 bbox + 章�
 
 三个刻意的设计选择：
 
-1. **离线双语索引**：中文问英文论文，BM25 词面重合度为 0。建库期一次性把每块译文写进索引（328 块约 ¥0.34），运行期零额外调用；锚点仍回指英文原文。
+1. **离线双语索引**：中文问英文论文，BM25 词面重合度为 0。建库期一次性把每块译文写进索引（省赛 3 篇 328 块约 ¥0.34；国赛 20 篇的 2670 块见 `docs/PlanR_进展.md`），运行期零额外调用；锚点仍回指英文原文。
 2. **不靠模型守规矩**：实测本地 1.5B 经常不写 `[S编号]`。锚点层用数字、英文术语、译文重合度三类与语言无关的信号做兜底对齐，模型标不标出处都能产出可高亮的锚点。
 3. **判分不请大模型当裁判**：数值题比数词、短答题比别名、拒答题看是否说「原文未提及」。换判分口径时用 `scripts/rescore_rag.py` 在已有结果上离线重判，不重跑模型。
 
@@ -77,14 +80,16 @@ ollama pull qwen2.5:1.5b
 # 2. 云端（可选；不配则纯本地运行）
 copy .env.example .env        # 填 CLOUD_API_KEY
 
-# 3. 语料与索引（约 ¥0.4：逐块中文翻译，一次性）
+# 3. 语料与索引（20 篇共 2670 块；从零全量重建约 ¥2.9，一次性）
 python scripts/fetch_papers.py
-python scripts/build_paper_index.py
+python scripts/build_paper_index.py --workers 4
+python scripts/audit_corpus.py --require-zh
 
 # 4. 启动
 .venv\Scripts\python -m uvicorn app.web.main:app --port 8000
 # 论文精读：http://127.0.0.1:8000/paper
 # 旧版问答：http://127.0.0.1:8000/
+# Agent 骨架：GET /api/agent/health · POST /api/agent/ask · POST /api/agent/stream
 ```
 
 没有独立显卡也能跑：本作品在 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成开发与全部评测，本地推理走 CPU（约 3–4 token/s）。
@@ -98,7 +103,7 @@ python -m app.eval.run_eval_rag --mode gated    # 证据门控（本作品）
 
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 48 项测试
+python -m unittest discover -s tests -t .   # 62 项测试
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
@@ -109,18 +114,23 @@ python -m unittest discover -s tests -t .   # 48 项测试
 app/
   config.py              全部可调参数（阈值、价格表、后端选择）
   pipeline.py            编排：决策 → 推理 → 降级 → 记账
+  corpus.py              20 篇语料清单的读取/校验/版本归并
   rag/
     parser.py            PDF → 片段（页码、行级 bbox、章节）
     retriever.py         BM25 + 中文 bigram + 离线双语索引
     prompt.py            受约束 prompt
     anchor.py            确定性对齐 + 三条一致性校验
     qa.py                端到端：检索 → 门控 → 生成 → 锚点（含流式版本）
+  agent/                 D1：规划器、执行器、证据合成、SSE 事件协议
+  tools/                 D1：Function Calling 兼容工具注册表 + 语料工具
+  graph/                 D1：引用图谱与 PageRank/Centrality 骨架
   router/                特征、策略、学习型分类器（14/18 维）
   eval/                  判分口径、论文评测、证据指标
   web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html 新）
 scripts/
-  fetch_papers.py        下载 3 篇语料（PDF 不进 git，见 data/papers/README.md）
-  build_paper_index.py   解析 + 逐块翻译，建离线双语索引
+  fetch_papers.py        下载 20 份语料（PDF 不进 git，见 data/papers/README.md）
+  build_paper_index.py   解析 + 并发逐块翻译，建离线双语索引
+  audit_corpus.py        核对 20 篇的下载/解析/中文索引覆盖率
   gen_qa_draft.py        生成题目草案并逐字校验
   select_qa.py           筛选、去重、人工剔除
   rescore_rag.py         换判分口径后离线重判
@@ -128,9 +138,9 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 新 26 项
-docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本
-data/papers/             语料与索引（PDF 与译文不进 git）
+tests/                   旧 22 项 + 论文 26 项 + D1 Agent 14 项
+docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
+data/papers/             语料清单、PDF 与索引（PDF/译文不进 git）
 ```
 
 ## 配置项
@@ -149,7 +159,9 @@ data/papers/             语料与索引（PDF 与译文不进 git）
 - 表格跨行、跨页时分块会失效（101 道可答题里有 4 道检索未命中，其中 3 道是表格、1 道是同一事实多处出现，直接表现为拒答）；
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」（7 条失败案例属于此类）；
 - 本地推理约 15.2 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
+- 国赛 D1 的 20 篇语料目前只服务跨论文检索 / 后续图谱；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立新评测集；
+- D1 Agent 仍是规则规划器 + 云端综合，Function Calling 动态规划、OCR/表格/标题树、Dense 检索、引用边抽取、版本差异与 CSV Copilot 尚未接入（见 `docs/PlanR_进展.md` 第 3 节）。
 
 ## 许可
 
-仅用于本届传智杯参赛与评审。第三方组件（pymupdf、FastAPI、Qwen2.5、llama.cpp）遵循各自许可证；演示语料为 3 篇 arXiv 论文，版权归原作者，依据 arXiv non-exclusive license 获取，仅用于非商业演示。
+仅用于本届传智杯参赛与评审。第三方组件（pymupdf、FastAPI、Qwen2.5、llama.cpp、NetworkX）遵循各自许可证；演示语料为 20 份 arXiv 论文（19 篇独立工作），版权归原作者，依据 arXiv non-exclusive license 获取，仅用于非商业演示。官方测试集文件不随仓库分发。

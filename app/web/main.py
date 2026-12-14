@@ -12,16 +12,19 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from dataclasses import replace
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .. import __version__
+from ..agent import AgentRuntime, EvidenceSynthesizer, RuleBasedPlanner
 from ..config import ROOT, settings
+from ..corpus import manifest_by_name
 from ..pipeline import HybridPipeline, Ledger
 from ..providers import OpenAICompatProvider, ProviderError, build_local_provider
 from ..rag.anchor import extract_anchors, verify_anchors
@@ -30,11 +33,13 @@ from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
 from ..rag.qa import PaperQA, PaperStore
 from ..schemas import ChatRequest, ChatResponse
+from ..tools import CorpusIndex, build_corpus_registry
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
 UPLOAD_DIR = PAPER_DIR / "uploads"
 IMAGE_CACHE = PAPER_DIR / ".cache"
+PAPER_META = manifest_by_name()
 
 # 建索引是一项分钟级任务，不能占着一次 HTTP 请求（托管平台的网关通常 60 秒就断）。
 # 这里用一个进程内字典记录进度，前端轮询 —— 单实例部署，够用且无需引入任务队列。
@@ -81,6 +86,33 @@ class PaperAsk(BaseModel):
     question: str
     mode: str = "auto"
     k: int = 5
+
+
+class AgentAsk(BaseModel):
+    question: str = Field(..., min_length=1, max_length=2000)
+
+
+AGENT_LOCK = threading.Lock()
+_AGENT_BUNDLE = None
+
+
+def get_agent_bundle() -> tuple[AgentRuntime, CorpusIndex]:
+    """懒加载 20 篇语料的 Agent；首次请求才建全局 BM25 索引。"""
+    global _AGENT_BUNDLE
+    if _AGENT_BUNDLE is None:
+        with AGENT_LOCK:
+            if _AGENT_BUNDLE is None:
+                index = CorpusIndex(store)
+                registry = build_corpus_registry(index)
+                runtime = AgentRuntime(
+                    registry,
+                    planner=RuleBasedPlanner(registry.names()),
+                    synthesizer=EvidenceSynthesizer(
+                        paper_pipeline.cloud if settings.cloud_ready else None
+                    ),
+                )
+                _AGENT_BUNDLE = (runtime, index)
+    return _AGENT_BUNDLE
 
 
 def _safe_paper(name: str) -> str:
@@ -181,9 +213,13 @@ def papers() -> dict:
             except Exception:  # 损坏的 PDF 不该让列表接口挂掉
                 pages, chunks = None, None
             zh = store.zh_map(name)
+            meta = PAPER_META.get(name, {})
             items.append(
                 {
                     "name": name,
+                    "title": meta.get("title", name),
+                    "year": meta.get("year"),
+                    "group": meta.get("group", ""),
                     "pages": pages,
                     "chunks": chunks,
                     "uploaded": base == UPLOAD_DIR,
@@ -192,6 +228,58 @@ def papers() -> dict:
                 }
             )
     return {"papers": items}
+
+
+# ---------------- Agent（D1 骨架） ----------------
+
+
+@app.get("/api/agent/health")
+def agent_health() -> dict:
+    runtime, index = get_agent_bundle()
+    return {
+        "status": "ok",
+        "papers": len(index.available_names()),
+        "tools": runtime.registry.names(),
+        "synthesis_model": settings.cloud_model if settings.cloud_ready else "extractive-fallback",
+    }
+
+
+@app.get("/api/agent/tools")
+def agent_tools() -> dict:
+    runtime, _ = get_agent_bundle()
+    return {
+        "tools": runtime.registry.describe(),
+        "function_calling": runtime.registry.openai_tools(),
+    }
+
+
+@app.post("/api/agent/ask")
+def agent_ask(req: AgentAsk) -> dict:
+    """非流式入口：便于命令行/单测查看完整 plan、trace 与终稿。"""
+    runtime, _ = get_agent_bundle()
+    return runtime.run(req.question)
+
+
+@app.post("/api/agent/stream")
+def agent_stream(req: AgentAsk) -> StreamingResponse:
+    """流式入口：plan / tool_call / tool_result / token / done。"""
+    runtime, _ = get_agent_bundle()
+
+    def event_source():
+        try:
+            for event in runtime.stream(req.question):
+                yield "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+        except Exception as exc:  # 与论文问答一致：任何异常都要让前端知道
+            yield "data: " + json.dumps(
+                {"type": "error", "stage": "agent", "detail": f"服务端异常：{exc}"},
+                ensure_ascii=False,
+            ) + "\n\n"
+
+    return StreamingResponse(
+        event_source(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/api/paper/ask")

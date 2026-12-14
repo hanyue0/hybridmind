@@ -1,0 +1,122 @@
+"""任务规划器（D1：可解释规则版）。
+
+这一版刻意不用大模型，先把「意图识别 → 步骤 → 工具参数」的协议与
+审计结构跑通。D2 接入 Function Calling 时，模型只负责产出同构的
+``AgentPlan``，执行器、SSE 协议与前端都不需要改。
+
+规则版覆盖的意图：
+- qa / compare：跨论文检索，比较类问题拆成两个子检索；
+- listing：列论文；
+- graph / discovery / visualization / reproduction：先保留检索兜底，
+  专用工具在 D6/D8/D10 逐步注册（规划器会自动感知可用工具）。
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Iterable, List, Optional
+
+from .models import AgentPlan, PlanStep
+
+INTENTS = ("qa", "compare", "listing", "graph", "discovery", "visualization", "reproduction")
+
+_GRAPH_HINTS = ("图谱", "引用网络", "pagerank", "centrality", "基石", "综述", "future work", "未来工作")
+_DISCOVERY_HINTS = ("检索", "追踪", "推荐", "下载", "arxiv", "最新论文", "关注")
+_VIS_HINTS = ("csv", "图表", "图注", "caption", "tikz", "mermaid", "matplotlib", "可视化", "柱状图", "折线图")
+_REPRO_HINTS = ("github", "代码复现", "复现性", "复现代码", "仓库")
+_LISTING_HINTS = ("哪些论文", "论文列表", "语料库", "库里有什么", "有哪些文献", "已收录")
+
+
+def classify_intent(question: str) -> str:
+    text = (question or "").lower()
+    if any(hint in text for hint in _VIS_HINTS):
+        return "visualization"
+    if any(hint in text for hint in _GRAPH_HINTS):
+        return "graph"
+    if any(hint in text for hint in _DISCOVERY_HINTS):
+        return "discovery"
+    if any(hint in text for hint in _REPRO_HINTS):
+        return "reproduction"
+    if any(hint in text for hint in _LISTING_HINTS):
+        return "listing"
+    if any(hint in text for hint in ("对比", "比较", "区别", "差异", "演进", "变化", " vs ")):
+        return "compare"
+    return "qa"
+
+
+def comparison_queries(question: str) -> List[str]:
+    """尽量从「对比 A 与 B 的……」中拆出两个子查询；拆不出就返回原句。"""
+    text = (question or "").strip()
+    pattern = re.compile(r"(?:对比|比较)\s*(.+?)\s*(?:与|和|vs\.?|VS\.?)\s*(.+?)(?:的|之间|差异|区别|$)")
+    match = pattern.search(text)
+    if match:
+        left, right = match.group(1).strip(" ，。"), match.group(2).strip(" ，。")
+        if left and right and left != right:
+            tail = "的差异 对比 原文证据" if "差异" in text or "区别" in text else " 方法 原文"
+            return [left + tail, right + tail]
+    for sep in (" vs ", " VS ", " vs. "):
+        if sep in text:
+            left, right = text.split(sep, 1)
+            if left.strip() and right.strip():
+                return [left.strip(), right.strip()]
+    return [text]
+
+
+class RuleBasedPlanner:
+    def __init__(self, available_tools: Optional[Iterable[str]] = None) -> None:
+        self.available_tools = set(available_tools or [])
+
+    def _has(self, name: str) -> bool:
+        return name in self.available_tools
+
+    def plan(self, question: str) -> AgentPlan:
+        question = (question or "").strip()
+        intent = classify_intent(question)
+        steps: List[PlanStep] = []
+        counter = 1
+
+        def add_tool(title: str, tool: str, arguments: dict, expected: str) -> None:
+            nonlocal counter
+            steps.append(
+                PlanStep(
+                    step_id=f"s{counter}",
+                    title=title,
+                    kind="tool",
+                    tool=tool,
+                    arguments=arguments,
+                    expected_output=expected,
+                )
+            )
+            counter += 1
+
+        if intent == "listing" and self._has("list_papers"):
+            add_tool("列出语料库论文", "list_papers", {}, "论文标题、年份与索引状态")
+            reasoning = "用户询问语料库范围，先调用 list_papers 获取可引用的文献清单。"
+        elif self._has("search_corpus"):
+            queries = comparison_queries(question) if intent == "compare" else [question]
+            for i, query in enumerate(queries, start=1):
+                title = "跨论文检索证据" if len(queries) == 1 else f"检索对比对象 {i}/{len(queries)}"
+                add_tool(title, "search_corpus", {"query": query, "k": 6}, "带论文、页码、章节的原文片段")
+            if intent == "compare" and len(queries) == 2:
+                reasoning = "比较类问题拆成两个子查询分别检索，再用证据片段做逐项对照。"
+            elif intent == "qa":
+                reasoning = "先做跨论文检索，拿到可定位的原文片段后再合成答案。"
+            else:
+                reasoning = (
+                    f"意图识别为 {intent}；当前 D1 语料工具可先给出证据，"
+                    "专用工具将在后续迭代注册并自动加入计划。"
+                )
+        else:
+            reasoning = "当前没有可用检索工具，直接进入答案合成。"
+
+        steps.append(
+            PlanStep(
+                step_id=f"s{counter}",
+                title="基于证据合成答案",
+                kind="synthesis",
+                tool=None,
+                arguments={"question": question},
+                expected_output="只用证据作答，并逐句标注 [E#] 编号",
+            )
+        )
+        return AgentPlan(goal=question, intent=intent, reasoning=reasoning, steps=steps)

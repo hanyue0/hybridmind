@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "description": "国赛论文精读 / 检索 / 引用图谱演示语料（20 份 PDF，19 篇独立工作；Attention Is All You Need 的 v1 与 v7 同时保留，用于版本去重与差异对比测试）。",
+  "license_note": "PDF 不进入 git：arXiv 论文按 arXiv non-exclusive license 从 arXiv 获取，仅用于本作品非商业演示与评测。",
+  "papers": [
+    {
+      "name": "rag_2005.11401",
+      "arxiv": "2005.11401",
+      "base_arxiv": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "authors": "P. Lewis, E. Perez, A. Piktus, et al.",
+      "year": 2020,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "本系统技术路线的来源；含 21M 文档索引、EM 等可核对的数字"
+    },
+    {
+      "name": "lora_2106.09685",
+      "arxiv": "2106.09685",
+      "base_arxiv": "2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "authors": "E. J. Hu, Y. Shen, P. Wallis, et al.",
+      "year": 2021,
+      "group": "adaptation",
+      "version": "latest",
+      "why": "参数效率方向；表格密集，适合数字定位类问题"
+    },
+    {
+      "name": "lost_in_middle_2307.03172",
+      "arxiv": "2307.03172",
+      "base_arxiv": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": "N. F. Liu, K. Lin, J. Hewitt, et al.",
+      "year": 2023,
+      "group": "long_context",
+      "version": "latest",
+      "why": "直接论证「长上下文不等于读得准」，是本作品「检索+锚点」的动机"
+    },
+    {
+      "name": "attention_1706.03762v7",
+      "arxiv": "1706.03762v7",
+      "base_arxiv": "1706.03762",
+      "title": "Attention Is All You Need",
+      "authors": "A. Vaswani, N. Shazeer, N. Parmar, et al.",
+      "year": 2017,
+      "group": "foundation",
+      "version": "v7",
+      "official_fixture": "version_pair_latest",
+      "why": "官方测试集版本对的最新版；Transformer 架构源头"
+    },
+    {
+      "name": "attention_1706.03762v1",
+      "arxiv": "1706.03762v1",
+      "base_arxiv": "1706.03762",
+      "title": "Attention Is All You Need",
+      "authors": "A. Vaswani, N. Shazeer, N. Parmar, et al.",
+      "year": 2017,
+      "group": "foundation",
+      "version": "v1",
+      "official_fixture": "version_pair_old",
+      "why": "官方测试集版本对的旧版；用于语义去重与 v1→v7 修订差异对比"
+    },
+    {
+      "name": "bert_1810.04805",
+      "arxiv": "1810.04805",
+      "base_arxiv": "1810.04805",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "authors": "J. Devlin, M.-W. Chang, K. Lee, K. Toutanova",
+      "year": 2018,
+      "group": "foundation",
+      "version": "latest",
+      "why": "与 Transformer Encoder 的承袭/抛弃关系，是跨文献对比的典型问题"
+    },
+    {
+      "name": "gpt3_2005.14165",
+      "arxiv": "2005.14165",
+      "base_arxiv": "2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "authors": "T. B. Brown, B. Mann, N. Ryder, et al.",
+      "year": 2020,
+      "group": "foundation",
+      "version": "latest",
+      "why": "GPT-3 参数量、Context Window 与 few-shot 能力的基准文献"
+    },
+    {
+      "name": "t5_1910.10683",
+      "arxiv": "1910.10683",
+      "base_arxiv": "1910.10683",
+      "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+      "authors": "C. Raffel, N. Shazeer, A. Roberts, et al.",
+      "year": 2019,
+      "group": "foundation",
+      "version": "latest",
+      "why": "统一 text-to-text 框架；与 BERT 的预训练目标形成对照"
+    },
+    {
+      "name": "roberta_1907.11692",
+      "arxiv": "1907.11692",
+      "base_arxiv": "1907.11692",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "authors": "Y. Liu, M. Ott, N. Goyal, et al.",
+      "year": 2019,
+      "group": "foundation",
+      "version": "latest",
+      "why": "BERT 的优化与消融；适合训练细节、超参数类问题"
+    },
+    {
+      "name": "electra_2003.10555",
+      "arxiv": "2003.10555",
+      "base_arxiv": "2003.10555",
+      "title": "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators",
+      "authors": "K. Clark, M.-T. Luong, Q. V. Le, C. D. Manning",
+      "year": 2020,
+      "group": "foundation",
+      "version": "latest",
+      "why": "预训练目标创新；与 BERT 的 masked language modeling 形成对比"
+    },
+    {
+      "name": "longformer_2004.05150",
+      "arxiv": "2004.05150",
+      "base_arxiv": "2004.05150",
+      "title": "Longformer: The Long-Document Transformer",
+      "authors": "I. Beltagy, M. E. Peters, A. Cohan",
+      "year": 2020,
+      "group": "long_context",
+      "version": "latest",
+      "why": "长文档注意力机制；衔接长上下文与版式感知阅读"
+    },
+    {
+      "name": "dpr_2004.04906",
+      "arxiv": "2004.04906",
+      "base_arxiv": "2004.04906",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "authors": "V. Karpukhin, B. Oğuz, S. Min, et al.",
+      "year": 2020,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "Dense/Sparse 混合检索的对照基线，直接对应国赛「混合检索」考察点"
+    },
+    {
+      "name": "realm_2002.08909",
+      "arxiv": "2002.08909",
+      "base_arxiv": "2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "authors": "K. Guu, K. Lee, Z. Tung, P. Pasupat, M.-W. Chang",
+      "year": 2020,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "检索与预训练联合建模；与 RAG 的检索器训练方式对照"
+    },
+    {
+      "name": "fid_2007.01282",
+      "arxiv": "2007.01282",
+      "base_arxiv": "2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "authors": "G. Izacard, E. Grave",
+      "year": 2020,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "FiD 多段落融合；对应多文检索与长上下文关联推理"
+    },
+    {
+      "name": "selfrag_2310.11511",
+      "arxiv": "2310.11511",
+      "base_arxiv": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "authors": "A. Asai, Z. Wu, Y. Wang, A. Sil, H. Hajishirzi",
+      "year": 2023,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "自反思检索；反驳「检索越多越好」，为证据门控提供设计参照"
+    },
+    {
+      "name": "rag_survey_2312.10997",
+      "arxiv": "2312.10997",
+      "base_arxiv": "2312.10997",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "authors": "Y. Gao, Y. Xiong, X. Gao, et al.",
+      "year": 2023,
+      "group": "retrieval",
+      "version": "latest",
+      "why": "RAG 综述；用于术语统一、相关工作梳理与未来工作去重"
+    },
+    {
+      "name": "react_2210.03629",
+      "arxiv": "2210.03629",
+      "base_arxiv": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "authors": "S. Yao, J. Zhao, D. Yu, et al.",
+      "year": 2022,
+      "group": "reasoning",
+      "version": "latest",
+      "why": "Planner→工具调用→观察的经典范式，直接支撑 Agent 编排设计"
+    },
+    {
+      "name": "cot_2201.11903",
+      "arxiv": "2201.11903",
+      "base_arxiv": "2201.11903",
+      "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+      "authors": "J. Wei, X. Wang, D. Schuurmans, et al.",
+      "year": 2022,
+      "group": "reasoning",
+      "version": "latest",
+      "why": "思维链；用于 Prompt 设计与多步推理的对照"
+    },
+    {
+      "name": "llama_2302.13971",
+      "arxiv": "2302.13971",
+      "base_arxiv": "2302.13971",
+      "title": "LLaMA: Open and Efficient Foundation Language Models",
+      "authors": "H. Touvron, T. Lavril, G. Izacard, et al.",
+      "year": 2023,
+      "group": "foundation",
+      "version": "latest",
+      "why": "开放模型路线；与 GPT-3 的参数规模、训练数据形成对照"
+    },
+    {
+      "name": "flashattention_2205.14135",
+      "arxiv": "2205.14135",
+      "base_arxiv": "2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "authors": "T. Dao, D. Y. Fu, S. Ermon, A. Rudra, C. Ré",
+      "year": 2022,
+      "group": "foundation",
+      "version": "latest",
+      "why": "IO 感知的精确注意力；与长上下文渲染/内存优化直接相关"
+    }
+  ]
+}

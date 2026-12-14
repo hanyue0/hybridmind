@@ -5,12 +5,15 @@
 - 若每个问题都先调一次云端翻译，等于所有请求都上云，路由就失去意义；
 - 建库期一次性翻译，运行期零额外调用，成本只在建库时发生一次。
 
-成本：3 篇论文约 400 块，按 deepseek-chat 价格约 1 元。脚本会打印实际花费。
+国赛语料扩到 20 篇后，串行翻译会拖到一小时以上；脚本默认并发 4 个批次
+（同一篇内按固定 BATCH 切分，结果按顺序落盘），断点续跑与串行版本一致。
 
 用法：
     python scripts/build_paper_index.py                # 增量：已译过的块不重复翻
     python scripts/build_paper_index.py --force        # 全部重译
     python scripts/build_paper_index.py --limit 12     # 只翻前 12 块（试跑）
+    python scripts/build_paper_index.py --workers 4    # 并发批次数
+    python scripts/build_paper_index.py --only bert    # 只处理 name 含 bert 的论文
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,12 +60,25 @@ def translate_batch(provider: OpenAICompatProvider, chunks: list[dict]):
     return out, gen
 
 
+def translate_with_retry(provider: OpenAICompatProvider, chunks: list[dict]):
+    last_error: Exception | None = None
+    for attempt in range(3):
+        try:
+            return translate_batch(provider, chunks)
+        except Exception as exc:  # 网络抖动重试；并发线程之间互不影响
+            last_error = exc
+            time.sleep(2 * (attempt + 1))
+    raise last_error or RuntimeError("翻译失败")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--papers", default=str(ROOT / "data" / "papers"))
     parser.add_argument("--force", action="store_true", help="重解析 PDF 并全部重译")
     parser.add_argument("--limit", type=int, default=0, help="只处理前 N 块（调试用）")
     parser.add_argument("--skip-zh", action="store_true", help="只建分块，不翻译")
+    parser.add_argument("--workers", type=int, default=4, help="并发批次数（默认 4）")
+    parser.add_argument("--only", default="", help="只处理 name 含该子串的论文")
     args = parser.parse_args()
 
     root = Path(args.papers)
@@ -74,7 +91,10 @@ def main() -> int:
     )
 
     total_cost = 0.0
-    for pdf in sorted(root.glob("*.pdf")):
+    pdfs = sorted(root.glob("*.pdf"))
+    if args.only:
+        pdfs = [p for p in pdfs if args.only.lower() in p.stem.lower()]
+    for pdf in pdfs:
         name = pdf.stem
         cache = root / f"{name}.chunks.json"
         if cache.exists() and not args.force:
@@ -93,7 +113,7 @@ def main() -> int:
         zh = {} if args.force else (
             json.loads(zh_path.read_text(encoding="utf-8")) if zh_path.exists() else {}
         )
-        todo = [c for c in paper["chunks"] if c["id"] not in zh]
+        todo = [c for c in paper["chunks"] if not zh.get(c["id"])]
         if args.limit:
             todo = todo[: args.limit]
         if not todo:
@@ -101,25 +121,29 @@ def main() -> int:
             continue
 
         print(f"[{name}] 待翻译 {len(todo)} 块 …")
-        for i in range(0, len(todo), BATCH):
-            batch = todo[i : i + BATCH]
-            for attempt in range(3):
+        batches = [todo[i : i + BATCH] for i in range(0, len(todo), BATCH)]
+        workers = max(1, min(args.workers, len(batches)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(translate_with_retry, provider, batch) for batch in batches]
+            done_chunks = 0
+            for batch, future in zip(batches, futures):
                 try:
-                    got, gen = translate_batch(provider, batch)
+                    got, gen = future.result()
                     total_cost += gen.cost_cny
-                    break
-                except Exception as exc:  # 网络抖动重试
-                    print(f"    批次失败（{exc}），第 {attempt + 1} 次重试")
-                    time.sleep(2)
-            else:
-                got = {}
-            for c in batch:
-                zh[c["id"]] = got.get(c["id"], "")
-            missing = [c["id"] for c in batch if not zh.get(c["id"])]
-            if missing:
-                print(f"    警告：{missing} 未取到译文")
-            zh_path.write_text(json.dumps(zh, ensure_ascii=False, indent=1), encoding="utf-8")
-            print(f"    {min(i + BATCH, len(todo))}/{len(todo)} 块，累计 ¥{total_cost:.3f}")
+                except Exception as exc:  # 单个批次失败不中断整篇
+                    got = {}
+                    print(f"    批次失败（{exc}），该批 {len(batch)} 块留待下次重试")
+                for c in batch:
+                    if got.get(c["id"]):
+                        zh[c["id"]] = got[c["id"]]
+                    else:
+                        zh.pop(c["id"], None)
+                missing = [c["id"] for c in batch if not zh.get(c["id"])]
+                if missing:
+                    print(f"    警告：{missing} 未取到译文")
+                zh_path.write_text(json.dumps(zh, ensure_ascii=False, indent=1), encoding="utf-8")
+                done_chunks += len(batch)
+                print(f"    {done_chunks}/{len(todo)} 块，累计 ¥{total_cost:.3f}")
 
         empty = sum(1 for k, v in zh.items() if not v)
         print(f"[{name}] 译文完成：{len(zh)} 块，空译文 {empty} 块")

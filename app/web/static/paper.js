@@ -32,7 +32,10 @@ async function loadPapers() {
     state.papers[p.name] = p;
     const opt = document.createElement("option");
     opt.value = p.name;
-    opt.textContent = `${prettyName(p.name)}${p.pages ? ` · ${p.pages} 页` : ""}`;
+    // 20 篇语料后 name 不再是可读标题；优先用清单里的论文标题，过长再截断。
+    const title = p.title || prettyName(p.name);
+    const label = title.length > 58 ? `${title.slice(0, 55)}…` : title;
+    opt.textContent = `${label}${p.pages ? ` · ${p.pages} 页` : ""}`;
     select.appendChild(opt);
   });
   if (select.options.length) {

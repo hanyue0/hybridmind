@@ -43,7 +43,7 @@ RUN mkdir -p /app/models && \
     https://hf-mirror.com/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
 
 COPY app ./app
-# 语料与索引一起进镜像：data/papers 里是 3 篇 PDF + 解析缓存 + 中文译文索引。
+# 语料与索引一起进镜像：data/papers 里是 20 份 PDF + 解析缓存 + 中文译文索引。
 # 公开仓库不含 PDF（arXiv non-exclusive license），全新 clone 构建时由下面一步自动下载。
 COPY data ./data
 COPY scripts/fetch_papers.py ./scripts/fetch_papers.py
