@@ -1,0 +1,1405 @@
+{
+  "description": "20 篇语料的 Future Work 语义聚类与时间线过滤；由 scripts/build_future_work.py 生成。",
+  "version": 1,
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "similarity_threshold": 0.72,
+  "resolved_threshold": 0.62,
+  "mode": "embedding",
+  "resolved_mode": "embedding",
+  "item_count": 38,
+  "cluster_count": 34,
+  "resolved_count": 0,
+  "clusters": [
+    {
+      "text": "Making a bidirectional model at the scale of GPT-3, and/or trying to make bidirectional models work with few- or zero-shot learning, is a promising direction for future research, and could help achieve the “best of both worlds”.",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S235",
+      "page": 33,
+      "section": "Limitations",
+      "kind": "limitation_section",
+      "score": 4.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S235",
+          "page": 33,
+          "section": "Limitations",
+          "text": "Making a bidirectional model at the scale of GPT-3, and/or trying to make bidirectional models work with few- or zero-shot learning, is a promising direction for future research, and could help achieve the “best of both worlds”.",
+          "kind": "limitation_section",
+          "score": 4.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F1",
+      "nearest_later": {
+        "paper": "llama_2302.13971",
+        "title": "LLaMA: Open and Efficient Foundation Language Models",
+        "year": 2023,
+        "similarity": 0.393
+      }
+    },
+    {
+      "text": "Promising future directions in this vein might include learning the objective",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S238",
+      "page": 34,
+      "section": "Limitations",
+      "kind": "limitation_section",
+      "score": 4.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S238",
+          "page": 34,
+          "section": "Limitations",
+          "text": "Promising future directions in this vein might include learning the objective",
+          "kind": "limitation_section",
+          "score": 4.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F2",
+      "nearest_later": {
+        "paper": "cot_2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "similarity": 0.335
+      }
+    },
+    {
+      "text": "Even organizing diverse demonstrations during pre-training and identifying them at test time would be an advance for language models, but nevertheless understanding precisely how few-shot learning works is an important unexplored direction for future research.",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S242",
+      "page": 34,
+      "section": "Limitations",
+      "kind": "limitation_section",
+      "score": 4.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S242",
+          "page": 34,
+          "section": "Limitations",
+          "text": "Even organizing diverse demonstrations during pre-training and identifying them at test time would be an advance for language models, but nevertheless understanding precisely how few-shot learning works is an important unexplored direction for future research.",
+          "kind": "limitation_section",
+          "score": 4.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F3",
+      "nearest_later": {
+        "paper": "lora_2106.09685",
+        "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+        "year": 2021,
+        "similarity": 0.549
+      }
+    },
+    {
+      "text": "One possible future direction to address this is distillation [HVD15] of large models down to a manageable size for specific tasks.",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S243",
+      "page": 34,
+      "section": "Limitations",
+      "kind": "limitation_section",
+      "score": 4.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S243",
+          "page": 34,
+          "section": "Limitations",
+          "text": "One possible future direction to address this is distillation [HVD15] of large models down to a manageable size for specific tasks.",
+          "kind": "limitation_section",
+          "score": 4.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F4",
+      "nearest_later": {
+        "paper": "llama_2302.13971",
+        "title": "LLaMA: Open and Efficient Foundation Language Models",
+        "year": 2023,
+        "similarity": 0.433
+      }
+    },
+    {
+      "text": "Our current approach to building IO-aware implementations of attention requires writing a new CUDA kernel for each new attention implementation.",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S78",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S78",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "Our current approach to building IO-aware implementations of attention requires writing a new CUDA kernel for each new attention implementation.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F5",
+      "nearest_later": {
+        "paper": "llama_2302.13971",
+        "title": "LLaMA: Open and Efficient Foundation Language Models",
+        "year": 2023,
+        "similarity": 0.246
+      }
+    },
+    {
+      "text": "This requires writing the attention algorithm in a considerably lower-level language than PyTorch, and requires significant engineering effort.",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S78",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S78",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "This requires writing the attention algorithm in a considerably lower-level language than PyTorch, and requires significant engineering effort.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F6",
+      "nearest_later": {
+        "paper": "lost_in_middle_2307.03172",
+        "title": "Lost in the Middle: How Language Models Use Long Contexts",
+        "year": 2023,
+        "similarity": 0.396
+      }
+    },
+    {
+      "text": "Implementations may also not be transferrable across GPU architectures.",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S78",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S78",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "Implementations may also not be transferrable across GPU architectures.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F7",
+      "nearest_later": {
+        "paper": "llama_2302.13971",
+        "title": "LLaMA: Open and Efficient Foundation Language Models",
+        "year": 2023,
+        "similarity": 0.33
+      }
+    },
+    {
+      "text": "We believe that the IO-aware approach can extend beyond attention.",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S79",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S79",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "We believe that the IO-aware approach can extend beyond attention.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F8",
+      "nearest_later": {
+        "paper": "lost_in_middle_2307.03172",
+        "title": "Lost in the Middle: How Language Models Use Long Contexts",
+        "year": 2023,
+        "similarity": 0.234
+      }
+    },
+    {
+      "text": "However, the attention computation may be parallelizable across multiple GPUs [72].",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S80",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S80",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "However, the attention computation may be parallelizable across multiple GPUs [72].",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F9",
+      "nearest_later": {
+        "paper": "lost_in_middle_2307.03172",
+        "title": "Lost in the Middle: How Language Models Use Long Contexts",
+        "year": 2023,
+        "similarity": 0.264
+      }
+    },
+    {
+      "text": "Using multiple GPUs adds an additional layer to IO analysis—accounting for data transfer between GPUs.",
+      "paper": "flashattention_2205.14135",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "year": 2022,
+      "chunk_id": "S80",
+      "page": 10,
+      "section": "Limitations and Future Directions",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "flashattention_2205.14135",
+          "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+          "year": 2022,
+          "base_arxiv": "2205.14135",
+          "chunk_id": "S80",
+          "page": 10,
+          "section": "Limitations and Future Directions",
+          "text": "Using multiple GPUs adds an additional layer to IO analysis—accounting for data transfer between GPUs.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F10",
+      "nearest_later": {
+        "paper": "rag_survey_2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "similarity": 0.238
+      }
+    },
+    {
+      "text": "We explore the fine-tuning approach on HotpotQA 6Human feedback can also be incorporated in a complementary manner but we leave it for future work.",
+      "paper": "react_2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "year": 2022,
+      "chunk_id": "S82",
+      "page": 9,
+      "section": "CONCLUSION",
+      "kind": "conclusion_cue",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "react_2210.03629",
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "year": 2022,
+          "base_arxiv": "2210.03629",
+          "chunk_id": "S82",
+          "page": 9,
+          "section": "CONCLUSION",
+          "text": "We explore the fine-tuning approach on HotpotQA 6Human feedback can also be incorporated in a complementary manner but we leave it for future work.",
+          "kind": "conclusion_cue",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "react_2210.03629"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F11",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.355
+      }
+    },
+    {
+      "text": "1) LoRA can be combined with other efficient adapta- tion methods, potentially providing orthogonal improvement.",
+      "paper": "lora_2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "year": 2021,
+      "chunk_id": "S100",
+      "page": 12,
+      "section": "CONCLUSION AND FUTURE WORK",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S100",
+          "page": 12,
+          "section": "CONCLUSION AND FUTURE WORK",
+          "text": "1) LoRA can be combined with other efficient adapta- tion methods, potentially providing orthogonal improvement.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        },
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S73",
+          "page": 9,
+          "section": "RELATED WORKS",
+          "text": "Similarly, combining LoRA with other tensor product-based methods could potentially improve its parameter efficiency, which we leave to future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 2,
+      "year_min": 2021,
+      "year_max": 2021,
+      "papers": [
+        "lora_2106.09685"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F12",
+      "nearest_later": {
+        "paper": "react_2210.03629",
+        "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+        "year": 2022,
+        "similarity": 0.353
+      }
+    },
+    {
+      "text": "2) The mechanism behind fine-tuning or LoRA is far from clear – how are features learned during pre-training transformed to do well on downstream tasks?",
+      "paper": "lora_2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "year": 2021,
+      "chunk_id": "S100",
+      "page": 12,
+      "section": "CONCLUSION AND FUTURE WORK",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S100",
+          "page": 12,
+          "section": "CONCLUSION AND FUTURE WORK",
+          "text": "2) The mechanism behind fine-tuning or LoRA is far from clear – how are features learned during pre-training transformed to do well on downstream tasks?",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2021,
+      "year_max": 2021,
+      "papers": [
+        "lora_2106.09685"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F13",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.456
+      }
+    },
+    {
+      "text": "Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required and the storage/switching cost for hosting independent instances for different tasks.",
+      "paper": "lora_2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "year": 2021,
+      "chunk_id": "S99",
+      "page": 12,
+      "section": "CONCLUSION AND FUTURE WORK",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S99",
+          "page": 12,
+          "section": "CONCLUSION AND FUTURE WORK",
+          "text": "Fine-tuning enormous language models is prohibitively expensive in terms of the hardware required and the storage/switching cost for hosting independent instances for different tasks.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2021,
+      "year_max": 2021,
+      "papers": [
+        "lora_2106.09685"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F14",
+      "nearest_later": {
+        "paper": "rag_survey_2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "similarity": 0.366
+      }
+    },
+    {
+      "text": "4) Finally, the rank-deficiency of ∆W suggests that W could be rank-deficient as well, which can also be a source of inspiration for future works.",
+      "paper": "lora_2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "year": 2021,
+      "chunk_id": "S101",
+      "page": 13,
+      "section": "CONCLUSION AND FUTURE WORK",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S101",
+          "page": 13,
+          "section": "CONCLUSION AND FUTURE WORK",
+          "text": "4) Finally, the rank-deficiency of ∆W suggests that W could be rank-deficient as well, which can also be a source of inspiration for future works.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2021,
+      "year_max": 2021,
+      "papers": [
+        "lora_2106.09685"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F15",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.287
+      }
+    },
+    {
+      "text": "We also hope more future work on NLP pre-training will consider efficiency as well as absolute performance, and follow our effort in reporting compute usage and parameter counts along with evaluation metrics.",
+      "paper": "electra_2003.10555",
+      "title": "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators",
+      "year": 2020,
+      "chunk_id": "S81",
+      "page": 10,
+      "section": "CONCLUSION",
+      "kind": "conclusion_cue",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "electra_2003.10555",
+          "title": "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators",
+          "year": 2020,
+          "base_arxiv": "2003.10555",
+          "chunk_id": "S81",
+          "page": 10,
+          "section": "CONCLUSION",
+          "text": "We also hope more future work on NLP pre-training will consider efficiency as well as absolute performance, and follow our effort in reporting compute usage and parameter counts along with evaluation metrics.",
+          "kind": "conclusion_cue",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "electra_2003.10555"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F16",
+      "nearest_later": {
+        "paper": "flashattention_2205.14135",
+        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+        "year": 2022,
+        "similarity": 0.328
+      }
+    },
+    {
+      "text": "In future work, we plan to make this model more efficient, in particular when scaling to large number of support passages.",
+      "paper": "fid_2007.01282",
+      "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+      "year": 2020,
+      "chunk_id": "S37",
+      "page": 5,
+      "section": "Conclusion",
+      "kind": "conclusion_cue",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "fid_2007.01282",
+          "title": "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering",
+          "year": 2020,
+          "base_arxiv": "2007.01282",
+          "chunk_id": "S37",
+          "page": 5,
+          "section": "Conclusion",
+          "text": "In future work, we plan to make this model more efficient, in particular when scaling to large number of support passages.",
+          "kind": "conclusion_cue",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "fid_2007.01282"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F17",
+      "nearest_later": {
+        "paper": "cot_2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "similarity": 0.497
+      }
+    },
+    {
+      "text": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+      "paper": "rag_2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "year": 2020,
+      "chunk_id": "S78",
+      "page": 9,
+      "section": "Discussion",
+      "kind": "conclusion_cue",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "rag_2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "year": 2020,
+          "base_arxiv": "2005.11401",
+          "chunk_id": "S78",
+          "page": 9,
+          "section": "Discussion",
+          "text": "In future work, it may be fruitful to investigate if the two components can be jointly pre-trained from scratch, either with a denoising objective similar to BART or some another objective.",
+          "kind": "conclusion_cue",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "rag_2005.11401"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F18",
+      "nearest_later": {
+        "paper": "react_2210.03629",
+        "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+        "year": 2022,
+        "similarity": 0.448
+      }
+    },
+    {
+      "text": "We are particularly optimistic about generalizations of this work to (1) struc- tured knowledge, which would result in a generalization of Peters et al.",
+      "paper": "realm_2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "year": 2020,
+      "chunk_id": "S84",
+      "page": 9,
+      "section": "6. Future Work",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "realm_2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "year": 2020,
+          "base_arxiv": "2002.08909",
+          "chunk_id": "S84",
+          "page": 9,
+          "section": "6. Future Work",
+          "text": "We are particularly optimistic about generalizations of this work to (1) struc- tured knowledge, which would result in a generalization of Peters et al.",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "realm_2002.08909"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F19",
+      "nearest_later": {
+        "paper": "cot_2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "similarity": 0.438
+      }
+    },
+    {
+      "text": "(2019) where we would also learn the decision of which entities are informative, (2) the multi-lingual set-",
+      "paper": "realm_2002.08909",
+      "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+      "year": 2020,
+      "chunk_id": "S84",
+      "page": 9,
+      "section": "6. Future Work",
+      "kind": "future_section_hint",
+      "score": 3.0,
+      "variants": [
+        {
+          "paper": "realm_2002.08909",
+          "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+          "year": 2020,
+          "base_arxiv": "2002.08909",
+          "chunk_id": "S84",
+          "page": 9,
+          "section": "6. Future Work",
+          "text": "(2019) where we would also learn the decision of which entities are informative, (2) the multi-lingual set-",
+          "kind": "future_section_hint",
+          "score": 3.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "realm_2002.08909"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F20",
+      "nearest_later": {
+        "paper": "rag_survey_2312.10997",
+        "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+        "year": 2023,
+        "similarity": 0.452
+      }
+    },
+    {
+      "text": "(2022) that finetuning these models on instructions lead to promising results, and we plan to further investigate this in future work.",
+      "paper": "llama_2302.13971",
+      "title": "LLaMA: Open and Efficient Foundation Language Models",
+      "year": 2023,
+      "chunk_id": "S90",
+      "page": 11,
+      "section": "Most",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "llama_2302.13971",
+          "title": "LLaMA: Open and Efficient Foundation Language Models",
+          "year": 2023,
+          "base_arxiv": "2302.13971",
+          "chunk_id": "S90",
+          "page": 11,
+          "section": "Most",
+          "text": "(2022) that finetuning these models on instructions lead to promising results, and we plan to further investigate this in future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2023,
+      "year_max": 2023,
+      "papers": [
+        "llama_2302.13971"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F21",
+      "nearest_later": null
+    },
+    {
+      "text": "We use greedy decoding when generating outputs and leave exploration of other decoding methods to future work.",
+      "paper": "lost_in_middle_2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "year": 2023,
+      "chunk_id": "S35",
+      "page": 4,
+      "section": "Lost in the Middle: How Language Models Use Long Contexts",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "lost_in_middle_2307.03172",
+          "title": "Lost in the Middle: How Language Models Use Long Contexts",
+          "year": 2023,
+          "base_arxiv": "2307.03172",
+          "chunk_id": "S35",
+          "page": 4,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "text": "We use greedy decoding when generating outputs and leave exploration of other decoding methods to future work.",
+          "kind": "cue",
+          "score": 2.0
+        },
+        {
+          "paper": "react_2210.03629",
+          "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+          "year": 2022,
+          "base_arxiv": "2210.03629",
+          "chunk_id": "S55",
+          "page": 6,
+          "section": "Figure 3 shows the scaling effect of prompting/finetuning",
+          "text": "4We suspect that this could be due to the sub-optimal greedy decoding procedure, and future work using better decoding (e.g.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 2,
+      "year_min": 2022,
+      "year_max": 2023,
+      "papers": [
+        "lost_in_middle_2307.03172",
+        "react_2210.03629"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F22",
+      "nearest_later": null
+    },
+    {
+      "text": "Additionally, we anticipate future directions for RAG, emphasizing potential enhancements to tackle current challenges.",
+      "paper": "rag_survey_2312.10997",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "year": 2023,
+      "chunk_id": "S15",
+      "page": 2,
+      "section": "Language Models: A Survey",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "rag_survey_2312.10997",
+          "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+          "year": 2023,
+          "base_arxiv": "2312.10997",
+          "chunk_id": "S15",
+          "page": 2,
+          "section": "Language Models: A Survey",
+          "text": "Additionally, we anticipate future directions for RAG, emphasizing potential enhancements to tackle current challenges.",
+          "kind": "cue",
+          "score": 2.0
+        },
+        {
+          "paper": "rag_2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "year": 2020,
+          "base_arxiv": "2005.11401",
+          "chunk_id": "S76",
+          "page": 9,
+          "section": "Related Work",
+          "text": "This said, RAG techniques may work well in these settings, and could represent promising future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 2,
+      "year_min": 2020,
+      "year_max": 2023,
+      "papers": [
+        "rag_2005.11401",
+        "rag_survey_2312.10997"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F23",
+      "nearest_later": null
+    },
+    {
+      "text": "Developing new RAG methods in the context of super-long contexts is one of the future research trends.",
+      "paper": "rag_survey_2312.10997",
+      "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+      "year": 2023,
+      "chunk_id": "S143",
+      "page": 14,
+      "section": "Language Models: A Survey",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "rag_survey_2312.10997",
+          "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+          "year": 2023,
+          "base_arxiv": "2312.10997",
+          "chunk_id": "S143",
+          "page": 14,
+          "section": "Language Models: A Survey",
+          "text": "Developing new RAG methods in the context of super-long contexts is one of the future research trends.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2023,
+      "year_max": 2023,
+      "papers": [
+        "rag_survey_2312.10997"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F24",
+      "nearest_later": null
+    },
+    {
+      "text": "Second, a chain of thought provides an interpretable window into the behavior of the model, suggesting how it might have arrived at a particular answer and providing opportunities to debug where the reasoning path went wrong (although fully characterizing a model’s computations that support an answer remains an open question).",
+      "paper": "cot_2201.11903",
+      "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+      "year": 2022,
+      "chunk_id": "S18",
+      "page": 3,
+      "section": "Chain-of-Thought Prompting",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "cot_2201.11903",
+          "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+          "year": 2022,
+          "base_arxiv": "2201.11903",
+          "chunk_id": "S18",
+          "page": 3,
+          "section": "Chain-of-Thought Prompting",
+          "text": "Second, a chain of thought provides an interpretable window into the behavior of the model, suggesting how it might have arrived at a particular answer and providing opportunities to debug where the reasoning path went wrong (although fully characterizing a model’s computations that support an answer remains an open question).",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2022,
+      "year_max": 2022,
+      "papers": [
+        "cot_2201.11903"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F25",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.409
+      }
+    },
+    {
+      "text": "We leave the empirical investigation of adapting the MLP",
+      "paper": "lora_2106.09685",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "year": 2021,
+      "chunk_id": "S35",
+      "page": 5,
+      "section": "OUR METHOD",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "lora_2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "year": 2021,
+          "base_arxiv": "2106.09685",
+          "chunk_id": "S35",
+          "page": 5,
+          "section": "OUR METHOD",
+          "text": "We leave the empirical investigation of adapting the MLP",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2021,
+      "year_max": 2021,
+      "papers": [
+        "lora_2106.09685"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F26",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.302
+      }
+    },
+    {
+      "text": "GPT-3 could also in principle be evaluated in the traditional fine-tuning setting, but we leave this to future work.",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S28",
+      "page": 5,
+      "section": "Introduction",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S28",
+          "page": 5,
+          "section": "Introduction",
+          "text": "GPT-3 could also in principle be evaluated in the traditional fine-tuning setting, but we leave this to future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F27",
+      "nearest_later": {
+        "paper": "llama_2302.13971",
+        "title": "LLaMA: Open and Efficient Foundation Language Models",
+        "year": 2023,
+        "similarity": 0.341
+      }
+    },
+    {
+      "text": "Ultimately, however, one-shot, or even sometimes zero-shot, seem like the fairest comparisons to human performance, and are important targets for future work.",
+      "paper": "gpt3_2005.14165",
+      "title": "Language Models are Few-Shot Learners",
+      "year": 2020,
+      "chunk_id": "S50",
+      "page": 7,
+      "section": "Approach",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "gpt3_2005.14165",
+          "title": "Language Models are Few-Shot Learners",
+          "year": 2020,
+          "base_arxiv": "2005.14165",
+          "chunk_id": "S50",
+          "page": 7,
+          "section": "Approach",
+          "text": "Ultimately, however, one-shot, or even sometimes zero-shot, seem like the fairest comparisons to human performance, and are important targets for future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "gpt3_2005.14165"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F28",
+      "nearest_later": {
+        "paper": "react_2210.03629",
+        "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+        "year": 2022,
+        "similarity": 0.334
+      }
+    },
+    {
+      "text": "For future work, we would like to study other pretraining objectives, especially for LED, increase the sequence length, and explore other tasks that might benefit from our model.",
+      "paper": "longformer_2004.05150",
+      "title": "Longformer: The Long-Document Transformer",
+      "year": 2020,
+      "chunk_id": "S95",
+      "page": 10,
+      "section": "Longformer: The Long-Document Transformer",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "longformer_2004.05150",
+          "title": "Longformer: The Long-Document Transformer",
+          "year": 2020,
+          "base_arxiv": "2004.05150",
+          "chunk_id": "S95",
+          "page": 10,
+          "section": "Longformer: The Long-Document Transformer",
+          "text": "For future work, we would like to study other pretraining objectives, especially for LED, increase the sequence length, and explore other tasks that might benefit from our model.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "longformer_2004.05150"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F29",
+      "nearest_later": {
+        "paper": "cot_2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "similarity": 0.385
+      }
+    },
+    {
+      "text": "Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems.",
+      "paper": "rag_2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "year": 2020,
+      "chunk_id": "S2",
+      "page": 1,
+      "section": "Abstract",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "rag_2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "year": 2020,
+          "base_arxiv": "2005.11401",
+          "chunk_id": "S2",
+          "page": 1,
+          "section": "Abstract",
+          "text": "Additionally, providing provenance for their decisions and updating their world knowledge remain open research problems.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2020,
+      "year_max": 2020,
+      "papers": [
+        "rag_2005.11401"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F30",
+      "nearest_later": {
+        "paper": "selfrag_2310.11511",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "year": 2023,
+        "similarity": 0.279
+      }
+    },
+    {
+      "text": "7Studying architectural changes, including larger archi- tectures, is an important area for future work.",
+      "paper": "roberta_1907.11692",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "year": 2019,
+      "chunk_id": "S33",
+      "page": 4,
+      "section": "Training Procedure Analysis",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "roberta_1907.11692",
+          "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+          "year": 2019,
+          "base_arxiv": "1907.11692",
+          "chunk_id": "S33",
+          "page": 4,
+          "section": "Training Procedure Analysis",
+          "text": "7Studying architectural changes, including larger archi- tectures, is an important area for future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2019,
+      "year_max": 2019,
+      "papers": [
+        "roberta_1907.11692"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F31",
+      "nearest_later": {
+        "paper": "rag_2005.11401",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "year": 2020,
+        "similarity": 0.275
+      }
+    },
+    {
+      "text": "We leave a more careful analysis of these two dimen-",
+      "paper": "roberta_1907.11692",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "year": 2019,
+      "chunk_id": "S60",
+      "page": 7,
+      "section": "Training Procedure Analysis",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "roberta_1907.11692",
+          "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+          "year": 2019,
+          "base_arxiv": "1907.11692",
+          "chunk_id": "S60",
+          "page": 7,
+          "section": "Training Procedure Analysis",
+          "text": "We leave a more careful analysis of these two dimen-",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2019,
+      "year_max": 2019,
+      "papers": [
+        "roberta_1907.11692"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F32",
+      "nearest_later": {
+        "paper": "flashattention_2205.14135",
+        "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+        "year": 2022,
+        "similarity": 0.287
+      }
+    },
+    {
+      "text": "We expect future work may fur- ther improve these results by incorporating more sophisticated multi-task finetuning procedures.",
+      "paper": "roberta_1907.11692",
+      "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+      "year": 2019,
+      "chunk_id": "S71",
+      "page": 8,
+      "section": "Training Procedure Analysis",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "roberta_1907.11692",
+          "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+          "year": 2019,
+          "base_arxiv": "1907.11692",
+          "chunk_id": "S71",
+          "page": 8,
+          "section": "Training Procedure Analysis",
+          "text": "We expect future work may fur- ther improve these results by incorporating more sophisticated multi-task finetuning procedures.",
+          "kind": "cue",
+          "score": 2.0
+        },
+        {
+          "paper": "t5_1910.10683",
+          "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+          "year": 2019,
+          "base_arxiv": "1910.10683",
+          "chunk_id": "S70",
+          "page": 10,
+          "section": "3. Experiments",
+          "text": "In future work, we expect it could be fruitful to more thoroughly consider combinations of the approaches we study.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 2,
+      "year_min": 2019,
+      "year_max": 2019,
+      "papers": [
+        "roberta_1907.11692",
+        "t5_1910.10683"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F33",
+      "nearest_later": {
+        "paper": "cot_2201.11903",
+        "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+        "year": 2022,
+        "similarity": 0.46
+      }
+    },
+    {
+      "text": "Since these architectural changes are orthogonal to the experimental factors we consider in our empirical survey of transfer learning, we leave the ablation of their impact for future work.",
+      "paper": "t5_1910.10683",
+      "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+      "year": 2019,
+      "chunk_id": "S34",
+      "page": 5,
+      "section": "2.1 Model",
+      "kind": "cue",
+      "score": 2.0,
+      "variants": [
+        {
+          "paper": "t5_1910.10683",
+          "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+          "year": 2019,
+          "base_arxiv": "1910.10683",
+          "chunk_id": "S34",
+          "page": 5,
+          "section": "2.1 Model",
+          "text": "Since these architectural changes are orthogonal to the experimental factors we consider in our empirical survey of transfer learning, we leave the ablation of their impact for future work.",
+          "kind": "cue",
+          "score": 2.0
+        }
+      ],
+      "count": 1,
+      "year_min": 2019,
+      "year_max": 2019,
+      "papers": [
+        "t5_1910.10683"
+      ],
+      "status": "open",
+      "resolved_by": [],
+      "cluster_id": "F34",
+      "nearest_later": {
+        "paper": "gpt3_2005.14165",
+        "title": "Language Models are Few-Shot Learners",
+        "year": 2020,
+        "similarity": 0.333
+      }
+    }
+  ]
+}

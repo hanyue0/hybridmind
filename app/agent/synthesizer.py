@@ -65,26 +65,54 @@ def _graph_text(data: dict) -> str:
         f"本地引用图谱（语料内 20 篇，结构化 References 抽取）：《{title}》节点 {node}，"
         f"PageRank={rank:.4f}，查询方向={direction}。"
     ]
+
+    def describe(row: dict) -> str:
+        quality = row.get("quality_score")
+        extra = f"，含金量 {quality:.1f}" if quality is not None else ""
+        if row.get("perfunctory"):
+            extra += "（应付式引用）"
+        return (
+            f"《{row.get('title')}》({row.get('year') or '?'}, {row.get('id')}){extra}"
+        )
+
     cited_by = [row for row in rows if row.get("relation") == "cited_by"]
     references = [row for row in rows if row.get("relation") == "references"]
     if cited_by:
-        lines.append(
-            "被以下库内论文引用："
-            + "；".join(
-                f"《{row.get('title')}》({row.get('year') or '?'}, {row.get('id')})"
-                for row in cited_by
-            )
-        )
+        lines.append("被以下库内论文引用：" + "；".join(describe(row) for row in cited_by))
     if references:
-        lines.append(
-            "引用了以下库内论文："
-            + "；".join(
-                f"《{row.get('title')}》({row.get('year') or '?'}, {row.get('id')})"
-                for row in references
-            )
-        )
+        lines.append("引用了以下库内论文：" + "；".join(describe(row) for row in references))
     if not rows:
         lines.append("图谱中没有记录到该方向上的库内引用关系。")
+    return "\n".join(lines)
+
+
+def _citation_context_text(data: dict) -> str:
+    paper_title = f"《{data.get('paper') or data.get('node') or ''}》"
+    lines = [
+        f"{paper_title} 的引用上下文（{data.get('direction') or 'references'}，"
+        f"共 {data.get('count', 0)} 条边）："
+    ]
+    for edge in data.get("edges") or []:
+        lines.append(
+            f"- {edge.get('source')} → {edge.get('target')}，含金量 "
+            f"{edge.get('quality_score', 0):.1f}（{edge.get('quality_label')}），"
+            f"正文提及 {edge.get('intext_mentions', 0)} 次"
+            + ("，应付式引用" if edge.get("perfunctory") else "")
+        )
+        for context in (edge.get("contexts") or [])[:3]:
+            lines.append(
+                f"  · p.{context.get('page')} [{context.get('section')}] "
+                f"{context.get('sentence')}"
+            )
+        if not edge.get("contexts"):
+            lines.append("  · 正文未检索到引用上下文（仅列入参考文献）")
+    return "\n".join(lines)
+
+
+def _graph_rank_text(data: dict) -> str:
+    lines = [f"本地引用图 {data.get('method')} 排序前 {len(data.get('rows') or [])} 名："]
+    for index, row in enumerate(data.get("rows") or [], start=1):
+        lines.append(f"{index}. {row.get('reason') or row.get('title')}")
     return "\n".join(lines)
 
 
@@ -217,6 +245,29 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                 key = (paper, chunk_id)
                 if key in seen:
                     continue
+                text = str(row.get("text") or "")
+                status = str(row.get("status") or "open")
+                resolved = row.get("resolved_by") or []
+                if resolved:
+                    text += (
+                        f"\n【时间线提示】该方向可能已被更晚论文解决："
+                        + "；".join(
+                            f"《{item.get('title')}》({item.get('year')}) 相似度 {item.get('similarity')}"
+                            for item in resolved[:2]
+                        )
+                    )
+                elif data.get("mode") == "semantic_dedup":
+                    nearest = row.get("nearest_later") or {}
+                    if nearest:
+                        text += (
+                            f"\n【时间线提示】未发现超过阈值的解决证据（status={status}）；"
+                            f"最接近的更晚论文是《{nearest.get('title')}》"
+                            f"({nearest.get('year')})，相似度 {nearest.get('similarity')}"
+                        )
+                    else:
+                        text += f"\n【时间线提示】语料中没有更晚论文可比对（status={status}）"
+                if row.get("cluster_id"):
+                    text += f"\n语义聚类 {row.get('cluster_id')}，同簇表述 {row.get('cluster_size')} 条"
                 seen[key] = Evidence(
                     eid="",
                     paper=paper,
@@ -224,7 +275,7 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                     chunk_id=chunk_id,
                     page=int(row.get("page") or 0),
                     section=str(row.get("section") or "Future Work"),
-                    text=str(row.get("text") or ""),
+                    text=text,
                     score=0.82,
                 )
         elif tool == "graph_neighbors":
@@ -245,6 +296,69 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                 text=_graph_text(data),
                 score=0.95,
             )
+        elif tool == "citation_context":
+            edges = data.get("edges") or []
+            for edge in edges:
+                contexts = edge.get("contexts") or []
+                if contexts:
+                    for context in contexts:
+                        source_paper = str(
+                            context.get("paper") or edge.get("source") or data.get("paper") or ""
+                        )
+                        chunk_id = str(context.get("chunk_id") or "")
+                        sentence = str(context.get("sentence") or "")
+                        if not source_paper or not chunk_id or not sentence:
+                            continue
+                        key = (source_paper, chunk_id, sentence, edge.get("target") or "")
+                        if key in seen:
+                            continue
+                        seen[key] = Evidence(
+                            eid="",
+                            paper=source_paper,
+                            title=f"引用上下文：{edge.get('source_title') or edge.get('source')} → {edge.get('target_title') or edge.get('target')}",
+                            chunk_id=chunk_id,
+                            page=int(context.get("page") or 0),
+                            section=str(context.get("section") or "citation_context"),
+                            text=(
+                                f"含金量 {edge.get('quality_score', 0):.1f}"
+                                f"（{edge.get('quality_label')}），"
+                                f"正文提及 {edge.get('intext_mentions', 0)} 次；"
+                                f"被引句：{sentence}"
+                            ),
+                            score=0.94,
+                        )
+                else:
+                    key = ("__citation__", edge.get("source"), edge.get("target"))
+                    if key in seen:
+                        continue
+                    seen[key] = Evidence(
+                        eid="",
+                        paper=str(edge.get("source") or data.get("paper") or ""),
+                        title=f"引用上下文：{edge.get('source_title') or edge.get('source')} → {edge.get('target_title') or edge.get('target')}",
+                        chunk_id=f"citation:{edge.get('source')}:{edge.get('target')}",
+                        page=0,
+                        section="citation_context",
+                        text=(
+                            f"含金量 {edge.get('quality_score', 0):.1f}"
+                            f"（{edge.get('quality_label')}）；正文未检索到引用上下文，"
+                            "该边只在参考文献列表中出现。"
+                        ),
+                        score=0.88,
+                    )
+        elif tool == "graph_rank":
+            method = str(data.get("method") or "pagerank")
+            key = ("__graph_rank__", method, str(data.get("top_k") or ""))
+            if key not in seen:
+                seen[key] = Evidence(
+                    eid="",
+                    paper="citation_graph",
+                    title=f"核心论文排序：{method}",
+                    chunk_id=f"graph:rank:{method}",
+                    page=0,
+                    section="citation_rank",
+                    text=_graph_rank_text(data),
+                    score=0.95,
+                )
         elif tool == "compare_versions":
             paper_a = str(data.get("paper_a") or "")
             paper_b = str(data.get("paper_b") or "")
@@ -402,8 +516,8 @@ def _messages(question: str, evidence: Sequence[Evidence]) -> List[dict]:
         is_code = item.section == "generated_code" or item.chunk_id.startswith("chart:")
         text = item.text if is_code else item.text.replace("\n", " ")
         limit = 4000 if item.section in (
-            "generated_code", "version_diff", "citation_graph", "repository", "table",
-            "outline", "references",
+            "generated_code", "version_diff", "citation_graph", "citation_rank",
+            "repository", "table", "outline", "references",
         ) else 1000
         if len(text) > limit:
             text = text[:limit] + "…"

@@ -75,10 +75,16 @@ class CitationGraph:
         for row in rows or []:
             source, target = str(row.get("source") or ""), str(row.get("target") or "")
             if source and target:
+                attrs = {
+                    key: value
+                    for key, value in row.items()
+                    if key not in ("source", "target", "weight", "kind")
+                }
                 self.add_citation(
                     source,
                     target,
                     weight=float(row.get("weight") or 1.0),
+                    **attrs,
                 )
 
     def add_work(self, meta: dict) -> str:
@@ -103,14 +109,24 @@ class CitationGraph:
             node.versions.append(version)
         return key
 
-    def add_citation(self, citing: str, cited: str, weight: float = 1.0) -> None:
-        """确认两个节点都存在后再加边，避免 References 解析出幽灵节点。"""
+    def add_citation(self, citing: str, cited: str, weight: float = 1.0, **attrs) -> None:
+        """确认两个节点都存在后再加边，并保留含金量/上下文等附加信息。"""
         if citing not in self.graph or cited not in self.graph:
             raise KeyError(f"引用边端点不在图内：{citing} -> {cited}")
         if self.graph.has_edge(citing, cited):
-            self.graph[citing][cited]["weight"] += weight
+            data = self.graph[citing][cited]
+            data["weight"] += weight
+            for key, value in attrs.items():
+                if isinstance(value, list) and isinstance(data.get(key), list):
+                    merged = list(data[key])
+                    for item in value:
+                        if item not in merged:
+                            merged.append(item)
+                    data[key] = merged
+                elif key not in data:
+                    data[key] = value
         else:
-            self.graph.add_edge(citing, cited, weight=weight, kind="reference")
+            self.graph.add_edge(citing, cited, weight=weight, kind="reference", **attrs)
 
     # ---------- 查询 ----------
     def resolve_node(self, name_or_id: str) -> str:
@@ -139,16 +155,26 @@ class CitationGraph:
         info = self.graph.nodes[key]["work"].to_dict()
         rank = {row["id"]: row for row in self.rank("pagerank")}
         info["pagerank"] = rank.get(key, {}).get("score", 0.0)
+        info["in_degree"] = int(self.graph.in_degree(key))
+        info["out_degree"] = int(self.graph.out_degree(key))
+        info["degree"] = int(self.graph.degree(key))
         return info
+
     def nodes(self) -> List[dict]:
         return [self.graph.nodes[key]["work"].to_dict() for key in self.graph.nodes]
 
     def edges(self) -> List[dict]:
-        return [
-            {"source": u, "target": v, "weight": round(float(data.get("weight", 1.0)), 3),
-             "kind": data.get("kind", "reference")}
-            for u, v, data in self.graph.edges(data=True)
-        ]
+        rows = []
+        for u, v, data in self.graph.edges(data=True):
+            row = {"source": u, "target": v,
+                   "weight": round(float(data.get("weight", 1.0)), 3),
+                   "kind": data.get("kind", "reference")}
+            for key, value in data.items():
+                if key in ("weight", "kind"):
+                    continue
+                row[key] = value
+            rows.append(row)
+        return rows
 
     def rank(self, method: str = "pagerank", top_k: Optional[int] = None) -> List[dict]:
         if len(self.graph) == 0:
@@ -172,33 +198,56 @@ class CitationGraph:
                          "year": node.year, "group": node.group})
         return rows[:top_k] if top_k else rows
 
-    def neighbors(self, key: str, direction: str = "both", limit: int = 20) -> dict:
+    def neighbors(
+        self,
+        key: str,
+        direction: str = "both",
+        limit: int = 20,
+        min_quality: Optional[float] = None,
+        exclude_perfunctory: bool = False,
+        with_contexts: bool = False,
+    ) -> dict:
         if key not in self.graph:
             raise KeyError(key)
         if direction == "references":
-            pairs = [(other, "references") for other in self.graph.successors(key)]
+            pairs = [(other, "references", self.graph[key][other]) for other in self.graph.successors(key)]
         elif direction == "cited_by":
-            pairs = [(other, "cited_by") for other in self.graph.predecessors(key)]
+            pairs = [(other, "cited_by", self.graph[other][key]) for other in self.graph.predecessors(key)]
         elif direction == "both":
-            pairs = [(other, "cited_by") for other in self.graph.predecessors(key)]
-            pairs += [(other, "references") for other in self.graph.successors(key)]
+            pairs = [(other, "cited_by", self.graph[other][key]) for other in self.graph.predecessors(key)]
+            pairs += [(other, "references", self.graph[key][other]) for other in self.graph.successors(key)]
         else:
             raise ValueError(f"未知方向：{direction}")
         rows = []
         seen = set()
-        for other, relation in pairs:
+        for other, relation, edge in pairs:
             if other in seen:
                 continue
             seen.add(other)
             node = self.graph.nodes[other]["work"]
-            rows.append(
-                {
-                    "id": other,
-                    "title": node.title,
-                    "year": node.year,
-                    "relation": relation,
-                }
-            )
+            quality = edge.get("quality") or {}
+            score = float(edge.get("quality_score", quality.get("score", 0.0)) or 0.0)
+            if min_quality is not None and score < float(min_quality):
+                continue
+            if exclude_perfunctory and bool(edge.get("perfunctory")):
+                continue
+            row = {
+                "id": other,
+                "title": node.title,
+                "year": node.year,
+                "relation": relation,
+                "quality_score": round(score, 2),
+                "quality_label": edge.get("quality_label") or quality.get("label", ""),
+                "perfunctory": bool(edge.get("perfunctory")),
+                "mentions": int(edge.get("mentions") or 0),
+                "intext_mentions": int(edge.get("intext_mentions") or 0),
+                "sections": list(edge.get("sections") or quality.get("sections") or []),
+                "reference_indices": list(edge.get("reference_indices") or []),
+                "reference_pages": list(edge.get("reference_pages") or []),
+            }
+            if with_contexts:
+                row["contexts"] = list(edge.get("contexts") or [])
+            rows.append(row)
         return {"id": key, "neighbors": rows[:limit]}
 
     def summary(self) -> dict:
@@ -206,6 +255,8 @@ class CitationGraph:
             "nodes": self.graph.number_of_nodes(),
             "edges": self.graph.number_of_edges(),
             "top_pagerank": self.rank("pagerank", top_k=5),
+            "top_degree": self.rank("degree", top_k=5),
+            "top_betweenness": self.rank("betweenness", top_k=5),
         }
 
     def to_dict(self, rank_method: str = "pagerank") -> dict:
@@ -214,10 +265,17 @@ class CitationGraph:
         for key in self.graph.nodes:
             item = self.graph.nodes[key]["work"].to_dict()
             item["score"] = scores.get(key, 0.0)
+            item["in_degree"] = int(self.graph.in_degree(key))
+            item["out_degree"] = int(self.graph.out_degree(key))
             nodes.append(item)
         return {
             "nodes": nodes,
             "edges": self.edges(),
-            "metrics": {"rank_method": rank_method},
+            "metrics": {
+                "rank_method": rank_method,
+                "top_pagerank": self.rank("pagerank", top_k=5),
+                "top_degree": self.rank("degree", top_k=5),
+                "top_betweenness": self.rank("betweenness", top_k=5),
+            },
             "summary": {"nodes": self.graph.number_of_nodes(), "edges": self.graph.number_of_edges()},
         }

@@ -177,6 +177,12 @@ def agent_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "agent.html")
 
 
+@app.get("/graph")
+def graph_page() -> FileResponse:
+    """D6：引用图谱与 Future Work 时间线页面。"""
+    return FileResponse(STATIC_DIR / "graph.html")
+
+
 @app.get("/api/health")
 def health() -> dict:
     return {
@@ -234,6 +240,83 @@ def chat_stream(request: ChatRequest) -> StreamingResponse:
 
 
 # ---------------- 论文精读 ----------------
+
+
+@app.get("/api/graph")
+def citation_graph(rank_method: str = "pagerank") -> dict:
+    """D6：19 节点 / 71 边的引用图，边带含金量、上下文与应付式标记。"""
+    graph = CitationGraph.from_files()
+    payload = graph.to_dict(rank_method=rank_method)
+    rows = graph.edges()
+    payload["citation_stats"] = {
+        "with_contexts": sum(1 for row in rows if row.get("intext_mentions")),
+        "perfunctory": sum(1 for row in rows if row.get("perfunctory")),
+        "high_quality": sum(1 for row in rows if float(row.get("quality_score") or 0.0) >= 65),
+        "avg_quality": round(
+            sum(float(row.get("quality_score") or 0.0) for row in rows) / max(1, len(rows)), 2
+        ),
+        "labels": {
+            label: sum(1 for row in rows if row.get("quality_label") == label)
+            for label in sorted({str(row.get("quality_label") or "") for row in rows})
+        },
+    }
+    return payload
+
+
+@app.get("/api/graph/rank")
+def citation_graph_rank(method: str = "pagerank", top_k: int = 5) -> dict:
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute("graph_rank", {"method": method, "top_k": top_k})
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/citation/context")
+def citation_context(
+    paper: str,
+    target: str = "",
+    direction: str = "references",
+    limit: int = 6,
+    min_quality: float | None = None,
+    exclude_perfunctory: bool = False,
+) -> dict:
+    runtime, _ = get_agent_bundle()
+    arguments = {
+        "paper": paper,
+        "direction": direction,
+        "limit": limit,
+        "exclude_perfunctory": exclude_perfunctory,
+    }
+    if target:
+        arguments["target"] = target
+    if min_quality is not None:
+        arguments["min_quality"] = min_quality
+    result = runtime.registry.execute("citation_context", arguments)
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/future-work")
+def future_work(
+    paper: str = "",
+    limit: int = 8,
+    exclude_resolved: bool = True,
+    semantic_dedup: bool = True,
+) -> dict:
+    runtime, _ = get_agent_bundle()
+    arguments = {
+        "limit": limit,
+        "exclude_resolved": exclude_resolved,
+        "semantic_dedup": semantic_dedup,
+    }
+    if paper:
+        arguments["paper"] = paper
+    result = runtime.registry.execute("future_work", arguments)
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
 
 
 @app.get("/api/papers")

@@ -5,7 +5,7 @@
 
 **一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
 
-> **国赛版开发中（2026-12-14，D1–D5）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、12 个工具、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References（71 条引用边）；M4 已接入轻量 ONNX Dense + RRF 混合检索。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **国赛版开发中（2026-12-15，D1–D6）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**14 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -13,11 +13,11 @@
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 在线演示 | <https://hanyue0-hybridmind.ms.show/paper> | **仍是省赛版**（D5 起未重新部署，等作品完成后再更新） |
+| 在线演示 | <https://hanyue0-hybridmind.ms.show/paper> | **仍是省赛版**（D6 起未重新部署，等作品完成后再更新） |
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，省赛版；国赛需重录 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页，省赛版；D11 按国赛要求重写 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，省赛版；D11 按国赛七项重做并生成在线链接 |
-| 代码仓库 | 本仓库 | 107 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11） |
+| 代码仓库 | 本仓库 | 128 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 21） |
 
 ## 实测结果
 
@@ -32,6 +32,12 @@
 **准确率比全云端低 4.3 个百分点（5 道题；可答题 95% CI [−11.9, +1.0] 覆盖 0），云端调用少 71%，成本降 74%，误拒率 1.0%，锚定率最高（87.8%）。**
 
 D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.0%→98.0%，云端准确率不变、证据召回 91.1%→93.1%；本地/门控端到端准确率受小样本与生成随机性影响，较旧基线差 2–3 道题。完整消融与复现命令见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节；若要复现 D4 的 BM25 冻结基线，设置 `RETRIEVAL_MODE=bm25`（或评测加 `--retrieval-mode bm25`）。
+
+**D6（引用含金量 / 被引上下文 / Future Work 语义去重）**：D6 没有改 chunk、检索或判分口径，因此上面 115 题三组数字继续有效。新增的图谱与 Future Work 结果：
+
+- 71 条引用边中 **67 条**在正文里定位到了引用句，共 **167 个上下文**；**9 条**被判为应付式引用（4 条只在参考文献列表出现，5 条只在引言/相关工作被顺带提一句）。含金量标签：实质引用 38 条、背景引用 29 条、仅参考文献 4 条，平均 67.2 分；PageRank 前五仍为 Attention / BERT / RoBERTa / T5 / RAG。
+- Future Work：从 19 篇独立工作抽到 **38 条候选**，语义聚类（阈值 0.72）得到 **34 组**，合并了 4 组同义方向（LoRA 内部 2 条、Lost-in-the-Middle↔ReAct 的解码方向、RAG↔RAG Survey 的未来方向、RoBERTa↔T5 的多任务微调方向）。与更晚论文比对的「已解决」阈值为 0.62，当前 20 篇语料中 **0 组**达到高置信度；每组都保留最近后续论文与相似度（最高 0.549，GPT-3↔LoRA），不会把「低置信度相似」硬说成已解决。
+- 新页面 `/graph` 可视化 19 节点 / 71 边，支持节点/边点击、含金量滑杆、隐藏应付式引用、PageRank/度中心性/介数排行榜，以及 Future Work 时间线面板。Agent 新增 `citation_context`、`graph_rank` 两个工具，共 14 个。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。
 
@@ -89,7 +95,8 @@ python scripts/fetch_papers.py
 python scripts/build_paper_index.py --workers 4
 python scripts/build_paper_structure.py              # References 结构化进缓存（不改 chunk）
 python scripts/audit_corpus.py --require-zh
-python scripts/build_citation_graph.py              # 生成 71 条引用边
+python scripts/build_citation_graph.py              # 71 条引用边 + 被引上下文/含金量
+python scripts/build_future_work.py                 # D6：Future Work 语义聚类与时间线缓存
 python scripts/build_embedding_cache.py             # 预建 Dense 向量缓存（首次需下载模型）
 python scripts/fetch_official_fixtures.py            # 可选：OCR/541 页长书替代件
 
@@ -97,8 +104,10 @@ python scripts/fetch_official_fixtures.py            # 可选：OCR/541 页长�
 .venv\Scripts\python -m uvicorn app.web.main:app --port 8000
 # 论文精读：http://127.0.0.1:8000/paper
 # Agent 工作台：http://127.0.0.1:8000/agent
+# 引用图谱与 Future Work：http://127.0.0.1:8000/graph
 # 旧版问答：http://127.0.0.1:8000/
 # Agent API：GET /api/agent/health · POST /api/agent/ask · POST /api/agent/stream
+# D6 API：GET /api/graph · GET /api/graph/rank · GET /api/citation/context · GET /api/future-work
 ```
 
 没有独立显卡也能跑：本作品在 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成开发与全部评测，本地推理走 CPU（约 3–4 token/s）。
@@ -112,9 +121,11 @@ python -m app.eval.run_eval_rag --mode gated --router rule    # 证据门控（�
 # 对比旧 BM25 基线可加 --retrieval-mode bm25；默认 hybrid（BM25+双语索引+Dense+RRF）
 
 python scripts/bench_retrieval.py    # BM25 / Dense / RRF 检索消融
+python scripts/build_citation_graph.py   # 引用边 + 被引上下文/含金量
+python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 107 项测试
+python -m unittest discover -s tests -t .   # 128 项测试
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
@@ -137,16 +148,17 @@ app/
     anchor.py            确定性对齐 + 三条一致性校验
     qa.py                端到端：检索 → 门控 → 生成 → 锚点（含流式版本）
   agent/                 Function Calling、规则回退、Guardrails、证据合成、SSE 协议
-  tools/                 注册表 + 语料/图谱/Future Work/版本/GitHub/CSV 图表/表格工具
-  graph/                 引用图、References 边抽取、PageRank/Centrality
+  tools/                 注册表 + 语料/图谱/引用上下文/Future Work/版本/GitHub/CSV 图表/表格工具
+  graph/                 引用图、References 边抽取、被引上下文/含金量、PageRank/Centrality
   router/                特征、策略、学习型分类器（14/18 维）
   eval/                  判分口径、论文评测、证据指标
-  web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html / agent.html 思考工作台）
+  web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html / agent.html / graph.html）
 scripts/
   fetch_papers.py        下载 20 份语料（PDF 不进 git，见 data/papers/README.md）
   build_paper_index.py   解析 + 并发逐块翻译，建离线双语索引
   audit_corpus.py        核对 20 篇的下载/解析/中文索引覆盖率
-  build_citation_graph.py 从 References 抽边 + PageRank
+  build_citation_graph.py 从 References 抽边 + 被引上下文/含金量 + PageRank
+  build_future_work.py  Future Work 语义聚类与时间线缓存
   build_paper_structure.py 把结构化 References 补进已有解析缓存（不改 chunk）
   build_embedding_cache.py 预建 Dense 向量缓存（首次需下载模型）
   bench_retrieval.py     BM25 / Dense / RRF 检索消融
@@ -158,7 +170,7 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项
+tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 21 项
 docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
 data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 git）
 ```
@@ -178,6 +190,8 @@ data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 
 | `DENSE_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | fastembed 多语言 ONNX 模型（384 维，约 0.22 GB） |
 | `RRF_K` / `RRF_BM25_WEIGHT` / `RRF_DENSE_WEIGHT` | `60` / `6.0` / `1.0` | RRF 融合参数；权重 6.0 来自 101 题检索消融 |
 | `DENSE_VECTOR_CACHE` | `data/papers/.cache/embeddings` | 向量缓存目录（按文本 SHA1 去重） |
+| `FUTURE_SIMILARITY_THRESHOLD` | `0.72` | Future Work 同方向合并阈值（距离 0.72 来自 38 条候选的成对相似度） |
+| `FUTURE_RESOLVED_THRESHOLD` | `0.62` | 与更晚论文标题/摘要相似度超过该值时标记「疑似已解决」 |
 
 ## 已知局限
 
@@ -186,7 +200,9 @@ data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」；表格结构仍需更强的结构化解析；
 - 本地推理约 13.9 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
 - 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立独立评测集；
-- Agent 已有 Function Calling 多轮工具循环、12 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索已接入，Future Work 语义去重、图谱可视化、中英联动、CSV→Matplotlib 图注与 arXiv 追踪尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- Agent 已有 Function Calling 多轮工具循环、14 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重与 `/graph` 图谱可视化已接入；中英联动、CSV→Matplotlib 图注与 arXiv 追踪尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- 引用含金量是确定性启发式：位置权重、正文提及次数、上下文长度与目标 PageRank 四项相加；「应付式引用」的判定规则写在 `app/graph/citation_context.py`，改阈值会影响标签分布，需同步重跑 `scripts/build_citation_graph.py`；
+- Future Work 语义去重阈值 0.72、时间线「已解决」阈值 0.62 均在当前 20 篇语料上校准；当前 38 条候选里 0 组达到 0.62，最高相似度 0.549，因此时间线过滤目前更多是「防误判」而不是「大量剔除」。换语料或换 embedding 模型后需复核阈值；
 - Dense 检索对 101 道可答题的 chunk 级 hit@5 为 0.762，低于双语 BM25 的 0.941；混合检索 RRF 把 chunk hit@5 提到 0.950、page hit@5 提到 98.0%，但 top-1 0.752 与 MRR 0.832 仍低于纯 BM25（0.782 / 0.852）。Dense 对语义/改述问题有帮助，但对本评测里大量数字定位题并非全能；
 - References 解析与标题树都是确定性启发式：References 共 1403 条（编号/标签/悬挂缩进），个别 PDF 的断词、双栏或跨页排版仍需人工抽检；DPR/Longformer/Lost 等无书签论文的标题树仍较稀疏；
 - RapidOCR 在无 GPU 的笔记本上很慢：15 页扫描件实测 1040 s（约 69 s/页），得到 74 个 chunk / 31,302 字符；表格抽取对跨页/合并单元格仍会丢失结构（D4 已如实记录，D10 再补测试与展示）；

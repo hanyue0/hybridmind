@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-14 晚（D1–D5）
+> 更新时间：2026-12-15（D1–D6）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -69,8 +69,10 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | `read_section` | 按章节或页码读原文 | 返回连续片段，保留 chunk id 与 bbox |
 | `read_outline` | 读取章节标题树 | D5：Paper.outline，并按 chunk.section 聚合页码与 chunk 数 |
 | `read_references` | 读取结构化 References | D5：序号/标签、页码、年份、arXiv id、URL、原文；支持分页/关键词/arxiv_only |
-| `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | D5 按结构化 References 抽取 71 条语料内引用边，PageRank 可解释 |
-| `future_work` | 抽取 Future Work / Limitations 句子 | 带论文、页码、chunk、抽取依据 |
+| `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | D6：71 条边，可按含金量/应付式过滤、带正文上下文 |
+| `citation_context` | 查询「谁在什么章节、哪句话里引用了谁」 | D6：正文上下文 + 含金量 + 应付式标记，可指定 target |
+| `graph_rank` | 图算法挖核心基石论文 | D6：PageRank / degree / in_degree / out_degree / betweenness，带排序理由 |
+| `future_work` | 抽取 Future Work / Limitations 句子 | D6：默认读语义聚类缓存，合并同义方向并按时间线排除疑似已解决方向 |
 | `compare_versions` | 对比摘要/章节/长度，判断版本新旧 | v1↔v7 摘要相似度 0.9662，输出可复算 |
 | `check_repo` | 查 GitHub stars/license/更新/README/tests/CI | 论文中自动找链接，结果进程内缓存 |
 | `csv_to_tikz` | CSV → pgfplots TikZ 代码 | 自动识别标签列/数值列，bar/line |
@@ -80,7 +82,7 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 Agent API：
 
 - `GET /agent`：前端 Agent 工作台（Task Plan / 工具调用 / Guardrails / 流式答案 / 证据卡片）；
-- `GET /api/agent/health`：论文数、12 个工具名、规划器模式、合成模型；
+- `GET /api/agent/health`：论文数、工具名（D6 起 14 个）、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
@@ -129,7 +131,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 - 新增 `app/rag/references.py`：定位最后一个 References/Bibliography 标题，截到下一个章节标题；支持 `[n]` 编号、`[ADG+16]` 字符标签、无编号悬挂缩进；按 PDF block 合并同一视觉行并处理双栏；每条保存 index/label/page/bbox/raw/year/arxiv_id/url。
 - `Paper` 新增 `references`；`parse_pdf` 解析时写入；`scripts/build_paper_structure.py` 只刷新缓存中的 references，不重切 chunk、不重译文。20 篇语料共 **1403 条 References**，chunk 仍 **2670**，中文索引仍 **2670/2670**。
-- 章节树沿用 `Paper.outline`；新增 `read_outline`、`read_references` 两个 Agent 工具（共 12 个）和 `/api/paper/{name}/outline`、`/api/paper/{name}/references`；`/api/paper/{name}/meta` 增加 `references_count`；证据合成支持这两类工具结果。
+- 章节树沿用 `Paper.outline`；新增 `read_outline`、`read_references` 两个 Agent 工具（D5 结束时共 12 个，D6 起 14 个）和 `/api/paper/{name}/outline`、`/api/paper/{name}/references`；`/api/paper/{name}/meta` 增加 `references_count`；证据合成支持这两类工具结果。
 - 引用图改为按结构化条目逐条匹配：**71 条边 / 19 节点**（D4 为整段文本匹配的 66 条）；新增 5 条真实引用、无删除；边中记录 mentions / reference_indices / reference_pages / reference_labels。
 
 **Dense+RRF**
@@ -158,14 +160,40 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- 单测 **107 项全绿**（D5 新增 11 项）。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 128 项。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+
+### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
+
+**被引上下文与引用含金量**
+
+- 新增 `app/graph/citation_context.py`：不改 chunk、不改 References 条目，按数字编号 `[8]`、字符标签 `[DCLT18]`、作者-年份 `Devlin et al., 2019`、双作者 `Izacard and Grave, 2020` 在施引论文正文定位引用标记，取完整句子并记录论文/chunk/页码/章节。处理了 PDF 断词（如 `Raf- fel` → `Raffel`）和 `2019a/2019b`。
+- D6 顺手修了 D5 的一个实际 bug：`app/rag/references.py` 取年份时会把 `abs/1910.10683` 的 `1910` 当成出版年，导致引用上下文与时间线错位；现在先掩掉 arXiv 号与 URL 再取年份，并已重跑 `scripts/build_paper_structure.py`（仍 1403 条）与引用图。
+- 71 条引用边：**67 条有正文上下文、共 167 个上下文句**；**9 条应付式引用**（4 条仅列入参考文献、5 条仅引言/相关工作顺带一提）。标签分布：实质引用 38、背景引用 29、仅参考文献 4；平均含金量 67.17，≥65 分 40 条。
+- 含金量 = `0.55×章节权重 + 0.20×提及次数 + 0.10×上下文长度 + 0.15×目标 PageRank`（0–100）；章节权重：方法/实验 1.0、讨论/结论 0.75、其他 0.5、引言/相关工作 0.35。分项写入 `quality.factors`，可解释、可复算。
+- `CitationGraph` 载入并保留边的 `contexts / quality / perfunctory / sections / reference_*`；`node_info` 增加入度/出度；`neighbors` 支持 `min_quality`、`exclude_perfunctory`、`with_contexts`。新增 Agent 工具 `citation_context`、`graph_rank`（PageRank/degree/in_degree/out_degree/betweenness + 排序理由），工具总数 **14**。
+- API：`GET /api/graph`（含 `citation_stats`）、`GET /api/graph/rank`、`GET /api/citation/context`；前端新增 `/graph`（19 节点/71 边 SVG 力导向图，节点/边点击、含金量滑杆、隐藏应付式、排序榜、Future Work 面板），并在 `/paper`、`/agent` 顶栏加入口。
+- 当前 PageRank 前五：Attention 0.2410、BERT 0.1445、RoBERTa 0.0805、T5 0.0772、RAG 0.0545。
+
+**Future Work 语义去重与时间线**
+
+- 新增 `app/tools/future.py`：在 D2 规则抽取基础上收紧章节句式（方法/贡献句不再混入 Future Work），并按 `base_arxiv` 只保留最新版本（Attention v1/v7 不会重复）。
+- `scripts/build_future_work.py` 预计算 `data/papers/future_work.json`：38 条候选 → 语义聚类（阈值 0.72）**34 组**，合并 4 组同义方向（LoRA 内部 2 条、Lost-in-the-Middle↔ReAct 解码方向、RAG↔RAG Survey 未来方向、RoBERTa↔T5 多任务微调方向）。没有 embedding 时退回词面 Jaccard，不阻塞工具。
+- 时间线：把每组与**更晚**论文标题+摘要比较，≥0.62 标记为疑似已解决并在 `future_work` 工具默认排除。当前 20 篇语料 **0 组达到 0.62**；每组保留 `nearest_later`（最近后续论文+相似度，最高 0.549），并在 UI/证据中明确标注「未达排除阈值」，不把低置信度相似硬说成已解决。
+- 配置新增 `FUTURE_SIMILARITY_THRESHOLD=0.72`、`FUTURE_RESOLVED_THRESHOLD=0.62`；Agent 工具与 `/api/future-work`、`/api/graph` 的 Future Work 面板都读同一份缓存。
+
+**验证与评测口径**
+
+- 单测 **128 项全绿**（D6 新增 21 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物。
+- `/graph` 已在 Edge 中验证：节点点击（BERT）、边点击（RAG→BERT 显示 3 个 Methods/Introduction 上下文与 94.0 分）、Future Work 面板与筛选均正常。
+- **D6 未改 chunk、检索、判分与 115 题评测链路**，因此 115 题三组数字继续沿用 D5 重跑结果（本地 71.3% / 云端 89.6% / 门控 85.2%）；后续若 D7+ 触及检索/判分，再按约定重跑三组。
 
 ## 3. 当前缺口（D6 起继续）
 
 - 公式 LaTeX/KaTeX 渲染仍未接入；OCR/表格/标题树已有基础实现，但 DPR/Longformer/Lost 等无书签论文的标题树仍主要靠字号启发式；
-- 引用图已按结构化 References 抽取 71 条边，但引用含金量、被引上下文、跨页上下文与 Future Work 语义去重尚未做（D6/D7）；
+- 引用含金量/被引上下文已在 D6 接入，但仍是确定性规则：跨 chunk 被切断的引用句、表格内引用、跨页引用未专门处理；FiD 的 References 仍被合并成 1 条（D5 旧问题），其 6 条边的上下文主要靠作者-年份兜底，当前有 4 条 reference_only；
+- Future Work 语义聚类已在 D6 接入，但当前 20 篇语料只合并了 4 组、时间线高置信度已解决 0 组；换更大更新语料（D8 arXiv 追踪）或换 embedding 模型后需重校 0.72 / 0.62 两个阈值；
 - CSV→Matplotlib + Caption、arXiv 追踪/推荐、论文框架生成、学术翻译尚未实现（D8/D10）；
-- 中英联动、标题树/图谱可视化尚未实现（D6/D9）；
+- 中英联动、标题树侧栏尚未实现（D9）；前端图谱可视化已在 D6 完成；
 - References 解析是确定性启发式：编号/标签与悬挂缩进已覆盖 1403 条，个别断词、双栏/跨页排版仍需人工抽检（D5 已记录）；
 - 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
 
@@ -176,11 +204,12 @@ python scripts/fetch_papers.py
 python scripts/build_paper_index.py --workers 4
 python scripts/build_paper_structure.py     # D5：References 结构化进缓存（不改 chunk）
 python scripts/audit_corpus.py --require-zh
-python scripts/build_citation_graph.py      # D5：71 条结构化引用边
+python scripts/build_citation_graph.py      # D6：71 条边 + 被引上下文/含金量
+python scripts/build_future_work.py         # D6：Future Work 语义聚类与时间线
 python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
 python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 107 项
+python -m unittest discover -s tests -t .   # 128 项
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，
@@ -202,4 +231,9 @@ curl http://127.0.0.1:8000/api/agent/health
 curl -X POST http://127.0.0.1:8000/api/agent/ask \
   -H "Content-Type: application/json" \
   -d "{\"question\":\"RAG 论文用了多少篇 Wikipedia 文档？\"}"
+# D6
+curl "http://127.0.0.1:8000/api/graph?rank_method=pagerank"
+curl "http://127.0.0.1:8000/api/graph/rank?method=pagerank&top_k=5"
+curl "http://127.0.0.1:8000/api/citation/context?paper=roberta_1907.11692&target=bert_1810.04805"
+curl "http://127.0.0.1:8000/api/future-work?limit=5"
 ```

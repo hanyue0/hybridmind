@@ -291,7 +291,12 @@ def _join(lines: Sequence[dict]) -> str:
 
 
 def _entry_fields(text: str) -> dict:
-    years = [int(m.group(0)[:4]) for m in _YEAR.finditer(text)]
+    # 年份必须在去掉 arXiv 号/URL 之后取：``abs/1910.10683`` 的后四位会被
+    # ``\b(19|20)\d{2}\b`` 误当成 1910 年（D5 的实际 bug），导致引用上下文与
+    # 时间线全部错位。先掩掉标识符，再取最后一个独立年份。
+    year_text = _ARXIV.sub(" ", text or "")
+    year_text = _URL.sub(" ", year_text)
+    years = [int(m.group(0)[:4]) for m in _YEAR.finditer(year_text)]
     year = years[-1] if years else None
     arxiv = _ARXIV.search(text)
     urls = _URL.findall(text)

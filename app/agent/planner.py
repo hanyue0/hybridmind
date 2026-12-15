@@ -92,6 +92,27 @@ class RuleBasedPlanner:
         if intent == "listing" and self._has("list_papers"):
             add_tool("列出语料库论文", "list_papers", {}, "论文标题、年份与索引状态")
             reasoning = "用户询问语料库范围，先调用 list_papers 获取可引用的文献清单。"
+        elif intent == "graph" and self._has("future_work") and any(
+            hint in question.lower() for hint in ("future work", "未来工作", "未来方向", "展望")
+        ):
+            add_tool(
+                "抽取并去重 Future Work",
+                "future_work",
+                {"limit": 8},
+                "跨论文去重后的未来方向、页码与疑似已被解决的时间线证据",
+            )
+            reasoning = (
+                "用户询问未来方向；调用 future_work，默认读取语义聚类缓存并排除"
+                "疑似已被更晚论文解决的方向。"
+            )
+        elif intent == "graph" and self._has("graph_rank"):
+            add_tool(
+                "图排序找核心基石论文",
+                "graph_rank",
+                {"method": "pagerank", "top_k": 5},
+                "PageRank/中心性排名与库内被引次数",
+            )
+            reasoning = "用户询问领域核心文献；调用 graph_rank 用图算法排序并给出理由。"
         elif self._has("search_corpus"):
             queries = comparison_queries(question) if intent == "compare" else [question]
             for i, query in enumerate(queries, start=1):

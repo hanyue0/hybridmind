@@ -91,6 +91,10 @@ class Settings:
     rrf_bm25_weight: float = float(os.getenv("RRF_BM25_WEIGHT", "6.0"))
     rrf_dense_weight: float = float(os.getenv("RRF_DENSE_WEIGHT", "1.0"))
 
+    # D6 Future Work：语义聚类阈值与「疑似已被更晚论文解决」阈值
+    future_similarity_threshold: float = float(os.getenv("FUTURE_SIMILARITY_THRESHOLD", "0.72"))
+    future_resolved_threshold: float = float(os.getenv("FUTURE_RESOLVED_THRESHOLD", "0.62"))
+
     # 生成参数
     # 默认 256：本地 CPU 推理约 4 tok/s，上限过高只会让单次请求拖到一分钟
     max_tokens: int = int(os.getenv("MAX_TOKENS", "256"))

@@ -22,7 +22,81 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S74",
+          "page": 8,
+          "section": "Ablation Studies",
+          "sentence": "For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters",
+          "marker": "Vaswani et al. (2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "bert_1810.04805"
+        },
+        {
+          "chunk_id": "S8",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "right architecture, where every token can only attend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "bert_1810.04805"
+        },
+        {
+          "chunk_id": "S25",
+          "page": 3,
+          "section": "Related Work",
+          "sentence": "Model Architecture BERT’s model architecture is a multi-layer bidirectional Transformer encoder based on the original implementation described in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our implementation is almost identical to the original, we will omit an exhaustive background descrip-",
+          "marker": "Vaswani et al. (2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "bert_1810.04805"
+        },
+        {
+          "chunk_id": "S26",
+          "page": 3,
+          "section": "Related Work",
+          "sentence": "tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2 In this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3 We primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Parameters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).",
+          "marker": "Vaswani et al. (2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "bert_1810.04805"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 100.0,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Ablation Studies",
+          "Introduction",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 100.0,
+      "quality_label": "substantive",
+      "sections": [
+        "Ablation Studies",
+        "Introduction",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "1907.11692",
@@ -44,7 +118,44 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S10",
+          "page": 2,
+          "section": "Background",
+          "sentence": "2.2 Architecture BERT uses the now ubiquitous transformer architecture (Vaswani et al., 2017), which we will not",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "roberta_1907.11692"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 47.92,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": true,
+        "intext_mentions": 1,
+        "sections": [
+          "Background"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.333,
+          "context_richness": 0.7,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 47.92,
+      "quality_label": "background",
+      "sections": [
+        "Background"
+      ],
+      "perfunctory": true
     },
     {
       "source": "1907.11692",
@@ -65,7 +176,79 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S18",
+          "page": 3,
+          "section": "Experimental Setup",
+          "sentence": "Unlike Devlin et al. (2019), we do not randomly inject short sequences, and we do not train with a reduced sequence length for the first 90% of updates.",
+          "marker": "Devlin et al. (2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 1.0,
+          "paper": "roberta_1907.11692"
+        },
+        {
+          "chunk_id": "S24",
+          "page": 3,
+          "section": "Experimental Setup",
+          "sentence": "Our finetuning procedure follows the original BERT paper (Devlin et al., 2019).",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 1.0,
+          "paper": "roberta_1907.11692"
+        },
+        {
+          "chunk_id": "S28",
+          "page": 4,
+          "section": "Experimental Setup",
+          "sentence": "For SQuAD V1.1 we adopt the same span prediction method as BERT (Devlin et al., 2019).",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 1.0,
+          "paper": "roberta_1907.11692"
+        },
+        {
+          "chunk_id": "S34",
+          "page": 4,
+          "section": "Training Procedure Analysis",
+          "sentence": "Results Table compares the published BERTBASE results from Devlin et al. (2019) to our reimplementation with either static or dynamic masking.",
+          "marker": "Devlin et al. (2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 1.0,
+          "paper": "roberta_1907.11692"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 91.17,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Experimental Setup",
+          "Training Procedure Analysis"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 0.717,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 91.17,
+      "quality_label": "substantive",
+      "sections": [
+        "Experimental Setup",
+        "Training Procedure Analysis"
+      ],
+      "perfunctory": false
     },
     {
       "source": "1910.10683",
@@ -87,7 +270,77 @@
       "reference_pages": [
         66
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S23",
+          "page": 4,
+          "section": "2.1 Model",
+          "sentence": "Early results on transfer learning for NLP leveraged recurrent neural networks (Peters et al., 2018; Howard and Ruder, 2018), but it has recently become more common to use models based on the “Transformer” architecture (Vaswani et al., 2017).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S24",
+          "page": 4,
+          "section": "2.1 Model",
+          "sentence": "Instead of providing a comprehensive definition of this model, we refer the interested reader to the original paper (Vaswani et al., 2017) or follow-up tutorials3,4 for",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S27",
+          "page": 4,
+          "section": "2.1 Model",
+          "sentence": "proposed form (Vaswani et al., 2017).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S33",
+          "page": 5,
+          "section": "2.1 Model",
+          "sentence": "To summarize, our model is roughly equivalent to the original Transformer proposed by Vaswani et al. (2017) with the exception of removing the Layer Norm bias, placing the layer normalization outside the residual path, and using a different position embedding scheme.",
+          "marker": "Vaswani et al. (2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 100.0,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "2.1 Model"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 100.0,
+      "quality_label": "substantive",
+      "sections": [
+        "2.1 Model"
+      ],
+      "perfunctory": false
     },
     {
       "source": "1910.10683",
@@ -108,7 +361,81 @@
       "reference_pages": [
         59
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S23",
+          "page": 4,
+          "section": "2.1 Model",
+          "sentence": "The Transformer was initially shown to be effective for machine translation, but it has subsequently been used in a wide variety of NLP settings (Radford et al., 2018; Devlin et al., 2018; McCann",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S26",
+          "page": 4,
+          "section": "2.1 Model",
+          "sentence": "recently also become common to use models consisting of a single Transformer layer stack, with varying forms of self-attention used to produce architectures appropriate for language modeling (Radford et al., 2018; Al-Rfou et al., 2019) or classification and span prediction tasks (Devlin et al., 2018; Yang et al., 2019).",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S71",
+          "page": 10,
+          "section": "3. Experiments",
+          "sentence": "For example, “encoder-only” models like BERT (Devlin et al., 2018) are designed to produce a single prediction per input token or a single prediction for an entire input sequence.",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S76",
+          "page": 11,
+          "section": "3.1.1 Model",
+          "sentence": "While many modern approaches to transfer learning for NLP use a Transformer architecture consisting of only a single “stack” (e.g. for language modeling (Radford et al., 2018; Dong et al., 2019) or classification and span prediction (Devlin et al., 2018; Yang et al., 2019)), we found that using a standard encoder-decoder structure achieved good results",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 93.99,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "2.1 Model",
+          "3. Experiments",
+          "3.1.1 Model"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 93.99,
+      "quality_label": "substantive",
+      "sections": [
+        "2.1 Model",
+        "3. Experiments",
+        "3.1.1 Model"
+      ],
+      "perfunctory": false
     },
     {
       "source": "1910.10683",
@@ -129,7 +456,83 @@
       "reference_pages": [
         63
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S81",
+          "page": 12,
+          "section": "3.1.2 Training",
+          "sentence": "This is considerably less than BERT (Devlin et al., 2018), which used roughly 137B tokens, or RoBERTa (Liu et al., 2019c), which used roughly 2.2T tokens.",
+          "marker": "Liu et al., 2019c",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S150",
+          "page": 21,
+          "section": "3.3.1 Disparate High-Level Approaches",
+          "sentence": "Finally, we also consider a basic deshuffling objective as used e.g. in (Liu et al., 2019a) where it was applied to a denoising sequential autoencoder.",
+          "marker": "Liu et al., 2019a",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S176",
+          "page": 25,
+          "section": "3.4 Pre-training Data set",
+          "sentence": "Some recent notable exceptions (Baevski et al., 2019; Liu et al., 2019c; Yang et al., 2019) have compared pre-training on a new large (often Common Crawl-sourced) data set to using a smaller preexisting data set (often Wikipedia).",
+          "marker": "Liu et al., 2019c",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "t5_1910.10683"
+        },
+        {
+          "chunk_id": "S37",
+          "page": 6,
+          "section": "2.2 The Colossal Clean Crawled Corpus",
+          "sentence": "Crawl has previously been used as a source of text data for NLP, for example to train an n-gram language model (Buck et al., 2014), as training data for commonsense reasoning (Trinh and Le, 2018), for mining parallel texts for machine translation (Smith et al., 2013), as a pre-training data set (Grave et al., 2018; Zellers et al., 2019; Liu et al., 2019c), and even simply as a giant text corpus for testing optimizers (Anil et al., 2019).",
+          "marker": "Liu et al., 2019c",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.5,
+          "paper": "t5_1910.10683"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 90.01,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "2.2 The Colossal Clean Crawled Corpus",
+          "3.1.2 Training",
+          "3.3.1 Disparate High-Level Approaches",
+          "3.4 Pre-training Data set"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 90.01,
+      "quality_label": "substantive",
+      "sections": [
+        "2.2 The Colossal Clean Crawled Corpus",
+        "3.1.2 Training",
+        "3.3.1 Disparate High-Level Approaches",
+        "3.4 Pre-training Data set"
+      ],
+      "perfunctory": false
     },
     {
       "source": "1910.10683",
@@ -150,7 +553,44 @@
       "reference_pages": [
         59
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S308",
+          "page": 43,
+          "section": "4.2 Outlook",
+          "sentence": "Some concurrent work along these lines improves efficiency by pre-training a model to distinguish between real and machine-generated text (Clark et al., 2020).",
+          "marker": "Clark et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Clark et al., 2020",
+          "section_weight": 0.75,
+          "paper": "t5_1910.10683"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 60.04,
+        "tier": "medium",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "4.2 Outlook"
+        ],
+        "factors": {
+          "section_weight": 0.75,
+          "mention_score": 0.333,
+          "context_richness": 0.994,
+          "authority": 0.146,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 60.04,
+      "quality_label": "substantive",
+      "sections": [
+        "4.2 Outlook"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2002.08909",
@@ -171,7 +611,79 @@
       "reference_pages": [
         9
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S27",
+          "page": 3,
+          "section": "3. Approach",
+          "sentence": "We implement the embedding functions using BERT-style Transformers (Devlin et al., 2018).",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S28",
+          "page": 3,
+          "section": "3. Approach",
+          "sentence": "Following standard practices, we join spans of text by applying wordpiece tokenization, separating them with [SEP] tokens, prefixing a [CLS] token, and appending a final [SEP] token. joinBERT(x) = [CLS]x[SEP] joinBERT(x1, x2) = [CLS]x1[SEP]x2[SEP] As in Devlin et al. (2018), we pass this into a Transformer, which produces one vector for each token, including the vector corresponding to [CLS] which is used as a “pooled”",
+          "marker": "Devlin et al. (2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S32",
+          "page": 4,
+          "section": "3. Approach",
+          "sentence": "After the parameters of the retriever (θ) and encoder (φ) have been pre-trained, they are then fine-tuned on a task of primary interest, using supervised examples. language modeling (MLM) loss as in Devlin et al. (2018):",
+          "marker": "Devlin et al. (2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S75",
+          "page": 8,
+          "section": "4. Experiments",
+          "sentence": "troduced in BERT (Devlin et al., 2018) and (2) random span masking proposed by SpanBERT (Joshi et al., 2019).",
+          "marker": "Devlin et al., 2018",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2018",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 93.99,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "3. Approach",
+          "4. Experiments"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 93.99,
+      "quality_label": "substantive",
+      "sections": [
+        "3. Approach",
+        "4. Experiments"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2002.08909",
@@ -192,7 +704,57 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S66",
+          "page": 7,
+          "section": "4. Experiments",
+          "sentence": "We experiment with two choices of the pre-training corpus X: (1) Wikipedia, which is identical to the knowledge corpus Z, and (2) CC-News, our reproduction of the corpus of English news proposed by Liu et al. (2019).",
+          "marker": "Liu et al. (2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S4",
+          "page": 1,
+          "section": "1. Introduction",
+          "sentence": "Recent advances in language model pre-training have shown that models such as BERT (Devlin et al., 2018), RoBERTa (Liu et al., 2019) and T5 (Raffel et al., 2019) store a surprising amount of world knowledge, acquired from the massive text corpora they are trained on (Petroni et al., 2019).",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.35,
+          "paper": "realm_2002.08909"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 83.34,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "1. Introduction",
+          "4. Experiments"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 83.34,
+      "quality_label": "substantive",
+      "sections": [
+        "1. Introduction",
+        "4. Experiments"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2002.08909",
@@ -213,7 +775,81 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S59",
+          "page": 6,
+          "section": "4. Experiments",
+          "sentence": "Orthogonally, T5 (Raffel et al., 2019) showed that directly generating answers without explicit extraction from the given context is viable approach, but they only experimented on the reading comprehension task, where a context document is pro-",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S61",
+          "page": 6,
+          "section": "4. Experiments",
+          "sentence": "During finetuning inference, we consider the top-5 candidates, and the 4We initially conducted our own T5 experiments using the code from https://tinyurl.com/t5-openqa-colab (Raffel et al., 2019).",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 1.0,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S4",
+          "page": 1,
+          "section": "1. Introduction",
+          "sentence": "Recent advances in language model pre-training have shown that models such as BERT (Devlin et al., 2018), RoBERTa (Liu et al., 2019) and T5 (Raffel et al., 2019) store a surprising amount of world knowledge, acquired from the massive text corpora they are trained on (Petroni et al., 2019).",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.35,
+          "paper": "realm_2002.08909"
+        },
+        {
+          "chunk_id": "S22",
+          "page": 3,
+          "section": "2. Background",
+          "sentence": "Alternatively, some recent work has proposed generationbased systems that apply a sequence-to-sequence model on x to directly generate y token-by-token (Lewis et al., 2019; Raffel et al., 2019).",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.35,
+          "paper": "realm_2002.08909"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 89.81,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "1. Introduction",
+          "2. Background",
+          "4. Experiments"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 89.81,
+      "quality_label": "substantive",
+      "sections": [
+        "1. Introduction",
+        "2. Background",
+        "4. Experiments"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2003.10555",
@@ -235,7 +871,57 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S11",
+          "page": 2,
+          "section": "INTRODUCTION",
+          "sentence": "placements Accurately.” As in prior work, we apply it to pre-train Transformer text encoders (Vaswani et al., 2017) that can be fine-tuned on downstream tasks.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "electra_2003.10555"
+        },
+        {
+          "chunk_id": "S72",
+          "page": 9,
+          "section": "RELATED WORK",
+          "sentence": "BERT (Devlin et al., 2019) pre-trains a large Transformer (Vaswani et al., 2017) at the masked-language modeling task.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "electra_2003.10555"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 56.24,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "INTRODUCTION",
+          "RELATED WORK"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 0.866,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 56.24,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION",
+        "RELATED WORK"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2003.10555",
@@ -256,7 +942,57 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S5",
+          "page": 1,
+          "section": "INTRODUCTION",
+          "sentence": "They select a small subset of the unlabeled input sequence (typically 15%), mask the identities of those tokens (e.g., BERT; Devlin et al. (2019)) or attention to those tokens (e.g., XLNet; Yang et al. (2019)), and then train the network to recover the original input.",
+          "marker": "Devlin et al. (2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "electra_2003.10555"
+        },
+        {
+          "chunk_id": "S72",
+          "page": 9,
+          "section": "RELATED WORK",
+          "sentence": "BERT (Devlin et al., 2019) pre-trains a large Transformer (Vaswani et al., 2017) at the masked-language modeling task.",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "electra_2003.10555"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 51.58,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "INTRODUCTION",
+          "RELATED WORK"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 51.58,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION",
+        "RELATED WORK"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2003.10555",
@@ -277,7 +1013,44 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S14",
+          "page": 2,
+          "section": "INTRODUCTION",
+          "sentence": "Our approach also works well at large scale, where we train an ELECTRA-Large model that performs comparably to RoBERTa (Liu et al., 2019) and XLNet (Yang et al., 2019), despite having fewer parameters and using 1/4 of the compute for training.",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.35,
+          "paper": "electra_2003.10555"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 40.93,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": true,
+        "intext_mentions": 1,
+        "sections": [
+          "INTRODUCTION"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 40.93,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION"
+      ],
+      "perfunctory": true
     },
     {
       "source": "2004.04906",
@@ -298,7 +1071,55 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S11",
+          "page": 2,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "By leveraging the now standard BERT pretrained model (Devlin et al., 2019) and a dual-encoder architecture (Bromley et al., 1994), we focus on developing the right training scheme using a relatively small number of question and passage pairs.",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        },
+        {
+          "chunk_id": "S24",
+          "page": 3,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "passage encoders can be implemented by any neural networks, in this work we use two independent BERT (Devlin et al., 2019) networks (base, uncased) and take the representation at the [CLS] token as the output, so d = 768.",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 59.83,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Dense Passage Retrieval for Open-Domain Question Answering"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 59.83,
+      "quality_label": "background",
+      "sections": [
+        "Dense Passage Retrieval for Open-Domain Question Answering"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.04906",
@@ -319,7 +1140,44 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S87",
+          "page": 9,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "DPR can be combined with generation models such as BART (Lewis et al., 2020a) and T5 (Raffel et al., 2019), achieving good performance on open-domain QA and other knowledge-intensive tasks.",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 48.97,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Dense Passage Retrieval for Open-Domain Question Answering"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 48.97,
+      "quality_label": "background",
+      "sections": [
+        "Dense Passage Retrieval for Open-Domain Question Answering"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.04906",
@@ -340,7 +1198,44 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S71",
+          "page": 8,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "Training Model TriviaQA TREC SQuAD BM25+BERT (Lee et al., 2019) 26.5 47.1 17.7 21.3 33.2 ORQA (Lee et al., 2019) 33.3 45.0 36.4 30.1 20.2 HardEM (Min et al., 2019a) 28.1 50.9 GraphRetriever (Min et al., 2019b) 34.5 56.0 36.4 PathRetriever (Asai et al., 2020) 32.6 56.5 REALMWiki (Guu et al., 2020) 39.2 40.2 46.8 REALMNews (Guu et al., 2020) 40.4 40.7 42.9 BM25 32.6 52.4 29.9 24.9 38.1 DPR 41.5 56.8 34.6 25.9 29.8 BM25+DPR",
+          "marker": "Guu et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Guu et al., 2020",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 46.96,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Dense Passage Retrieval for Open-Domain Question Answering"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.186,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 46.96,
+      "quality_label": "background",
+      "sections": [
+        "Dense Passage Retrieval for Open-Domain Question Answering"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.04906",
@@ -361,7 +1256,55 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S86",
+          "page": 9,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "Recent work (Izacard and Grave, 2020; Lewis et al., 2020b) have also shown that",
+          "marker": "Lewis et al., 2020b",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        },
+        {
+          "chunk_id": "S87",
+          "page": 9,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "DPR can be combined with generation models such as BART (Lewis et al., 2020a) and T5 (Raffel et al., 2019), achieving good performance on open-domain QA and other knowledge-intensive tasks.",
+          "marker": "Lewis et al., 2020a",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 52.6,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Dense Passage Retrieval for Open-Domain Question Answering"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.667,
+          "context_richness": 0.838,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 52.6,
+      "quality_label": "background",
+      "sections": [
+        "Dense Passage Retrieval for Open-Domain Question Answering"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.04906",
@@ -382,7 +1325,44 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S86",
+          "page": 9,
+          "section": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "sentence": "Recent work (Izacard and Grave, 2020; Lewis et al., 2020b) have also shown that",
+          "marker": "Izacard and Grave, 2020",
+          "match_kind": "author_year",
+          "match_label": "Izacard et al., 2020",
+          "section_weight": 0.5,
+          "paper": "dpr_2004.04906"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 40.85,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Dense Passage Retrieval for Open-Domain Question Answering"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 0.494,
+          "authority": 0.116,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 40.85,
+      "quality_label": "background",
+      "sections": [
+        "Dense Passage Retrieval for Open-Domain Question Answering"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.05150",
@@ -404,7 +1384,77 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S4",
+          "page": 1,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "marization dataset.1 Introduction Transformers (Vaswani et al., 2017) have achieved state-of-the-art results in a wide range of natural language tasks including generative language modeling (Dai et al., 2019; Radford et al., 2019) and discriminative language understanding (Devlin et al., 2019).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S14",
+          "page": 2,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "architecture, it follows an encoder-decoder architecture similar to the original Transformer model (Vaswani et al., 2017), and it is intended for sequence-to-sequence (seq2seq) learning (Sutskever et al., 2014).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S35",
+          "page": 4,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "Recall that given the linear projections Q, K, V , the Transformer model (Vaswani et al., 2017) computes attention scores as follows: Attention(Q, K, V ) = softmax \u0012QKT √dk V (1) We use two sets of projections, Qs, Ks, Vs to compute attention scores of sliding window attention, and Qg, Kg, Vg to compute attention scores for the global attention.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S84",
+          "page": 9,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "Longformer-Encoder-Decoder (LED) The original Transformer (Vaswani et al., 2017)",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 72.5,
+        "tier": "high",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Longformer: The Long-Document Transformer"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 72.5,
+      "quality_label": "background",
+      "sections": [
+        "Longformer: The Long-Document Transformer"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.05150",
@@ -425,7 +1475,77 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S4",
+          "page": 1,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "marization dataset.1 Introduction Transformers (Vaswani et al., 2017) have achieved state-of-the-art results in a wide range of natural language tasks including generative language modeling (Dai et al., 2019; Radford et al., 2019) and discriminative language understanding (Devlin et al., 2019).",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S9",
+          "page": 2,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "However, they primarily focus on autoregressive language modeling (LM), while the application of long document transformers to documentlevel NLP tasks in the transfer learning setting (Dai and Le, 2015; Peters et al., 2018; Howard and Ruder, 2018; Devlin et al., 2019) has remained",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S67",
+          "page": 7,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "ple QA model of BERT (Devlin et al., 2019), and concatenate question and documents into one long sequence, run it through Longformer, then have a dataset-specific prediction layer.",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S153",
+          "page": 16,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "For answer span extraction we use BERT’s QA model (Devlin et al., 2019) with addition of a question type (yes/no/span) classification head over the first special token ([CLS]).",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 66.49,
+        "tier": "high",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Longformer: The Long-Document Transformer"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 66.49,
+      "quality_label": "background",
+      "sections": [
+        "Longformer: The Long-Document Transformer"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.05150",
@@ -446,7 +1566,55 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S12",
+          "page": 2,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "Then, to evaluate Longformer’s ability to replace the full self-attention operation of existing pretrained models, we pretrain it with the masked language modeling (MLM) objective, continuing from the RoBERTa (Liu et al., 2019) released",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        },
+        {
+          "chunk_id": "S54",
+          "page": 6,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "Since MLM pretraining is expensive, we continue pretraining from the RoBERTa (Liu et al., 2019) released checkpoint, while only making the minimal 4One caveat is that the ordering of end performance will not agree with that at step 150K.",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 55.84,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Longformer: The Long-Document Transformer"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 55.84,
+      "quality_label": "background",
+      "sections": [
+        "Longformer: The Long-Document Transformer"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2004.05150",
@@ -467,7 +1635,44 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S85",
+          "page": 9,
+          "section": "Longformer: The Long-Document Transformer",
+          "sentence": "BART (Lewis et al., 2020) and T5 (Raffel et al., 2020)) have achieved strong results on tasks like summarization.",
+          "marker": "Raffel et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2020",
+          "section_weight": 0.5,
+          "paper": "longformer_2004.05150"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 46.04,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Longformer: The Long-Document Transformer"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 0.706,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 46.04,
+      "quality_label": "background",
+      "sections": [
+        "Longformer: The Long-Document Transformer"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.11401",
@@ -491,7 +1696,44 @@
       ],
       "reference_labels": [
         "58"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S24",
+          "page": 3,
+          "section": "Methods",
+          "sentence": "We use BART-large [32], a pre-trained seq2seq transformer [58] with 400M parameters.",
+          "marker": "[58]",
+          "match_kind": "numeric",
+          "match_label": "[58]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 81.92,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Methods"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 0.525,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 81.92,
+      "quality_label": "substantive",
+      "sections": [
+        "Methods"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.11401",
@@ -514,7 +1756,70 @@
       ],
       "reference_labels": [
         "8"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S22",
+          "page": 3,
+          "section": "Methods",
+          "sentence": "DPR follows a bi-encoder architecture: pη(z|x) ∝exp d(z)⊤q(x) d(z) = BERTd(z), q(x) = BERTq(x) where d(z) is a dense representation of a document produced by a BERTBASE document encoder [8],",
+          "marker": "[8]",
+          "match_kind": "numeric",
+          "match_label": "[8]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S7",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "REALM [20] and ORQA [31], two recently introduced models that combine masked language models [8] with a differentiable retriever, have shown promising results, arXiv:2005.11401v4 [cs.CL] 12 Apr 2021",
+          "marker": "[8]",
+          "match_kind": "numeric",
+          "match_label": "[8]",
+          "section_weight": 0.35,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S70",
+          "page": 9,
+          "section": "Related Work",
+          "sentence": "General-Purpose Architectures for NLP Prior work on general-purpose architectures for NLP tasks has shown great success without the use of retrieval. A single, pre-trained language model has been shown to achieve strong performance on various classification tasks in the GLUE benchmarks [60, 61] after fine-tuning [49, 8].",
+          "marker": "[49, 8]",
+          "match_kind": "numeric",
+          "match_label": "[8]",
+          "section_weight": 0.35,
+          "paper": "rag_2005.11401"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 93.99,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "Introduction",
+          "Methods",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 93.99,
+      "quality_label": "substantive",
+      "sections": [
+        "Introduction",
+        "Methods",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.11401",
@@ -537,7 +1842,68 @@
       ],
       "reference_labels": [
         "51"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S6",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "They can do so without any access to an external memory, as a parameterized implicit knowledge base [51, 52].",
+          "marker": "[51, 52]",
+          "match_kind": "numeric",
+          "match_label": "[51]",
+          "section_weight": 0.35,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S12",
+          "page": 2,
+          "section": "Introduction",
+          "sentence": "Like T5 [51] or BART, RAG can be fine-tuned on any seq2seq task, whereby both the generator and retriever are jointly learned.",
+          "marker": "[51]",
+          "match_kind": "numeric",
+          "match_label": "[51]",
+          "section_weight": 0.35,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S71",
+          "page": 9,
+          "section": "Related Work",
+          "sentence": "For further improvement, BART [32] and T5 [51, 52] propose a single, pre-trained encoder-decoder model that leverages bi-directional attention to achieve stronger performance on discriminative and generative tasks.",
+          "marker": "[51, 52]",
+          "match_kind": "numeric",
+          "match_label": "[51]",
+          "section_weight": 0.35,
+          "paper": "rag_2005.11401"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 53.41,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "Introduction",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 1.0,
+          "context_richness": 0.935,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 53.41,
+      "quality_label": "background",
+      "sections": [
+        "Introduction",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.11401",
@@ -560,7 +1926,81 @@
       ],
       "reference_labels": [
         "20"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S26",
+          "page": 4,
+          "section": "Methods",
+          "sentence": "Updating the document encoder BERTd during training is costly as it requires the document index to be periodically updated as REALM does during pre-training [20].",
+          "marker": "[20]",
+          "match_kind": "numeric",
+          "match_label": "[20]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S31",
+          "page": 4,
+          "section": "Experiments",
+          "sentence": "3.1 Open-domain Question Answering Open-domain question answering (QA) is an important real-world application and common testbed for knowledge-intensive tasks [20].",
+          "marker": "[20]",
+          "match_kind": "numeric",
+          "match_label": "[20]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S42",
+          "page": 5,
+          "section": "Results",
+          "sentence": "Unlike REALM and T5+SSM, RAG enjoys strong results without expensive, specialized “salient span masking” pre-training [20].",
+          "marker": "[20]",
+          "match_kind": "numeric",
+          "match_label": "[20]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S45",
+          "page": 6,
+          "section": "Results",
+          "sentence": "Model TQA Closed Book T5-11B [52] 34.5 - /50.1 37.4 T5-11B+SSM[52] 36.6 - /60.5 44.7 Open Book REALM [20] 40.4 40.7 46.8 DPR [26] 41.5 57.9/ - 41.1 50.6 RAG-Token 44.1 55.2/66.1 45.5 50.0 RAG-Seq.",
+          "marker": "[20]",
+          "match_kind": "numeric",
+          "match_label": "[20]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 87.79,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Experiments",
+          "Methods",
+          "Results"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.186,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 87.79,
+      "quality_label": "substantive",
+      "sections": [
+        "Experiments",
+        "Methods",
+        "Results"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.11401",
@@ -583,7 +2023,79 @@
       ],
       "reference_labels": [
         "26"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S22",
+          "page": 3,
+          "section": "Methods",
+          "sentence": "2.2 Retriever: DPR The retrieval component pη(z|x) is based on DPR [26].",
+          "marker": "[26]",
+          "match_kind": "numeric",
+          "match_label": "[26]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S30",
+          "page": 4,
+          "section": "Experiments",
+          "sentence": "Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump.",
+          "marker": "[26]",
+          "match_kind": "numeric",
+          "match_label": "[26]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S32",
+          "page": 4,
+          "section": "Experiments",
+          "sentence": "We compare RAG to the popular extractive QA paradigm [5, 7, 31, 26], where answers are extracted spans from retrieved documents, relying primarily on non-parametric knowledge.",
+          "marker": "[5, 7, 31, 26]",
+          "match_kind": "numeric",
+          "match_label": "[26]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        },
+        {
+          "chunk_id": "S33",
+          "page": 4,
+          "section": "Experiments",
+          "sentence": "As CT and WQ are small, we follow DPR [26] by initializing CT and WQ models with our NQ RAG model.",
+          "marker": "[26]",
+          "match_kind": "numeric",
+          "match_label": "[26]",
+          "section_weight": 1.0,
+          "paper": "rag_2005.11401"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 83.92,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Experiments",
+          "Methods"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 0.669,
+          "authority": 0.149,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 83.92,
+      "quality_label": "substantive",
+      "sections": [
+        "Experiments",
+        "Methods"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -607,7 +2119,57 @@
       ],
       "reference_labels": [
         "VSP+17"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S11",
+          "page": 3,
+          "section": "Introduction",
+          "sentence": "task-specific architectures), and more recently pre-trained recurrent or transformer language models [VSP+17] have been directly fine-tuned, entirely removing the need for task-specific architectures [RNSS18, DCLT18, HR18].",
+          "marker": "[VSP+17]",
+          "match_kind": "label",
+          "match_label": "[VSP+17]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S292",
+          "page": 39,
+          "section": "Related Work",
+          "sentence": "213 million parameters [VSP+17] in the original paper, 300 million parameters [DCLT18], 1.5 billion parameters [RWC+19], 8 billion parameters [SPP+19], 11 billion parameters [RSR+19], and most recently 17 billion parameters [Tur20].",
+          "marker": "[VSP+17]",
+          "match_kind": "label",
+          "match_label": "[VSP+17]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 57.58,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Introduction",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 57.58,
+      "quality_label": "background",
+      "sections": [
+        "Introduction",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -630,7 +2192,79 @@
       ],
       "reference_labels": [
         "DCLT18"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S11",
+          "page": 3,
+          "section": "Introduction",
+          "sentence": "task-specific architectures), and more recently pre-trained recurrent or transformer language models [VSP+17] have been directly fine-tuned, entirely removing the need for task-specific architectures [RNSS18, DCLT18, HR18].",
+          "marker": "[RNSS18, DCLT18, HR18]",
+          "match_kind": "label",
+          "match_label": "[DCLT18]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S22",
+          "page": 4,
+          "section": "Introduction",
+          "sentence": "In recent years the capacity of transformer language models has increased substantially, from 100 million parameters [RNSS18], to 300 million parameters [DCLT18], to 1.5 billion parameters [RWC+19], to 8 billion parameters [SPP+19], 11 billion parameters [RSR+19],",
+          "marker": "[DCLT18]",
+          "match_kind": "label",
+          "match_label": "[DCLT18]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S292",
+          "page": 39,
+          "section": "Related Work",
+          "sentence": "213 million parameters [VSP+17] in the original paper, 300 million parameters [DCLT18], 1.5 billion parameters [RWC+19], 8 billion parameters [SPP+19], 11 billion parameters [RSR+19], and most recently 17 billion parameters [Tur20].",
+          "marker": "[DCLT18]",
+          "match_kind": "label",
+          "match_label": "[DCLT18]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S305",
+          "page": 40,
+          "section": "Related Work",
+          "sentence": "Algorithmic innovation in language models over the last two years has been enormous, including denoising-based bidirectionality [DCLT18], prefixLM [DL15] and encoder-decoder architectures [LLG+19, RSR+19], random permutations during training [YDY+19], architectures that improve the efficiency of sampling [DYY+19], improvements in data and training procedures [LOG+19], and efficiency increases in the embedding parameters [LCG+19].",
+          "marker": "[DCLT18]",
+          "match_kind": "label",
+          "match_label": "[DCLT18]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 58.24,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Introduction",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 58.24,
+      "quality_label": "background",
+      "sections": [
+        "Introduction",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -653,7 +2287,57 @@
       ],
       "reference_labels": [
         "LOG+19"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S12",
+          "page": 3,
+          "section": "Introduction",
+          "sentence": "and algorithms [RSR+19, LOG+19, YDY+19, LCG+19].",
+          "marker": "[RSR+19, LOG+19, YDY+19, LCG+19]",
+          "match_kind": "label",
+          "match_label": "[LOG+19]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S305",
+          "page": 40,
+          "section": "Related Work",
+          "sentence": "Algorithmic innovation in language models over the last two years has been enormous, including denoising-based bidirectionality [DCLT18], prefixLM [DL15] and encoder-decoder architectures [LLG+19, RSR+19], random permutations during training [YDY+19], architectures that improve the efficiency of sampling [DYY+19], improvements in data and training procedures [LOG+19], and efficiency increases in the embedding parameters [LCG+19].",
+          "marker": "[LOG+19]",
+          "match_kind": "label",
+          "match_label": "[LOG+19]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 47.59,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Introduction",
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 47.59,
+      "quality_label": "background",
+      "sections": [
+        "Introduction",
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -676,7 +2360,79 @@
       ],
       "reference_labels": [
         "RSR+19"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S55",
+          "page": 8,
+          "section": "Approach",
+          "sentence": "2.2 Training Dataset Datasets for language models have rapidly expanded, culminating in the Common Crawl dataset2 [RSR+19] constituting",
+          "marker": "[RSR+19]",
+          "match_kind": "label",
+          "match_label": "[RSR+19]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S70",
+          "page": 10,
+          "section": "Approach",
+          "sentence": "On tasks with free-form completion, we use beam search with the same parameters as [RSR+19]: a beam width of 4 and a length penalty of α = 0.6.",
+          "marker": "[RSR+19]",
+          "match_kind": "label",
+          "match_label": "[RSR+19]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S70",
+          "page": 10,
+          "section": "Approach",
+          "sentence": "is done by [RSR+19] (see Appendix G) for details.",
+          "marker": "[RSR+19]",
+          "match_kind": "label",
+          "match_label": "[RSR+19]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S233",
+          "page": 33,
+          "section": "Limitations",
+          "sentence": "This is a noticeable difference from much of the recent literature, which has documented improved fine-tuning performance when using these approaches over standard language models [RSR+19].",
+          "marker": "[RSR+19]",
+          "match_kind": "label",
+          "match_label": "[RSR+19]",
+          "section_weight": 0.75,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 87.87,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Approach",
+          "Limitations"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 0.806,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 87.87,
+      "quality_label": "substantive",
+      "sections": [
+        "Approach",
+        "Limitations"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -699,7 +2455,55 @@
       ],
       "reference_labels": [
         "GLT+20"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S298",
+          "page": 40,
+          "section": "Related Work",
+          "sentence": "Our work differs in focusing on in-context learning but could be combined in the future with those of [GLT+20, LPP+20].",
+          "marker": "[GLT+20, LPP+20]",
+          "match_kind": "label",
+          "match_label": "[GLT+20]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S298",
+          "page": 40,
+          "section": "Related Work",
+          "sentence": "and [GLT+20], which focused on attending over a large corpus of data at test time.",
+          "marker": "[GLT+20]",
+          "match_kind": "label",
+          "match_label": "[GLT+20]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 41.66,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Related Work"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 0.628,
+          "authority": 0.186,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 41.66,
+      "quality_label": "background",
+      "sections": [
+        "Related Work"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2005.14165",
@@ -722,7 +2526,79 @@
       ],
       "reference_labels": [
         "LPP+20"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S87",
+          "page": 13,
+          "section": "Results",
+          "sentence": "Setting NaturalQS WebQS TriviaQA RAG (Fine-tuned, Open-Domain) [LPP+20] 44.5 45.5 68.0 T5-11B+SSM (Fine-tuned, Closed-Book) [RRS20] 36.6 44.7 60.5 T5-11B (Fine-tuned, Closed-Book) 34.5 37.4 50.1 GPT-3 Zero-Shot 14.6 14.4 64.3 GPT-3 One-Shot 23.0 25.3 68.0 GPT-3 Few-Shot 29.9 41.5 71.2 Table 3.3: Results on three Open-Domain QA tasks.",
+          "marker": "[LPP+20]",
+          "match_kind": "label",
+          "match_label": "[LPP+20]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S94",
+          "page": 13,
+          "section": "Results",
+          "sentence": "The one-shot result improves by 3.7% and matches the SOTA for an open-domain QA system which not only fine-tunes but also makes use of a learned retrieval mechanism over a 15.3B parameter dense vector index of 21M documents [LPP+20].",
+          "marker": "[LPP+20]",
+          "match_kind": "label",
+          "match_label": "[LPP+20]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S96",
+          "page": 14,
+          "section": "Results",
+          "sentence": "One-shot and few-shot performance make significant gains over zero-shot behavior, matching and exceeding the performance of the SOTA fine-tuned open-domain model, RAG [LPP+20] and/or the style of their answers are out-of-distribution for GPT-3.",
+          "marker": "[LPP+20]",
+          "match_kind": "label",
+          "match_label": "[LPP+20]",
+          "section_weight": 1.0,
+          "paper": "gpt3_2005.14165"
+        },
+        {
+          "chunk_id": "S298",
+          "page": 40,
+          "section": "Related Work",
+          "sentence": "Our work differs in focusing on in-context learning but could be combined in the future with those of [GLT+20, LPP+20].",
+          "marker": "[GLT+20, LPP+20]",
+          "match_kind": "label",
+          "match_label": "[LPP+20]",
+          "section_weight": 0.35,
+          "paper": "gpt3_2005.14165"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 88.39,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Related Work",
+          "Results"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 88.39,
+      "quality_label": "substantive",
+      "sections": [
+        "Related Work",
+        "Results"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2007.01282",
@@ -743,7 +2619,28 @@
       "reference_pages": [
         5
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [],
+      "intext_mentions": 0,
+      "quality": {
+        "score": 8.99,
+        "tier": "low",
+        "label": "reference_only",
+        "perfunctory": true,
+        "intext_mentions": 0,
+        "sections": [],
+        "factors": {
+          "section_weight": 0.0,
+          "mention_score": 0.0,
+          "context_richness": 0.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 8.99,
+      "quality_label": "reference_only",
+      "sections": [],
+      "perfunctory": true
     },
     {
       "source": "2007.01282",
@@ -764,7 +2661,70 @@
       "reference_pages": [
         6
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S15",
+          "page": 2,
+          "section": "ELI5 (Fan et al., 2019). These datasets were gen-",
+          "sentence": "Raffel et al. (2019) showed that generative models are competitive for reading comprehension tasks such as SQuAD (Rajpurkar et al., 2016), where answers are spans.",
+          "marker": "Raffel et al. (2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S20",
+          "page": 3,
+          "section": "BERT networks. The ranking function is the dot",
+          "sentence": "Our generative model for open domain QA is based on a sequence-to-sequence network, pretrained on unsupervised data, such as T5 or BART (Raffel et al., 2019; Lewis et al., 2019).",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S27",
+          "page": 4,
+          "section": "Predicted answers are evaluated",
+          "sentence": "We initialize our models with the pretrained T5 models (Raffel et al., 2019), avail-",
+          "marker": "Raffel et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2019",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 61.16,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "BERT networks. The ranking function is the dot",
+          "ELI5 (Fan et al., 2019). These datasets were gen-",
+          "Predicted answers are evaluated"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 0.885,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 61.16,
+      "quality_label": "background",
+      "sections": [
+        "BERT networks. The ranking function is the dot",
+        "ELI5 (Fan et al., 2019). These datasets were gen-",
+        "Predicted answers are evaluated"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2007.01282",
@@ -785,7 +2745,70 @@
       "reference_pages": [
         5
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S17",
+          "page": 3,
+          "section": "In this section, we describe our approach to open",
+          "sentence": "Model SQuAD Open DrQA (Chen et al., 2017) 29.8 Multi-Passage BERT (Wang et al., 2019) 53.0 60.9 Path Retriever (Asai et al., 2020) 31.7 56.5 63.8 Graph Retriever (Min et al., 2019b) 34.7 55.8 Hard EM (Min et al., 2019a) 28.8 50.9 ORQA (Lee et al., 2019) 31.3 45.1 20.2 REALM (Guu et al., 2020) 40.4 DPR (Karpukhin et al., 2020) 41.5 57.9 36.7 SpanSeqGen (Min et al., 2020) 42.5 RAG (Lewis et al., 2020) 44.5 56.1 68.0 T5 (Roberts et al., 2020)",
+          "marker": "Guu et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Guu et al., 2020",
+          "section_weight": 1.0,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S6",
+          "page": 1,
+          "section": "2017). In that case, systems start by retrieving",
+          "sentence": "Different retrieval techniques have been considered, either using sparse representations based on TF/IDF or using dense embeddings (Guu et al., 2020; Karpukhin et al.,",
+          "marker": "Guu et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Guu et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S14",
+          "page": 2,
+          "section": "Wikipedia, before extracting the answer from the",
+          "sentence": "Such models can be trained using weak supervision in the form of question-answer pairs (Karpukhin et al., 2020), or pretrained using a cloze task and finetuned end-toend (Guu et al., 2020; Lee et al., 2019).",
+          "marker": "Guu et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Guu et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 87.79,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "2017). In that case, systems start by retrieving",
+          "In this section, we describe our approach to open",
+          "Wikipedia, before extracting the answer from the"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.186,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 87.79,
+      "quality_label": "substantive",
+      "sections": [
+        "2017). In that case, systems start by retrieving",
+        "In this section, we describe our approach to open",
+        "Wikipedia, before extracting the answer from the"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2007.01282",
@@ -806,7 +2829,81 @@
       "reference_pages": [
         5
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S17",
+          "page": 3,
+          "section": "In this section, we describe our approach to open",
+          "sentence": "Model SQuAD Open DrQA (Chen et al., 2017) 29.8 Multi-Passage BERT (Wang et al., 2019) 53.0 60.9 Path Retriever (Asai et al., 2020) 31.7 56.5 63.8 Graph Retriever (Min et al., 2019b) 34.7 55.8 Hard EM (Min et al., 2019a) 28.8 50.9 ORQA (Lee et al., 2019) 31.3 45.1 20.2 REALM (Guu et al., 2020) 40.4 DPR (Karpukhin et al., 2020) 41.5 57.9 36.7 SpanSeqGen (Min et al., 2020) 42.5 RAG (Lewis et al., 2020) 44.5 56.1 68.0 T5 (Roberts et al., 2020)",
+          "marker": "Karpukhin et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Karpukhin et al., 2020",
+          "section_weight": 1.0,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S19",
+          "page": 3,
+          "section": "In this section, we describe our approach to open",
+          "sentence": "1995) and DPR (Karpukhin et al., 2020).",
+          "marker": "Karpukhin et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Karpukhin et al., 2020",
+          "section_weight": 1.0,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S14",
+          "page": 2,
+          "section": "Wikipedia, before extracting the answer from the",
+          "sentence": "Such models can be trained using weak supervision in the form of question-answer pairs (Karpukhin et al., 2020), or pretrained using a cloze task and finetuned end-toend (Guu et al., 2020; Lee et al., 2019).",
+          "marker": "Karpukhin et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Karpukhin et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S26",
+          "page": 4,
+          "section": "• TriviaQA (Joshi et al., 2017) contains ques-",
+          "sentence": "We apply the same preprocessing as Chen et al. (2017); Karpukhin et al. (2020), leading to passages of 100 words, which do not overlap.",
+          "marker": "Karpukhin et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Karpukhin et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 87.23,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "In this section, we describe our approach to open",
+          "Wikipedia, before extracting the answer from the",
+          "• TriviaQA (Joshi et al., 2017) contains ques-"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.149,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 87.23,
+      "quality_label": "substantive",
+      "sections": [
+        "In this section, we describe our approach to open",
+        "Wikipedia, before extracting the answer from the",
+        "• TriviaQA (Joshi et al., 2017) contains ques-"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2007.01282",
@@ -827,7 +2924,70 @@
       "reference_pages": [
         6
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S17",
+          "page": 3,
+          "section": "In this section, we describe our approach to open",
+          "sentence": "Model SQuAD Open DrQA (Chen et al., 2017) 29.8 Multi-Passage BERT (Wang et al., 2019) 53.0 60.9 Path Retriever (Asai et al., 2020) 31.7 56.5 63.8 Graph Retriever (Min et al., 2019b) 34.7 55.8 Hard EM (Min et al., 2019a) 28.8 50.9 ORQA (Lee et al., 2019) 31.3 45.1 20.2 REALM (Guu et al., 2020) 40.4 DPR (Karpukhin et al., 2020) 41.5 57.9 36.7 SpanSeqGen (Min et al., 2020) 42.5 RAG (Lewis et al., 2020) 44.5 56.1 68.0 T5 (Roberts et al., 2020)",
+          "marker": "Lewis et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 1.0,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S16",
+          "page": 2,
+          "section": "ELI5 (Fan et al., 2019). These datasets were gen-",
+          "sentence": "work, Min et al. (2020) and Lewis et al. (2020) introduced retrieval augmented generative models for open domain question answering.",
+          "marker": "Lewis et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        },
+        {
+          "chunk_id": "S22",
+          "page": 3,
+          "section": "BERT networks. The ranking function is the dot",
+          "sentence": "By processing passages independently in the encoder, but jointly in the decoder, this method differs from Min et al. (2020) and Lewis et al. (2020).",
+          "marker": "Lewis et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.5,
+          "paper": "fid_2007.01282"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 88.39,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "BERT networks. The ranking function is the dot",
+          "ELI5 (Fan et al., 2019). These datasets were gen-",
+          "In this section, we describe our approach to open"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 88.39,
+      "quality_label": "substantive",
+      "sections": [
+        "BERT networks. The ranking function is the dot",
+        "ELI5 (Fan et al., 2019). These datasets were gen-",
+        "In this section, we describe our approach to open"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2007.01282",
@@ -848,7 +3008,44 @@
       "reference_pages": [
         5
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S18",
+          "page": 3,
+          "section": "In this section, we describe our approach to open",
+          "sentence": "36.6 60.5 GPT-3 few shot (Brown et al., 2020) 29.9 71.2 Fusion-in-Decoder (base) 48.2 65.0 77.1 53.4 60.6 Fusion-in-Decoder (large) 51.4 67.6 80.1 56.7 63.2 Table 1: Comparison to state-of-the-art.",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 1.0,
+          "paper": "fid_2007.01282"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 74.68,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "In this section, we describe our approach to open"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 74.68,
+      "quality_label": "substantive",
+      "sections": [
+        "In this section, we describe our approach to open"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2106.09685",
@@ -870,7 +3067,70 @@
       "reference_pages": [
         16
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S15",
+          "page": 2,
+          "section": "PROBLEM STATEMENT",
+          "sentence": "et al., 2020) based on the Transformer architecture (Vaswani et al., 2017).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S13",
+          "page": 2,
+          "section": "INTRODUCTION",
+          "sentence": "We follow the conventions set out by (Vaswani et al., 2017; Brown et al., 2020) and use Adam (Loshchilov & Hutter, 2019; Kingma & Ba, 2017) for model",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S68",
+          "page": 8,
+          "section": "RELATED WORKS",
+          "sentence": "Transformer (Vaswani et al., 2017) is a sequence-to-sequence architecture that makes heavy use of self-attention.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 69.52,
+        "tier": "high",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "INTRODUCTION",
+          "PROBLEM STATEMENT",
+          "RELATED WORKS"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 0.702,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 69.52,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION",
+        "PROBLEM STATEMENT",
+        "RELATED WORKS"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2106.09685",
@@ -892,7 +3152,79 @@
       "reference_pages": [
         13
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S56",
+          "page": 7,
+          "section": "EMPIRICAL EXPERIMENTS",
+          "sentence": "5.2 ROBERTA BASE/LARGE RoBERTa (Liu et al., 2019) optimized the pre-training recipe originally proposed in BERT (Devlin et al., 2019a) and boosted the latter’s task performance without introducing many more trainable",
+          "marker": "Devlin et al., 2019a",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 1.0,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S68",
+          "page": 8,
+          "section": "RELATED WORKS",
+          "sentence": "A new paradigm emerged with BERT (Devlin et al., 2019b) and GPT-2 (Radford et al., b) – both are large Transformer lan-",
+          "marker": "Devlin et al., 2019b",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S70",
+          "page": 9,
+          "section": "RELATED WORKS",
+          "sentence": "Fine-tuning retrains a model pre-trained on general domains to a specific task Devlin et al. (2019b);",
+          "marker": "Devlin et al. (2019b",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S71",
+          "page": 9,
+          "section": "RELATED WORKS",
+          "sentence": "Variants of it include learning just a subset of the parameters Devlin et al. (2019b); Collobert & Weston (2008), yet practitioners often retrain all of them to maximize the downstream performance.",
+          "marker": "Devlin et al. (2019b",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 93.89,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "EMPIRICAL EXPERIMENTS",
+          "RELATED WORKS"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 0.989,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 93.89,
+      "quality_label": "substantive",
+      "sections": [
+        "EMPIRICAL EXPERIMENTS",
+        "RELATED WORKS"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2106.09685",
@@ -913,7 +3245,68 @@
       "reference_pages": [
         15
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S40",
+          "page": 5,
+          "section": "EMPIRICAL EXPERIMENTS",
+          "sentence": "We evaluate the downstream task performance of LoRA on RoBERTa (Liu et al., 2019), DeBERTa (He et al., 2021), and GPT-2 (Radford et al., b), before scaling up to GPT-3 175B (Brown et al., 2020).",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S56",
+          "page": 7,
+          "section": "EMPIRICAL EXPERIMENTS",
+          "sentence": "5.2 ROBERTA BASE/LARGE RoBERTa (Liu et al., 2019) optimized the pre-training recipe originally proposed in BERT (Devlin et al., 2019a) and boosted the latter’s task performance without introducing many more trainable",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 1.0,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S6",
+          "page": 1,
+          "section": "INTRODUCTION",
+          "sentence": "As larger models are trained every few months, this changes from a mere “inconvenience” for GPT-2 (Radford et al., b) or RoBERTa large (Liu et al., 2019) to a critical deployment challenge for GPT-3 (Brown et al., 2020) with 175 billion trainable parameters.1 Many sought to mitigate this by adapting only some parameters or learning external modules for new tasks.",
+          "marker": "Liu et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Liu et al., 2019",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 90.01,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "EMPIRICAL EXPERIMENTS",
+          "INTRODUCTION"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 90.01,
+      "quality_label": "substantive",
+      "sections": [
+        "EMPIRICAL EXPERIMENTS",
+        "INTRODUCTION"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2106.09685",
@@ -934,7 +3327,81 @@
       "reference_pages": [
         13
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S40",
+          "page": 5,
+          "section": "EMPIRICAL EXPERIMENTS",
+          "sentence": "We evaluate the downstream task performance of LoRA on RoBERTa (Liu et al., 2019), DeBERTa (He et al., 2021), and GPT-2 (Radford et al., b), before scaling up to GPT-3 175B (Brown et al., 2020).",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 1.0,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S6",
+          "page": 1,
+          "section": "INTRODUCTION",
+          "sentence": "As larger models are trained every few months, this changes from a mere “inconvenience” for GPT-2 (Radford et al., b) or RoBERTa large (Liu et al., 2019) to a critical deployment challenge for GPT-3 (Brown et al., 2020) with 175 billion trainable parameters.1 Many sought to mitigate this by adapting only some parameters or learning external modules for new tasks.",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S13",
+          "page": 2,
+          "section": "INTRODUCTION",
+          "sentence": "We follow the conventions set out by (Vaswani et al., 2017; Brown et al., 2020) and use Adam (Loshchilov & Hutter, 2019; Kingma & Ba, 2017) for model",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        },
+        {
+          "chunk_id": "S69",
+          "page": 9,
+          "section": "RELATED WORKS",
+          "sentence": "GPT-3 (Brown et al., 2020) is the largest single Transformer language model trained to-date with 175B parameters.",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "lora_2106.09685"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 88.01,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "EMPIRICAL EXPERIMENTS",
+          "INTRODUCTION",
+          "RELATED WORKS"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 88.01,
+      "quality_label": "substantive",
+      "sections": [
+        "EMPIRICAL EXPERIMENTS",
+        "INTRODUCTION",
+        "RELATED WORKS"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2201.11903",
@@ -955,7 +3422,44 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S7",
+          "page": 2,
+          "section": "Introduction",
+          "sentence": "The NLP landscape has recently been revolutionized by language models (Peters et al., 2018; Devlin et al., 2019;",
+          "marker": "Devlin et al., 2019",
+          "match_kind": "author_year",
+          "match_label": "Devlin et al., 2019",
+          "section_weight": 0.35,
+          "paper": "cot_2201.11903"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 41.91,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": true,
+        "intext_mentions": 1,
+        "sections": [
+          "Introduction"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.333,
+          "context_richness": 0.7,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 41.91,
+      "quality_label": "background",
+      "sections": [
+        "Introduction"
+      ],
+      "perfunctory": true
     },
     {
       "source": "2201.11903",
@@ -976,7 +3480,28 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [],
+      "intext_mentions": 0,
+      "quality": {
+        "score": 4.81,
+        "tier": "low",
+        "label": "reference_only",
+        "perfunctory": true,
+        "intext_mentions": 0,
+        "sections": [],
+        "factors": {
+          "section_weight": 0.0,
+          "mention_score": 0.0,
+          "context_richness": 0.0,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 4.81,
+      "quality_label": "reference_only",
+      "sections": [],
+      "perfunctory": true
     },
     {
       "source": "2201.11903",
@@ -997,7 +3522,79 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S23",
+          "page": 3,
+          "section": "Arithmetic Reasoning",
+          "sentence": "For the baseline, we consider standard few-shot prompting, popularized by Brown et al. (2020), in which a language model is given in-context exemplars of input–output pairs before outputting a prediction for a test-time example.",
+          "marker": "Brown et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.5,
+          "paper": "cot_2201.11903"
+        },
+        {
+          "chunk_id": "S11",
+          "page": 2,
+          "section": "Introduction",
+          "sentence": "For the traditional fewshot prompting method used in Brown et al. (2020), it works poorly on tasks that require reasoning",
+          "marker": "Brown et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "cot_2201.11903"
+        },
+        {
+          "chunk_id": "S11",
+          "page": 2,
+          "section": "Introduction",
+          "sentence": "simple question-answering tasks (Brown et al., 2020).",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "cot_2201.11903"
+        },
+        {
+          "chunk_id": "S8",
+          "page": 2,
+          "section": "Introduction",
+          "sentence": "Brown et al., 2020, inter alia).",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "cot_2201.11903"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 57.29,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Arithmetic Reasoning",
+          "Introduction"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 0.678,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 57.29,
+      "quality_label": "background",
+      "sections": [
+        "Arithmetic Reasoning",
+        "Introduction"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2205.14135",
@@ -1021,7 +3618,44 @@
       ],
       "reference_labels": [
         "82"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S5",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "Transformer models [82] have emerged as the most widely used architecture in applications such as natural language processing and image classification.",
+          "marker": "[82]",
+          "match_kind": "numeric",
+          "match_label": "[82]",
+          "section_weight": 0.35,
+          "paper": "flashattention_2205.14135"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 50.35,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": true,
+        "intext_mentions": 1,
+        "sections": [
+          "Introduction"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.333,
+          "context_richness": 0.944,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 50.35,
+      "quality_label": "background",
+      "sections": [
+        "Introduction"
+      ],
+      "perfunctory": true
     },
     {
       "source": "2205.14135",
@@ -1044,7 +3678,44 @@
       ],
       "reference_labels": [
         "22"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S58",
+          "page": 7,
+          "section": "Faster Models with FlashAttention",
+          "sentence": "We train a BERT-large [22] model with FlashAttention on Wikipedia.",
+          "marker": "[22]",
+          "match_kind": "numeric",
+          "match_label": "[22]",
+          "section_weight": 1.0,
+          "paper": "flashattention_2205.14135"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 74.79,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Faster Models with FlashAttention"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 0.412,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 74.79,
+      "quality_label": "substantive",
+      "sections": [
+        "Faster Models with FlashAttention"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2205.14135",
@@ -1067,7 +3738,44 @@
       ],
       "reference_labels": [
         "56"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S69",
+          "page": 9,
+          "section": "Better Models with Longer Sequences",
+          "sentence": "We evaluate lift from increasing the sequence length of a pretrained RoBERTa model [56] (we repeat the positional embeddings, as in Beltagy et al. [3]).",
+          "marker": "[56]",
+          "match_kind": "numeric",
+          "match_label": "[56]",
+          "section_weight": 1.0,
+          "paper": "flashattention_2205.14135"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 76.18,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Better Models with Longer Sequences"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 0.95,
+          "authority": 0.334,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 76.18,
+      "quality_label": "substantive",
+      "sections": [
+        "Better Models with Longer Sequences"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2205.14135",
@@ -1090,7 +3798,70 @@
       ],
       "reference_labels": [
         "3"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S69",
+          "page": 9,
+          "section": "Better Models with Longer Sequences",
+          "sentence": "We evaluate lift from increasing the sequence length of a pretrained RoBERTa model [56] (we repeat the positional embeddings, as in Beltagy et al. [3]).",
+          "marker": "[3]",
+          "match_kind": "numeric",
+          "match_label": "[3]",
+          "section_weight": 1.0,
+          "paper": "flashattention_2205.14135"
+        },
+        {
+          "chunk_id": "S52",
+          "page": 7,
+          "section": "Extension: Block-Sparse FlashAttention",
+          "sentence": "For large sequence lengths N, sis often set to N−1/2 [11] or N−1 log N[3, 17, 92], resulting in Θ(N N) or Θ(Nlog N) IO complexity.",
+          "marker": "[3, 17, 92]",
+          "match_kind": "numeric",
+          "match_label": "[3]",
+          "section_weight": 0.5,
+          "paper": "flashattention_2205.14135"
+        },
+        {
+          "chunk_id": "S6",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "These methods range from sparse-approximation [51, 74] to low-rank approximation [12, 50, 84], and their combinations [3, 9, 92].",
+          "marker": "[3, 9, 92]",
+          "match_kind": "numeric",
+          "match_label": "[3]",
+          "section_weight": 0.35,
+          "paper": "flashattention_2205.14135"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 85.3,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "Better Models with Longer Sequences",
+          "Extension: Block-Sparse FlashAttention",
+          "Introduction"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 0.856,
+          "authority": 0.116,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 85.3,
+      "quality_label": "substantive",
+      "sections": [
+        "Better Models with Longer Sequences",
+        "Extension: Block-Sparse FlashAttention",
+        "Introduction"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2205.14135",
@@ -1113,7 +3884,44 @@
       ],
       "reference_labels": [
         "5"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S5",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "Transformers have grown larger [5] and deeper [83], but equipping them with longer context remains difficult [80], since the self-attention module at their heart has time and memory complexity quadratic in sequence length.",
+          "marker": "[5]",
+          "match_kind": "numeric",
+          "match_label": "[5]",
+          "section_weight": 0.35,
+          "paper": "flashattention_2205.14135"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 38.93,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": true,
+        "intext_mentions": 1,
+        "sections": [
+          "Introduction"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 38.93,
+      "quality_label": "background",
+      "sections": [
+        "Introduction"
+      ],
+      "perfunctory": true
     },
     {
       "source": "2210.03629",
@@ -1134,7 +3942,44 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S40",
+          "page": 5,
+          "section": "Table 1: PaLM-540B prompting results on",
+          "sentence": "HotpotQA and Fever. aHotpotQA EM is 27.1, 28.9, 33.8 for Standard, CoT, CoT-SC in Wang et al. (2022b). b(Zhu et al., 2021; Lewis et al., 2020) #CoT-SC trials HotpotQA EM #CoT-SC trials 47.5 50.0 52.5 55.0 57.5 60.0 62.5 65.0 Fever Acc Method CoT-SC -> ReAct ReAct -> CoT-SC CoT-SC CoT",
+          "marker": "Lewis et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 1.0,
+          "paper": "react_2210.03629"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 75.06,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Table 1: PaLM-540B prompting results on"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 75.06,
+      "quality_label": "substantive",
+      "sections": [
+        "Table 1: PaLM-540B prompting results on"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2210.03629",
@@ -1155,7 +4000,57 @@
       "reference_pages": [
         10
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S31",
+          "page": 3,
+          "section": "A = A ∪L, where L is the",
+          "sentence": "In contrast, for decision making tasks that potentially involve a large number of actions (Figure 1(2)), thoughts only need to 1We show some GPT-3 (Brown et al., 2020) results in Appendix A.1, which outperforms PaLM-540B.",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.5,
+          "paper": "react_2210.03629"
+        },
+        {
+          "chunk_id": "S85",
+          "page": 10,
+          "section": "REPRODUCIBILITY STATEMENT",
+          "sentence": "To increase reproducibility, we have included all used prompts in Appendix C, additional experiments using GPT-3 (Brown et al., 2020) in Appendix A.1, and associated GPT-3 ReAct prompting code at https://anonymous.4open.science/r/ReAct-2268/.",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.5,
+          "paper": "react_2210.03629"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 53.85,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "A = A ∪L, where L is the",
+          "REPRODUCIBILITY STATEMENT"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 53.85,
+      "quality_label": "background",
+      "sections": [
+        "A = A ∪L, where L is the",
+        "REPRODUCIBILITY STATEMENT"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2210.03629",
@@ -1176,7 +4071,81 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S42",
+          "page": 5,
+          "section": "We systematically ablate ReAct trajectories to build prompts for multiple baselines (with",
+          "sentence": "(b) Chain-of-thought prompting (CoT) (Wei et al., 2022), which removes actions and observations and serve as a reasoning-only baseline.",
+          "marker": "Wei et al., 2022",
+          "match_kind": "author_year",
+          "match_label": "Wei et al., 2022",
+          "section_weight": 0.5,
+          "paper": "react_2210.03629"
+        },
+        {
+          "chunk_id": "S73",
+          "page": 9,
+          "section": "Perhaps the most well-known work of using LLMs for reasoning",
+          "sentence": "is Chain-of-Thought (CoT) (Wei et al., 2022), which reveals the ability of LLMs to formulate their own “thinking procedure” for problem solving.",
+          "marker": "Wei et al., 2022",
+          "match_kind": "author_year",
+          "match_label": "Wei et al., 2022",
+          "section_weight": 0.5,
+          "paper": "react_2210.03629"
+        },
+        {
+          "chunk_id": "S16",
+          "page": 2,
+          "section": "INTRODUCTION",
+          "sentence": "solving trajectories generated by the model (Act, Thought) and the environment (Obs). answers from questions in arithmetic, commonsense, and symbolic reasoning tasks (Wei et al., 2022).",
+          "marker": "Wei et al., 2022",
+          "match_kind": "author_year",
+          "match_label": "Wei et al., 2022",
+          "section_weight": 0.35,
+          "paper": "react_2210.03629"
+        },
+        {
+          "chunk_id": "S22",
+          "page": 3,
+          "section": "INTRODUCTION",
+          "sentence": "thought reasoning (CoT) (Wei et al., 2022).",
+          "marker": "Wei et al., 2022",
+          "match_kind": "author_year",
+          "match_label": "Wei et al., 2022",
+          "section_weight": 0.35,
+          "paper": "react_2210.03629"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 56.91,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "INTRODUCTION",
+          "Perhaps the most well-known work of using LLMs for reasoning",
+          "We systematically ablate ReAct trajectories to build prompts for multiple baselines (with"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 1.0,
+          "context_richness": 0.792,
+          "authority": 0.099,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 56.91,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION",
+        "Perhaps the most well-known work of using LLMs for reasoning",
+        "We systematically ablate ReAct trajectories to build prompts for multiple baselines (with"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2302.13971",
@@ -1198,7 +4167,70 @@
       "reference_pages": [
         15
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S19",
+          "page": 3,
+          "section": "Overall, our entire training dataset contains",
+          "sentence": "2.2 Architecture Following recent work on large language models, our network is based on the transformer architecture (Vaswani et al., 2017).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "llama_2302.13971"
+        },
+        {
+          "chunk_id": "S9",
+          "page": 1,
+          "section": "GPT-NeoX (Black et al., 2022), BLOOM (Scao",
+          "sentence": "In the rest of this paper, we present an overview of the modifications we made to the transformer architecture (Vaswani et al., 2017), as well as our training method.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        },
+        {
+          "chunk_id": "S84",
+          "page": 11,
+          "section": "59 MWh",
+          "sentence": "More recently, transformer networks, based on self-attention, have led to important improvements, especially for capturing long range dependencies (Vaswani et al., 2017; Radford et al., 2018; Dai et al., 2019).",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        }
+      ],
+      "intext_mentions": 3,
+      "quality": {
+        "score": 100.0,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 3,
+        "sections": [
+          "59 MWh",
+          "GPT-NeoX (Black et al., 2022), BLOOM (Scao",
+          "Overall, our entire training dataset contains"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 100.0,
+      "quality_label": "substantive",
+      "sections": [
+        "59 MWh",
+        "GPT-NeoX (Black et al., 2022), BLOOM (Scao",
+        "Overall, our entire training dataset contains"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2302.13971",
@@ -1219,7 +4251,28 @@
       "reference_pages": [
         13
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [],
+      "intext_mentions": 0,
+      "quality": {
+        "score": 8.99,
+        "tier": "low",
+        "label": "reference_only",
+        "perfunctory": true,
+        "intext_mentions": 0,
+        "sections": [],
+        "factors": {
+          "section_weight": 0.0,
+          "mention_score": 0.0,
+          "context_richness": 0.0,
+          "authority": 0.6,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 8.99,
+      "quality_label": "reference_only",
+      "sections": [],
+      "perfunctory": true
     },
     {
       "source": "2302.13971",
@@ -1240,7 +4293,44 @@
       "reference_pages": [
         15
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S13",
+          "page": 2,
+          "section": "2020). This process deduplicates the data at the",
+          "sentence": "We thus included the publicly available C4 dataset (Raffel et al., 2020) in our data.",
+          "marker": "Raffel et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2020",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 44.29,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "2020). This process deduplicates the data at the"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 0.531,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 44.29,
+      "quality_label": "background",
+      "sections": [
+        "2020). This process deduplicates the data at the"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2302.13971",
@@ -1261,7 +4351,83 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S30",
+          "page": 4,
+          "section": "The model takes this text as input and gener-",
+          "sentence": "We compare LLaMA with other foundation models, namely the non-publicly available language models GPT-3 (Brown et al., 2020), Gopher (Rae et al., 2021), Chinchilla (Hoffmann et al., 2022) and PaLM (Chowdhery et al., 2022), as well as the open-sourced OPT models (Zhang et al., 2022),",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 1.0,
+          "paper": "llama_2302.13971"
+        },
+        {
+          "chunk_id": "S32",
+          "page": 4,
+          "section": "We evaluate LLaMA on free-form generation",
+          "sentence": "low Brown et al. (2020), and select a completion based on the likelihood normalized by the likelihood of the completion given “Answer:” as context: P(completion|context)/P(completion|“Answer:”).",
+          "marker": "Brown et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        },
+        {
+          "chunk_id": "S37",
+          "page": 5,
+          "section": "Natural Questions (Kwiatkowski",
+          "sentence": "setup from Brown et al. (2020) and report results in Table 6.",
+          "marker": "Brown et al. (2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        },
+        {
+          "chunk_id": "S2",
+          "page": 1,
+          "section": "Introduction",
+          "sentence": "Large Languages Models (LLMs) trained on massive corpora of texts have shown their ability to perform new tasks from textual instructions or from a few examples (Brown et al., 2020).",
+          "marker": "Brown et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Brown et al., 2020",
+          "section_weight": 0.35,
+          "paper": "llama_2302.13971"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 88.01,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Introduction",
+          "Natural Questions (Kwiatkowski",
+          "The model takes this text as input and gener-",
+          "We evaluate LLaMA on free-form generation"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.201,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 88.01,
+      "quality_label": "substantive",
+      "sections": [
+        "Introduction",
+        "Natural Questions (Kwiatkowski",
+        "The model takes this text as input and gener-",
+        "We evaluate LLaMA on free-form generation"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2302.13971",
@@ -1282,7 +4448,44 @@
       "reference_pages": [
         13
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S25",
+          "page": 3,
+          "section": "We use a cosine learning rate schedule, such that",
+          "sentence": "inspired by Rabe and Staats (2021) and uses the backward from Dao et al. (2022).",
+          "marker": "Dao et al. (2022",
+          "match_kind": "author_year",
+          "match_label": "Dao et al., 2022",
+          "section_weight": 0.5,
+          "paper": "llama_2302.13971"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 41.36,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "We use a cosine learning rate schedule, such that"
+        ],
+        "factors": {
+          "section_weight": 0.5,
+          "mention_score": 0.333,
+          "context_richness": 0.5,
+          "authority": 0.146,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 41.36,
+      "quality_label": "background",
+      "sections": [
+        "We use a cosine learning rate schedule, such that"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1304,7 +4507,44 @@
       "reference_pages": [
         14
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S7",
+          "page": 1,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "Existing language models are generally implemented with Transformers (Vaswani et al., 2017), which require memory and compute that increases quadratically in sequence length.",
+          "marker": "Vaswani et al., 2017",
+          "match_kind": "author_year",
+          "match_label": "Vaswani et al., 2017",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 86.67,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 1.0,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 86.67,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1325,7 +4565,44 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S62",
+          "page": 7,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "We experiment with Flan-T5-XXL (Raffel et al., 2020; Chung et al., 2022) and Flan-UL2 (Tay et al., 2023).",
+          "marker": "Raffel et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Raffel et al., 2020",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 73.04,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 0.656,
+          "authority": 0.32,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 73.04,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1346,7 +4623,44 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S88",
+          "page": 10,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "Many lines of work pursue Transformer variants with attention modifications like recurrence (Dai et al., 2019), factorizing attention into computationally less intensive approximations (Beltagy et al., 2020; Zaheer et al., 2020), or low-rank approximations (Wang et al., 2020; Peng et al., 2021).",
+          "marker": "Beltagy et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Beltagy et al., 2020",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 1,
+      "quality": {
+        "score": 73.4,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 1,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.333,
+          "context_richness": 1.0,
+          "authority": 0.116,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 73.4,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1367,7 +4681,55 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S27",
+          "page": 3,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "To collect k −1 distractor documents that do not contain the answer, we use a retrieval system (Contriever, fine-tuned on MS-MARCO; Izacard et al., 2021) to retrieve the k −1 Wikipedia chunks that",
+          "marker": "Izacard et al., 2021",
+          "match_kind": "author_year",
+          "match_label": "Izacard et al., 2021",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        },
+        {
+          "chunk_id": "S122",
+          "page": 14,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "Ambiguity in Multi-Document QA Distractor Documents Following past work on NaturalQuestions-Open (Izacard et al., 2021; Izacard and Grave, 2021, inter alia), we use a Wikipedia dump from late 2018 as our retrieval corpus.",
+          "marker": "Izacard et al., 2021",
+          "match_kind": "author_year",
+          "match_label": "Izacard et al., 2021",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 80.08,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.116,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 80.08,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1388,7 +4750,55 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S8",
+          "page": 1,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "Recent improvements in hardware (e.g., faster GPUs with more memory) and algorithms (Dai et al., 2019; Dao et al., 2022; Poli et al., arXiv:2307.03172v3 [cs.CL] 20 Nov 2023",
+          "marker": "Dao et al., 2022",
+          "match_kind": "author_year",
+          "match_label": "Dao et al., 2022",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        },
+        {
+          "chunk_id": "S88",
+          "page": 10,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "Dao et al. (2022) instead provide a faster exact attention by a carefully-",
+          "marker": "Dao et al. (2022",
+          "match_kind": "author_year",
+          "match_label": "Dao et al., 2022",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 78.21,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 0.769,
+          "authority": 0.146,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 78.21,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2307.03172",
@@ -1409,7 +4819,55 @@
       "reference_pages": [
         13
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S38",
+          "page": 4,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "We also evaluate LongChat-13B (16K) (Li et al., 2023), which extends the LLaMA-13B (Touvron et al., 2023a) context window from 2048 to",
+          "marker": "Touvron et al., 2023a",
+          "match_kind": "author_year",
+          "match_label": "Touvron et al., 2023",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        },
+        {
+          "chunk_id": "S131",
+          "page": 15,
+          "section": "Lost in the Middle: How Language Models Use Long Contexts",
+          "sentence": "We evaluate Llama-2 (Touvron et al., 2023b) on multi-document QA with 20 total documents in each input context.",
+          "marker": "Touvron et al., 2023b",
+          "match_kind": "author_year",
+          "match_label": "Touvron et al., 2023",
+          "section_weight": 1.0,
+          "paper": "lost_in_middle_2307.03172"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 77.35,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Lost in the Middle: How Language Models Use Long Contexts"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 0.766,
+          "authority": 0.091,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 77.35,
+      "quality_label": "substantive",
+      "sections": [
+        "Lost in the Middle: How Language Models Use Long Contexts"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2310.11511",
@@ -1430,7 +4888,57 @@
       "reference_pages": [
         12
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [
+        {
+          "chunk_id": "S5",
+          "page": 1,
+          "section": "INTRODUCTION",
+          "sentence": "Retrieval-Augmented Generation (RAG) methods (Figure 1 left; Lewis et al. 2020; Guu et al. 2020) augment the input of LLMs with relevant retrieved passages, reducing factual errors in knowledge-intensive tasks (Ram et al., 2023; Asai et al., 2023a).",
+          "marker": "Lewis et al. 2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.35,
+          "paper": "selfrag_2310.11511"
+        },
+        {
+          "chunk_id": "S19",
+          "page": 2,
+          "section": "RELATED WORK",
+          "sentence": "Retrieval-Augmented Generation (RAG) augments the input space of LMs with retrieved text passages (Guu et al., 2020; Lewis et al., 2020), leading to large improvements in knowledge-intensive tasks after fine-tuning or used with off-the-shelf LMs (Ram et al., 2023).",
+          "marker": "Lewis et al., 2020",
+          "match_kind": "author_year",
+          "match_label": "Lewis et al., 2020",
+          "section_weight": 0.35,
+          "paper": "selfrag_2310.11511"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 45.97,
+        "tier": "medium",
+        "label": "background",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "INTRODUCTION",
+          "RELATED WORK"
+        ],
+        "factors": {
+          "section_weight": 0.35,
+          "mention_score": 0.667,
+          "context_richness": 1.0,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 45.97,
+      "quality_label": "background",
+      "sections": [
+        "INTRODUCTION",
+        "RELATED WORK"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2310.11511",
@@ -1451,7 +4959,28 @@
       "reference_pages": [
         11
       ],
-      "reference_labels": []
+      "reference_labels": [],
+      "contexts": [],
+      "intext_mentions": 0,
+      "quality": {
+        "score": 2.19,
+        "tier": "low",
+        "label": "reference_only",
+        "perfunctory": true,
+        "intext_mentions": 0,
+        "sections": [],
+        "factors": {
+          "section_weight": 0.0,
+          "mention_score": 0.0,
+          "context_richness": 0.0,
+          "authority": 0.146,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 2.19,
+      "quality_label": "reference_only",
+      "sections": [],
+      "perfunctory": true
     },
     {
       "source": "2312.10997",
@@ -1474,7 +5003,55 @@
       ],
       "reference_labels": [
         "102"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S100",
+          "page": 10,
+          "section": "Language Models: A Survey",
+          "sentence": "point consists of one positive sample and five negative samples, and the encoder undergoes training using contrastive loss throughout this process [102] .",
+          "marker": "[102]",
+          "match_kind": "numeric",
+          "match_label": "[102]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S208",
+          "page": 19,
+          "section": "Language Models: A Survey",
+          "sentence": "“Longllmlingua: Accelerating and enhancing llms in long context scenarios via prompt compression,” arXiv preprint arXiv:2310.06839, [102] V.",
+          "marker": "[102]",
+          "match_kind": "numeric",
+          "match_label": "[102]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 79.75,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Language Models: A Survey"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 0.919,
+          "authority": 0.149,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 79.75,
+      "quality_label": "substantive",
+      "sections": [
+        "Language Models: A Survey"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2312.10997",
@@ -1497,7 +5074,77 @@
       ],
       "reference_labels": [
         "4"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S123",
+          "page": 12,
+          "section": "Language Models: A Survey",
+          "sentence": "instance, question answering evaluations might rely on EM and F1 scores [7], [45], [59], [72], whereas fact-checking tasks often hinge on Accuracy as the primary metric [4], [14], [42].",
+          "marker": "[4]",
+          "match_kind": "numeric",
+          "match_label": "[4]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S132",
+          "page": 13,
+          "section": "Language Models: A Survey",
+          "sentence": "TABLE II DOWNSTREAM TASKS AND DATASETS OF RAG Task Sub Task Dataset Method Single-hop Natural Qustion(NQ) [111] [26], [30], [34], [42], [45], [50], [52], [59], [64], [82] [3], [4], [22], [27], [40], [43], [54], [62], [71], [112] [20], [44], [72] TriviaQA(TQA) [113] [13], [30], [34], [45], [50], [64] [4], [27], [59], [62], [112] [22], [25], [43], [44], [71], [72] SQuAD [114] [20], [23], [30], [32], [45], [69], [112] Web Questions(WebQ) [115]",
+          "marker": "[4]",
+          "match_kind": "numeric",
+          "match_label": "[4]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S133",
+          "page": 13,
+          "section": "Language Models: A Survey",
+          "sentence": "[3], [4], [13], [30], [50], [68] PopQA [116] [7], [25], [67] MS MARCO [117] [4], [40], [52] Multi-hop HotpotQA [118] [23], [26], [31], [34], [47], [51], [61], [82] [7], [14], [22], [27], [59], [62], [69], [71], [91] 2WikiMultiHopQA [119] [14], [24], [48], [59], [61], [91] MuSiQue [120] [14], [51], [61], [91] Long-form QA ELI5 [121] [27], [34], [43], [49], [51] NarrativeQA(NQA) [122] [45], [60], [63], [123] ASQA [124]",
+          "marker": "[4]",
+          "match_kind": "numeric",
+          "match_label": "[4]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S136",
+          "page": 13,
+          "section": "Language Models: A Survey",
+          "sentence": "Language Modeling WikiText-103 [147] [5], [29], [64], [71] StrategyQA [148] [14], [24], [48], [51], [55], [58] Fact Checking/Verification FEVER [149] [4], [13], [27], [34], [42], [50] PubHealth [150] [25], [67] Text Generation Biography [151] [67] Text Summarization WikiASP [152] [24] XSum [153] [17] Text Classification VioLens [154] [19] TREC [155] [33] Sentiment SST-2 [156] [20], [33], [38] Code Search CodeSearchNet [157]",
+          "marker": "[4]",
+          "match_kind": "numeric",
+          "match_label": "[4]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 88.39,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Language Models: A Survey"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.226,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 88.39,
+      "quality_label": "substantive",
+      "sections": [
+        "Language Models: A Survey"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2312.10997",
@@ -1520,7 +5167,55 @@
       ],
       "reference_labels": [
         "98"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S95",
+          "page": 10,
+          "section": "Language Models: A Survey",
+          "sentence": "Context Curation Redundant information can interfere with the final generation of LLM, and overly long contexts can also lead LLM to the “Lost in the middle” problem [98].",
+          "marker": "[98]",
+          "match_kind": "numeric",
+          "match_label": "[98]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S205",
+          "page": 19,
+          "section": "Language Models: A Survey",
+          "sentence": "Nie, “Retrieve anything to augment large language models,” arXiv preprint arXiv:2310.07554, [98] N.",
+          "marker": "[98]",
+          "match_kind": "numeric",
+          "match_label": "[98]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        }
+      ],
+      "intext_mentions": 2,
+      "quality": {
+        "score": 78.18,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 2,
+        "sections": [
+          "Language Models: A Survey"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 0.667,
+          "context_richness": 0.844,
+          "authority": 0.094,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 78.18,
+      "quality_label": "substantive",
+      "sections": [
+        "Language Models: A Survey"
+      ],
+      "perfunctory": false
     },
     {
       "source": "2312.10997",
@@ -1543,7 +5238,77 @@
       ],
       "reference_labels": [
         "25"
-      ]
+      ],
+      "contexts": [
+        {
+          "chunk_id": "S42",
+          "page": 5,
+          "section": "Language Models: A Survey",
+          "sentence": "The flexible orchestration of Modular RAG Flow showcases the benefits of adaptive retrieval through techniques such as FLARE [24] and Self-RAG [25].",
+          "marker": "[25]",
+          "match_kind": "numeric",
+          "match_label": "[25]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S54",
+          "page": 6,
+          "section": "Language Models: A Survey",
+          "sentence": "CoN [50] Self-RAG [25] Adaptive BGM [26] CoQ [51] Token-Elimination [52] PaperQA [53] Arxiv,Online Database,PubMed NoiseRAG [54] FactoidWiki IAG [55] Search Engine,Wikipedia NoMIRACL [56] ToC [57] Search Engine,Wikipedia Recursive SKR [58] Dataset-base,Wikipedia Adaptive ITRG [59] RAG-LongContext [60] ITER-RETGEN [14] IRCoT [61] Recursive LLM-Knowledge-Boundary [62] RAPTOR [63] Recursive RECITE [22] LLMs ICRALM [64]",
+          "marker": "[25]",
+          "match_kind": "numeric",
+          "match_label": "[25]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S115",
+          "page": 11,
+          "section": "Language Models: A Survey",
+          "sentence": "Self-RAG [25], refine the RAG framework by enabling LLMs to actively determine the optimal moments and content for retrieval, thus enhancing the efficiency and relevance of the information sourced.",
+          "marker": "[25]",
+          "match_kind": "numeric",
+          "match_label": "[25]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        },
+        {
+          "chunk_id": "S118",
+          "page": 12,
+          "section": "Language Models: A Survey",
+          "sentence": "Self-RAG [25] introduces “reflection tokens” that allow the model to introspect its outputs.",
+          "marker": "[25]",
+          "match_kind": "numeric",
+          "match_label": "[25]",
+          "section_weight": 1.0,
+          "paper": "rag_survey_2312.10997"
+        }
+      ],
+      "intext_mentions": 4,
+      "quality": {
+        "score": 86.41,
+        "tier": "high",
+        "label": "substantive",
+        "perfunctory": false,
+        "intext_mentions": 4,
+        "sections": [
+          "Language Models: A Survey"
+        ],
+        "factors": {
+          "section_weight": 1.0,
+          "mention_score": 1.0,
+          "context_richness": 1.0,
+          "authority": 0.094,
+          "authority_kind": "pagerank"
+        }
+      },
+      "quality_score": 86.41,
+      "quality_label": "substantive",
+      "sections": [
+        "Language Models: A Survey"
+      ],
+      "perfunctory": false
     }
   ]
 }

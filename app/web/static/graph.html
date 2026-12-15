@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HybridMind · 引用图谱与 Future Work</title>
+  <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
+  <link rel="stylesheet" href="/static/paper.css?v=4" />
+  <link rel="stylesheet" href="/static/graph.css?v=1" />
+</head>
+<body class="graph-body">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>HybridMind<span class="tag">引用图谱</span></h1>
+        <p class="subtitle">20 篇语料 · 19 个节点 · 71 条引用边 · 含金量 / 被引上下文 / Future Work 时间线</p>
+      </div>
+    </div>
+    <div class="controls">
+      <a class="upload-btn" href="/paper" title="打开论文精读">论文精读</a>
+      <a class="upload-btn" href="/agent" title="打开 Agent 工作台">Agent 工作台</a>
+    </div>
+  </header>
+
+  <main class="graph-layout">
+    <aside class="panel side-panel">
+      <div class="panel-head">
+        <h2>核心论文与筛选</h2>
+        <span class="hint" id="graph-status">加载中…</span>
+      </div>
+      <div class="side-body">
+        <div class="field">
+          <label for="rank-method">排序算法</label>
+          <select id="rank-method">
+            <option value="pagerank">PageRank（基石程度）</option>
+            <option value="degree">Degree 中心性</option>
+            <option value="in_degree">入度（被引广度）</option>
+            <option value="betweenness">Betweenness 介数</option>
+          </select>
+        </div>
+        <ol class="rank-list" id="rank-list"></ol>
+
+        <div class="divider"></div>
+        <div class="field">
+          <label for="min-quality">只显示含金量 ≥ <b id="min-quality-value">0</b></label>
+          <input type="range" id="min-quality" min="0" max="100" step="5" value="0" />
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="hide-perfunctory" />
+          隐藏应付式引用（无正文上下文 / 仅引言顺带一提）
+        </label>
+
+        <div class="divider"></div>
+        <div class="stat-grid" id="graph-stats"></div>
+
+        <div class="divider"></div>
+        <div class="legend">
+          <span><i class="dot foundation"></i>基础模型</span>
+          <span><i class="dot retrieval"></i>检索增强</span>
+          <span><i class="dot long_context"></i>长上下文</span>
+          <span><i class="dot reasoning"></i>推理</span>
+          <span><i class="dot adaptation"></i>适配</span>
+        </div>
+        <p class="small-note">
+          边宽与透明度按引用含金量变化；虚线表示应付式引用。点击节点看关系，点击边看被引上下文。
+        </p>
+      </div>
+    </aside>
+
+    <section class="panel graph-panel">
+      <div class="panel-head">
+        <h2>引用网络</h2>
+        <span class="hint" id="graph-hint">箭头方向：施引论文 → 被引论文</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph-svg" viewBox="0 0 980 720" role="img" aria-label="论文引用网络"></svg>
+        <div class="graph-empty" id="graph-empty">正在加载引用图谱…</div>
+      </div>
+    </section>
+
+    <aside class="panel detail-panel">
+      <div class="panel-head">
+        <h2 id="detail-title">节点 / 边详情</h2>
+        <span class="hint" id="detail-hint">点击图谱中的元素</span>
+      </div>
+      <div class="detail-body" id="detail-body">
+        <p class="muted-line">点击一个节点查看它的 PageRank、被引/施引论文；点击一条边查看引用含金量与正文被引上下文。</p>
+      </div>
+
+      <section class="future-section">
+        <div class="future-head">
+          <h3>Future Work 时间线</h3>
+          <label class="checkline compact">
+            <input type="checkbox" id="future-exclude" checked />
+            排除疑似已解决
+          </label>
+        </div>
+        <div class="future-meta" id="future-meta"></div>
+        <div class="future-list" id="future-list">
+          <p class="muted-line">正在加载 Future Work…</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="/static/graph.js?v=1"></script>
+</body>
+</html>
