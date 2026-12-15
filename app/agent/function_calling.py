@@ -30,7 +30,8 @@ PLANNER_SYSTEM_PROMPT = (
     "不能直接凭记忆回答用户。\n"
     "工作方式：读完用户问题后选择工具；工具结果会以 tool 消息返回；"
     "如果检索结果给出了 paper name，可以继续用 read_section / graph_neighbors / "
-    "future_work 深入读取。每轮最多选择 4 个工具调用。\n"
+    "future_work 深入读取。需要领域综述或研究现状总结时优先调用 survey。"
+    "每轮最多选择 4 个工具调用。\n"
     "当证据已足够，停止调用工具并输出 READY。不要输出最终答案，"
     "执行器会在工具阶段结束后统一综合答案。"
 )

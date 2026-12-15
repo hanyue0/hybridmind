@@ -4,6 +4,7 @@ from .corpus import CorpusIndex, CorpusHit, build_corpus_registry, resolve_paper
 from .data_viz import register_data_viz_tools
 from .insights import register_insight_tools
 from .repos import register_repo_tools
+from .survey import register_survey_tools
 from .tables_tool import register_table_tools
 from .versions import register_version_tools
 
@@ -21,6 +22,7 @@ __all__ = [
     "register_repo_tools",
     "register_data_viz_tools",
     "register_arxiv_tools",
+    "register_survey_tools",
     "register_table_tools",
     "object_schema",
 ]

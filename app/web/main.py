@@ -46,9 +46,11 @@ from ..tools import (
     register_data_viz_tools,
     register_insight_tools,
     register_repo_tools,
+    register_survey_tools,
     register_table_tools,
     register_version_tools,
 )
+from ..tools.survey import citation_source_map
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
@@ -112,6 +114,12 @@ class ArxivDownloadRequest(BaseModel):
     force: bool = False
 
 
+class SurveyRequest(BaseModel):
+    top_k: int = Field(5, ge=1, le=10)
+    max_future: int = Field(5, ge=1, le=10)
+    max_external: int = Field(5, ge=1, le=10)
+
+
 AGENT_LOCK = threading.Lock()
 _AGENT_BUNDLE = None
 
@@ -124,7 +132,9 @@ def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusInd
             if _AGENT_BUNDLE is None:
                 index = CorpusIndex(store)
                 registry = build_corpus_registry(index)
-                register_insight_tools(registry, index, CitationGraph.from_files())
+                graph = CitationGraph.from_files()
+                register_insight_tools(registry, index, graph)
+                register_survey_tools(registry, index, graph)
                 register_version_tools(registry, index)
                 register_repo_tools(registry, index)
                 register_data_viz_tools(registry)
@@ -194,6 +204,12 @@ def graph_page() -> FileResponse:
 def tracking_page() -> FileResponse:
     """D7：arXiv 检索、推荐与追踪页面。"""
     return FileResponse(STATIC_DIR / "tracking.html")
+
+
+@app.get("/survey")
+def survey_page() -> FileResponse:
+    """D8：基于引用图谱与 Future Work 的自动综述页面。"""
+    return FileResponse(STATIC_DIR / "survey.html")
 
 
 @app.get("/api/health")
@@ -403,6 +419,73 @@ def arxiv_download(request: ArxivDownloadRequest) -> dict:
     if not result.ok:
         raise HTTPException(status_code=400, detail=result.error)
     return result.data
+
+
+@app.get("/api/survey")
+def survey_endpoint(
+    top_k: int = 5,
+    max_future: int = 5,
+    max_external: int = 5,
+) -> dict:
+    """D8：引用图谱 + Future Work + arXiv 缓存的结构化自动综述（不调用模型）。"""
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute(
+        "survey",
+        {"top_k": top_k, "max_future": max_future, "max_external": max_external},
+    )
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    payload = dict(result.data)
+    payload["ai_available"] = bool(settings.cloud_ready)
+    payload["ai_model"] = settings.cloud_model if settings.cloud_ready else ""
+    return payload
+
+
+@app.post("/api/survey/ai")
+def survey_ai(request: SurveyRequest) -> dict:
+    """在结构化综述上再用云端模型写一版中文综述；保留 [E#] 引用校验。"""
+    if not settings.cloud_ready:
+        raise HTTPException(status_code=400, detail="未配置云端密钥，无法生成 AI 综述稿")
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute(
+        "survey",
+        {
+            "top_k": request.top_k,
+            "max_future": request.max_future,
+            "max_external": request.max_external,
+        },
+    )
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    survey = result.data
+    synthesizer = EvidenceSynthesizer(paper_pipeline.cloud, max_evidence=10)
+    question = (
+        "请基于 survey 工具返回的结构化证据，生成一篇简洁的中文领域综述。"
+        "先给领域概览，再讲核心论文、主题社区、开放方向与 2024+ 外部最新候选；"
+        "外部候选必须标注为候选，不得写成已经验证的结论；所有事实都附 [E#] 来源。"
+    )
+    final = None
+    for event in synthesizer.stream_answer(
+        question,
+        [{"step_id": "survey", "tool": "survey", "ok": True, "data": survey}],
+        max_tokens=1600,
+    ):
+        if event.get("type") == "result":
+            final = event
+        elif event.get("type") == "error":
+            raise HTTPException(status_code=502, detail=event.get("detail") or "综述生成失败")
+    if not final or not final.get("answer"):
+        raise HTTPException(status_code=502, detail="综述生成失败：模型没有返回内容")
+    citation_map = citation_source_map(final.get("citations") or [], survey.get("evidence") or [])
+    return {
+        "survey": survey,
+        "answer": final.get("answer", ""),
+        "model": final.get("model", ""),
+        "usage": final.get("usage") or {},
+        "guardrails": final.get("guardrails") or {},
+        "citations": final.get("citations") or [],
+        "citation_map": citation_map,
+    }
 
 
 @app.get("/api/papers")

@@ -7,7 +7,7 @@
 规则版覆盖的意图：
 - qa / compare：跨论文检索，比较类问题拆成两个子检索；
 - listing：列论文；
-- graph / discovery / visualization / reproduction：先保留检索兜底，
+- graph / survey / discovery / visualization / reproduction：先保留检索兜底，
   专用工具在 D6/D8/D10 逐步注册（规划器会自动感知可用工具）。
 """
 
@@ -18,9 +18,19 @@ from typing import Iterable, List, Optional
 
 from .models import AgentPlan, PlanStep
 
-INTENTS = ("qa", "compare", "listing", "graph", "discovery", "visualization", "reproduction")
+INTENTS = (
+    "qa",
+    "compare",
+    "listing",
+    "graph",
+    "survey",
+    "discovery",
+    "visualization",
+    "reproduction",
+)
 
-_GRAPH_HINTS = ("图谱", "引用网络", "pagerank", "centrality", "基石", "综述", "future work", "未来工作")
+_SURVEY_HINTS = ("综述", "survey", "研究现状", "研究全景", "领域总结", "文献回顾")
+_GRAPH_HINTS = ("图谱", "引用网络", "pagerank", "centrality", "基石", "future work", "未来工作")
 _DISCOVERY_HINTS = ("检索", "追踪", "推荐", "下载", "arxiv", "最新论文", "关注")
 _VIS_HINTS = ("csv", "图表", "图注", "caption", "tikz", "mermaid", "matplotlib", "可视化", "柱状图", "折线图")
 _REPRO_HINTS = ("github", "代码复现", "复现性", "复现代码", "仓库")
@@ -31,6 +41,8 @@ def classify_intent(question: str) -> str:
     text = (question or "").lower()
     if any(hint in text for hint in _VIS_HINTS):
         return "visualization"
+    if any(hint in text for hint in _SURVEY_HINTS):
+        return "survey"
     if any(hint in text for hint in _GRAPH_HINTS):
         return "graph"
     if any(hint in text for hint in _DISCOVERY_HINTS):
@@ -92,6 +104,17 @@ class RuleBasedPlanner:
         if intent == "listing" and self._has("list_papers"):
             add_tool("列出语料库论文", "list_papers", {}, "论文标题、年份与索引状态")
             reasoning = "用户询问语料库范围，先调用 list_papers 获取可引用的文献清单。"
+        elif intent == "survey" and self._has("survey"):
+            add_tool(
+                "生成引用图谱领域综述",
+                "survey",
+                {"top_k": 5, "max_future": 5, "max_external": 5},
+                "带 [E#] 来源的领域综述草稿（概览 / 核心论文 / 主题社区 / 开放方向 / 外部候选 / 局限）",
+            )
+            reasoning = (
+                "用户要求自动综述；调用 survey 汇总引用图谱、主题社区、Future Work 与"
+                " 2024+ arXiv 候选，再用统一证据合成生成带引用的综述。"
+            )
         elif intent == "graph" and self._has("future_work") and any(
             hint in question.lower() for hint in ("future work", "未来工作", "未来方向", "展望")
         ):

@@ -34,7 +34,9 @@ SYSTEM_PROMPT = (
     "9. 回答 Future Work 语义聚类时，以证据中的“跨论文重复 / 同簇表述”字段为准；"
     "只有来自不同论文的同簇表述才算跨论文重复，不要把同篇内部重复说成跨论文重复。\n"
     "10. arXiv 检索/推荐结果只是外部候选，不是论文原文证据；应标注“外部候选/最新进展”，"
-    "不得仅凭标题或摘要较高相似度就断言某个旧 Future Work 已被解决。"
+    "不得仅凭标题或摘要较高相似度就断言某个旧 Future Work 已被解决。\n"
+    "11. survey 工具输出是引用图谱与缓存汇总的结构化综述草稿；引用它时仍须保留 [E#] 来源，"
+    "外部候选只能作为最新进展线索，不能写成全文已验证结论。"
 )
 
 
@@ -314,6 +316,26 @@ def collect_evidence(observations: Sequence[dict], max_evidence: int = 8) -> Lis
                     text=text,
                     # 同簇多条 = 语义去重的直接证据，优先保留；否则再按分数排。
                     score=0.97 if int(row.get("cluster_size") or 1) > 1 else 0.94,
+                )
+        elif tool == "survey":
+            for row in data.get("evidence") or []:
+                eid = str(row.get("id") or "")
+                text = str(row.get("text") or "")
+                if not eid or not text:
+                    continue
+                chunk_id = str(row.get("chunk_id") or f"survey:{eid}")
+                key = ("survey", chunk_id)
+                if key in seen:
+                    continue
+                seen[key] = Evidence(
+                    eid="",
+                    paper=str(row.get("paper") or "citation_graph"),
+                    title=str(row.get("title") or "自动综述证据"),
+                    chunk_id=chunk_id,
+                    page=int(row.get("page") or 0),
+                    section=str(row.get("section") or "survey"),
+                    text=text,
+                    score=float(row.get("score") or 0.90),
                 )
         elif tool == "graph_neighbors":
             node = str(data.get("node") or "")
@@ -608,6 +630,8 @@ def _messages(question: str, evidence: Sequence[Evidence]) -> List[dict]:
             limit = 4000
         elif item.section in ("arxiv", "arxiv_download"):
             limit = 1600
+        elif item.section.startswith("survey"):
+            limit = 2600
         else:
             limit = 1000
         if len(text) > limit:

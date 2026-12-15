@@ -1,0 +1,726 @@
+"""交付前检查：按国赛要求与 Plan R 核对已完成部分。
+
+默认是阶段性检查（D8 等里程碑），只把“当前已完成部分的不一致”记为 FAIL，
+把 D9–D12 的未来项记为 PENDING；最终提交前用 ``--final`` 把 PENDING 也视为失败。
+``--strict`` 还会把警告（例如工作区不干净）视为失败。
+
+用法：
+    python scripts/check_delivery.py --run-tests --report
+    python scripts/check_delivery.py --strict --run-tests --report
+    python scripts/check_delivery.py --final --run-tests --report
+
+报告默认写到仓库外：``国赛/11_交付前检查报告.md``。
+"""
+
+from __future__ import annotations
+
+import argparse
+import compileall
+import json
+import re
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import List, Optional
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+COMP_DIR = ROOT.parent / "国赛"
+DEFAULT_REPORT = COMP_DIR / "11_交付前检查报告.md"
+EXPECTED_TESTS = 153
+EXPECTED_TOOLS = 19
+
+
+@dataclass
+class Check:
+    section: str
+    name: str
+    status: str  # PASS / WARN / FAIL / PENDING
+    detail: str
+
+
+@dataclass
+class Coverage:
+    name: str
+    weight: str
+    status: str  # 已覆盖 / 部分 / 待补
+    detail: str
+
+
+CHECKS: List[Check] = []
+COVERAGE: List[Coverage] = []
+
+
+def add(section: str, name: str, status: str, detail: str) -> None:
+    CHECKS.append(Check(section, name, status, detail))
+
+
+def cover(name: str, weight: str, status: str, detail: str) -> None:
+    COVERAGE.append(Coverage(name, weight, status, detail))
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except Exception:
+        return ""
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+
+
+def execute_tests() -> tuple[bool, int, str]:
+    env = dict(__import__("os").environ)
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
+    proc = subprocess.run(
+        [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=900,
+    )
+    output = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    match = re.search(r"Ran (\d+) tests?", output)
+    count = int(match.group(1)) if match else 0
+    return proc.returncode == 0, count, output.strip()
+
+
+def ffprobe(path: Path) -> Optional[dict]:
+    exe = shutil.which("ffprobe")
+    if not exe or not path.exists():
+        return None
+    proc = subprocess.run(
+        [
+            exe,
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "format=duration,size:stream=width,height",
+            "-of",
+            "json",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0:
+        return None
+    try:
+        return json.loads(proc.stdout)
+    except Exception:
+        return None
+
+
+def _data_checks() -> None:
+    from app.graph import CitationGraph
+    from app.rag.qa import PaperStore
+    from app.tools import CorpusIndex
+    from app.tools.arxiv import DEFAULT_TRACKING_CACHE, load_tracking_cache
+    from app.tools.future import DEFAULT_FUTURE_CACHE, load_future_work
+    from app.tools.survey import build_survey
+
+    store = PaperStore(ROOT / "data" / "papers")
+    index = CorpusIndex(store)
+    graph = CitationGraph.from_files()
+    future = load_future_work(DEFAULT_FUTURE_CACHE)
+    tracking = load_tracking_cache(DEFAULT_TRACKING_CACHE)
+    survey = build_survey(index, graph, future, tracking)
+    stats = survey["stats"]
+
+    expected = {
+        "documents": 20,
+        "works": 19,
+        "pages": 518,
+        "chunks": 2670,
+        "zh_chunks": 2670,
+        "references": 1403,
+        "graph_edges": 71,
+        "graph_nodes": 19,
+        "with_contexts": 67,
+        "context_sentences": 167,
+        "perfunctory": 9,
+        "avg_quality": 67.17,
+        "high_quality": 40,
+        "future_clusters": 34,
+        "future_resolved": 0,
+        "future_missing_external": 3,
+        "paper_recommendations": 19,
+        "future_latest": 34,
+    }
+    actual = {
+        "documents": stats["documents"],
+        "works": stats["works"],
+        "pages": stats["pages"],
+        "chunks": stats["chunks"],
+        "zh_chunks": stats["zh_chunks"],
+        "references": stats["references"],
+        "graph_edges": stats["graph"]["edges"],
+        "graph_nodes": stats["graph"]["nodes"],
+        "with_contexts": stats["graph"]["with_contexts"],
+        "context_sentences": stats["graph"]["context_sentences"],
+        "perfunctory": stats["graph"]["perfunctory"],
+        "avg_quality": stats["graph"]["avg_quality"],
+        "high_quality": stats["graph"]["high_quality"],
+        "future_clusters": stats["future"]["clusters"],
+        "future_resolved": stats["future"]["resolved"],
+        "future_missing_external": stats["future"]["missing_external"],
+        "paper_recommendations": len((tracking or {}).get("paper_recommendations") or {}),
+        "future_latest": len((tracking or {}).get("future_latest") or {}),
+    }
+    mismatches = [
+        f"{key}: {actual[key]} != {expected[key]}"
+        for key in expected
+        if actual[key] != expected[key]
+    ]
+    if mismatches:
+        add(
+            "数据与评测口径",
+            "语料 / 引用图 / Future Work / arXiv 缓存数字",
+            "FAIL",
+            "；".join(mismatches),
+        )
+    else:
+        add(
+            "数据与评测口径",
+            "语料 / 引用图 / Future Work / arXiv 缓存数字",
+            "PASS",
+            (
+                f"20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块；References 1403；"
+                f"引用图 19 节点 / 71 边（67 条有上下文、167 个上下文句、9 条应付式、"
+                f"平均 67.17、40 条 ≥65）；Future Work 34 组、0 组达到 0.62；"
+                f"arXiv 缓存 19 篇推荐 / 34 组 latest，F1/F2/F28 留空。"
+            ),
+        )
+
+    arxiv_paper_candidates = sum(
+        len((record or {}).get("results") or [])
+        for record in ((tracking or {}).get("paper_recommendations") or {}).values()
+    )
+    arxiv_future_candidates = sum(
+        len((record or {}).get("results") or [])
+        for record in ((tracking or {}).get("future_latest") or {}).values()
+    )
+    if arxiv_paper_candidates != 57 or arxiv_future_candidates != 85:
+        add(
+            "数据与评测口径",
+            "arXiv 候选条数",
+            "FAIL",
+            f"论文推荐 {arxiv_paper_candidates}（预期 57）/ Future Work {arxiv_future_candidates}（预期 85）",
+        )
+    else:
+        add(
+            "数据与评测口径",
+            "arXiv 候选条数",
+            "PASS",
+            "论文推荐 57 条；Future Work 2024+ 候选 85 条；外部候选不参与 D6 的自动解决标记。",
+        )
+
+    if len(survey.get("sections") or []) != 6 or len(survey.get("evidence") or []) != 10:
+        add(
+            "数据与评测口径",
+            "D8 自动综述",
+            "FAIL",
+            f"sections={len(survey.get('sections') or [])} / evidence={len(survey.get('evidence') or [])}（预期 6 / 10）",
+        )
+    else:
+        add(
+            "数据与评测口径",
+            "D8 自动综述",
+            "PASS",
+            "6 节 / 10 条来源；引用图谱、主题社区、Future Work、2024+ 候选与局限全部带 [E#]。",
+        )
+
+
+def _tool_checks() -> None:
+    from app.web.main import get_agent_bundle
+
+    runtime, _ = get_agent_bundle()
+    names = runtime.registry.names()
+    if len(names) != EXPECTED_TOOLS or "survey" not in names:
+        add(
+            "功能按模块",
+            "Agent 工具注册",
+            "FAIL",
+            f"工具数 {len(names)}（预期 {EXPECTED_TOOLS}），survey={'survey' in names}；"
+            f"实际：{', '.join(names)}",
+        )
+    else:
+        add(
+            "功能按模块",
+            "Agent 工具注册",
+            "PASS",
+            f"共 {len(names)} 个工具，D8 新增 survey；其余模块工具均仍可注册。",
+        )
+
+
+def _module_checks(tests_ran: bool) -> None:
+    # 只核对“已经完成的 D1–D8”是否仍然存在，不把尚未轮到的任务误报成已实现。
+    required = {
+        "M1 解析": [
+            "app/rag/ocr.py",
+            "app/rag/tables.py",
+            "app/rag/references.py",
+            "app/tools/tables_tool.py",
+        ],
+        "M2 问答": ["app/rag/anchor.py", "app/rag/qa.py", "app/eval/run_eval_rag.py"],
+        "M4 检索": ["app/tools/arxiv.py", "scripts/build_arxiv_tracking.py", "app/tools/repos.py"],
+        "M5 图谱": [
+            "app/graph/citation_context.py",
+            "app/graph/citation.py",
+            "app/tools/future.py",
+            "app/tools/survey.py",
+            "scripts/build_future_work.py",
+            "scripts/build_citation_graph.py",
+        ],
+        "M6 可视化": ["app/tools/data_viz.py"],
+    }
+    for label, files in required.items():
+        missing = [name for name in files if not (ROOT / name).exists()]
+        if missing:
+            add("功能按模块", f"{label} 代码资产", "FAIL", "缺少：" + "、".join(missing))
+        else:
+            add("功能按模块", f"{label} 代码资产", "PASS", f"{len(files)} 个核心文件均存在。")
+
+    required_web = ["app/web/static/survey.html", "app/web/static/survey.js", "app/web/static/survey.css"]
+    missing_web = [name for name in required_web if not (ROOT / name).exists()]
+    if missing_web:
+        add("功能按模块", "D8 /survey 页面", "FAIL", "缺少：" + "、".join(missing_web))
+    else:
+        add("功能按模块", "D8 /survey 页面", "PASS", "结构化综述页、来源卡片与 AI 综述稿入口已存在。")
+
+    if tests_ran:
+        add("工程与测试", "单元测试", "PASS", "unittest discover 已运行（见下方测试结果）。")
+    else:
+        add("工程与测试", "单元测试", "WARN", "未运行时跳过；交付前建议加 --run-tests。")
+
+    matrix = {
+        "M1": ("多模态解析（OCR/表格/标题树/References 已做；公式 LaTeX 与官方精确原件未完成）", "待补"),
+        "M2": ("单篇锚点问答与跨论文检索、证据校验已做", "已覆盖"),
+        "M3": ("标题树/原文渲染已有；中英联动、引用↔References 双向跳转、划词翻译待 D9", "待补"),
+        "M4": ("arXiv 检索/推荐/下钻下载、缓存追踪、引用含金量、GitHub 复现检查已做；定时刷新/关注列表未做", "部分"),
+        "M5": ("引用图、PageRank、Future Work 去重、自动综述与时间线已做", "已覆盖"),
+        "M6": ("TikZ/Mermaid/CSV→TikZ 已做；CSV→Matplotlib+Caption、综述写作、学术翻译待 D10", "部分"),
+    }
+    for code, (detail, status) in matrix.items():
+        check_status = "PASS" if status == "已覆盖" else "PENDING"
+        add("功能按模块", f"{code} 六大模块完成度", check_status, detail)
+
+    # 18 个考察点：这是报告里最直观的“比赛要求 vs 已完成”矩阵。
+    cover("Agent / 工作流编排", "9%", "已覆盖", "Function Calling 多轮、规则回退、19 个工具、Task Plan 可视化。")
+    cover("抗幻觉 RAG 与源头溯源", "8%", "已覆盖", "chunk 行级 bbox / 页码锚点、证据校验、115 题评测；Dense+RRF 混合检索。")
+    cover(
+        "多模态与细粒度文档解析",
+        "7%",
+        "部分",
+        "RapidOCR、表格、标题树、References、541 页长书替代件已验证；公式 LaTeX 未接入，官方精确原件仍缺。",
+    )
+    cover("Function Calling 与工具集成", "6%", "已覆盖", "18→19 个工具，含 arXiv、GitHub、CSV、Future Work、survey。")
+    cover("Prompt 与 Guardrails", "5%", "已覆盖", "注入/越狱/密钥阻断，[E#] 引用校验，外部候选边界提示。")
+    cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述。")
+    cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
+    cover("科研交互模式创新", "7%", "部分", "已有 Agent 工作流与图谱；中英联动、引用双向跳转仍待 D9。")
+    cover("代码质量与全栈架构", "4%", "已覆盖", "153 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
+    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D8 重新压测。")
+    cover("渲染性能与内存优化", "3%", "部分", "541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测尚待 D10。")
+    cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述与写作工具形成闭环。")
+    cover("功能闭环与测试用例通过率", "5%", "部分", "153 项单测全绿；但模块 3/6 与官方精确测试件仍有缺口。")
+    cover("学术界面设计与可视化", "4%", "已覆盖", "/paper、/agent、/graph、/tracking、/survey 统一深色科研界面。")
+    cover("联动阅读与前端体验", "3%", "部分", "原文页图 + 锚点高亮与标题树基础在；标题树侧栏、联动滚动和引用跳转待 D9。")
+    cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
+    cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研。")
+    cover("开源潜力与推广前景", "5%", "部分", "公开仓库、README、许可证在；线上演示与国赛提交材料仍待 D11/D12。")
+
+
+def _docs_checks() -> None:
+    readme = read_text(ROOT / "README.md")
+    planr = read_text(ROOT / "docs" / "PlanR_进展.md")
+    handover = read_text(COMP_DIR / "06_新对话交接说明.md")
+    record = read_text(COMP_DIR / "10_D8执行记录.md")
+
+    for day in range(1, 9):
+        matches = sorted(COMP_DIR.glob(f"*_D{day}执行记录.md"))
+        if matches:
+            add("阶段与流程", f"D{day} 执行记录", "PASS", matches[0].name)
+        else:
+            add("阶段与流程", f"D{day} 执行记录", "FAIL", "缺少执行记录。")
+
+    if "D1–D8" in handover or "D1-D8" in handover:
+        add("阶段与流程", "交接说明已更新到 D8", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D8。")
+    else:
+        add("阶段与流程", "交接说明已更新到 D8", "FAIL", "交接说明仍停留在旧阶段。")
+
+    command_ok = "check_delivery.py" in handover and "--run-tests" in handover
+    if command_ok:
+        add("阶段与流程", "提示词指令包含交付前检查命令", "PASS", "交接说明的开场指令包含 check_delivery.py --run-tests。")
+    else:
+        add("阶段与流程", "提示词指令包含交付前检查命令", "FAIL", "交接说明未包含交付前检查命令。")
+
+    if "153" in readme and "153" in planr and "153" in handover:
+        add("工程与测试", "文档同步 153 项测试", "PASS", "README / PlanR / 交接说明均写入 153 项。")
+    else:
+        add("工程与测试", "文档同步 153 项测试", "FAIL", "文档中的测试数未同步到 153。")
+
+    if "19 个工具" in readme and "19 个工具" in planr and "19" in handover:
+        add("功能按模块", "文档同步 19 个工具", "PASS", "README / PlanR / 交接说明均写入 19 个工具。")
+    else:
+        add("功能按模块", "文档同步 19 个工具", "FAIL", "文档中的工具总数未同步到 19。")
+
+    if "survey" in readme and "survey" in planr and "/survey" in handover:
+        add("功能按模块", "文档同步自动综述", "PASS", "README / PlanR / 交接说明均记录 /survey 与 survey 工具。")
+    else:
+        add("功能按模块", "文档同步自动综述", "FAIL", "D8 自动综述未在三份文档中同步。")
+
+    if "D8" in record and "153" in record and "19" in record:
+        add("阶段与流程", "D8 执行记录", "PASS", "10_D8执行记录.md 已记录测试数、工具数与验证结果。")
+    else:
+        add("阶段与流程", "D8 执行记录", "FAIL", "10_D8执行记录.md 内容不完整。")
+
+    for label, text in [("README", readme), ("PlanR", planr), ("交接说明", handover)]:
+        missing = [value for value in ("71.3%", "89.6%", "85.2%") if value not in text]
+        if missing:
+            add("数据与评测口径", f"{label} 115 题基线", "FAIL", "缺少：" + "、".join(missing))
+        else:
+            add("数据与评测口径", f"{label} 115 题基线", "PASS", "本地 71.3% / 云端 89.6% / 门控 85.2% 均保留。")
+
+
+def _security_and_repo_checks() -> None:
+    required = [
+        ".env.example",
+        "requirements.txt",
+        "README.md",
+        "Dockerfile",
+        "docker-compose.yml",
+        "LICENSE",
+        "docs/国赛提交清单.md",
+        "docs/PlanR_进展.md",
+    ]
+    missing = [name for name in required if not (ROOT / name).exists()]
+    if missing:
+        add("提交与合规", "仓库必备文件", "FAIL", "缺少：" + "、".join(missing))
+    else:
+        add("提交与合规", "仓库必备文件", "PASS", "README、环境模板、依赖、Docker、LICENSE 与国赛清单均在。")
+
+    tracked_proc = git("ls-files")
+    tracked = tracked_proc.stdout.splitlines() if tracked_proc.returncode == 0 else []
+    if not tracked:
+        add("提交与合规", "Git 文件清单", "WARN", "无法读取 git ls-files。")
+        return
+    bad = [path for path in tracked if path in (".env",) or path.startswith(".env.") and path != ".env.example"]
+    if bad:
+        add("提交与合规", ".env 未进仓库", "FAIL", "检测到被跟踪的 .env 类文件：" + "、".join(bad))
+    else:
+        add("提交与合规", ".env 未进仓库", "PASS", ".env 未被 Git 跟踪，仓库只保留 .env.example。")
+
+    data_pdfs = [
+        path
+        for path in tracked
+        if path.startswith("data/papers/")
+        and (path.endswith(".pdf") or path.endswith(".chunks.json") or path.endswith(".zh.json"))
+    ]
+    if data_pdfs:
+        add("提交与合规", "PDF/缓存不进 Git", "FAIL", "检测到被跟踪的语料文件：" + "、".join(data_pdfs[:8]))
+    else:
+        add("提交与合规", "PDF/缓存不进 Git", "PASS", "20 篇 PDF、chunk/译文缓存未被跟踪。")
+    if any(path.startswith("models/") for path in tracked):
+        add("提交与合规", "模型权重不进 Git", "FAIL", "检测到被跟踪的 models/ 文件。")
+    else:
+        add("提交与合规", "模型权重不进 Git", "PASS", "模型权重未被跟踪。")
+
+    patterns = [
+        re.compile(r"sk-[A-Za-z0-9]{20,}"),
+        re.compile(r"hf_[A-Za-z0-9]{20,}"),
+        re.compile(r"(?:CLOUD_API_KEY|GITHUB_TOKEN|MODELSCOPE_TOKEN|HF_TOKEN)\s*=\s*['\"]?[A-Za-z0-9_\-]{12,}"),
+    ]
+    text_suffixes = {
+        ".py", ".md", ".txt", ".json", ".jsonl", ".html", ".js", ".css", ".yml", ".yaml",
+        ".sh", ".toml", ".ini", ".cfg", ".example", ".env", ".sample",
+    }
+    suspicious = []
+    for relative in tracked:
+        target = ROOT / relative
+        if target.suffix.lower() not in text_suffixes and target.name != ".env.example":
+            continue
+        try:
+            if target.stat().st_size > 4 * 1024 * 1024:
+                continue
+            text = target.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        if any(pattern.search(text) for pattern in patterns):
+            suspicious.append(relative)
+    if suspicious:
+        add("提交与合规", "密钥扫描", "FAIL", "疑似密钥/非空 token：" + "、".join(suspicious))
+    else:
+        add("提交与合规", "密钥扫描", "PASS", "已跟踪文本文件中未发现 sk-/hf_/非空 token 赋值。")
+
+    history = git("rev-list", "--count", "HEAD")
+    count = history.stdout.strip() if history.returncode == 0 else "?"
+    add("提交与合规", "Git 历史", "PASS" if count.isdigit() and int(count) > 1 else "WARN", f"当前提交数：{count}。")
+
+    status = git("status", "--porcelain")
+    dirty = [line for line in status.stdout.splitlines() if line.strip()]
+    if dirty:
+        add("提交与合规", "工作区干净", "WARN", f"有 {len(dirty)} 个未提交变更：{'; '.join(dirty[:6])}")
+    else:
+        add("提交与合规", "工作区干净", "PASS", "git status 为空。")
+
+    # 最终材料在 D11/D12 才会更新；当前阶段只做 PENDING，不冒充完成。
+    for needle in ("仍是省赛版", "国赛需重录", "省赛版；D11"):
+        if needle in read_text(ROOT / "README.md"):
+            add("最终提交（D9–D12）", "README 仍描述省赛版材料", "PENDING", f"README 仍含「{needle}」。")
+            break
+    else:
+        add("最终提交（D9–D12）", "README 已移除省赛版材料描述", "PASS", "README 未发现省赛版措辞。")
+
+    intro = ROOT / "docs" / "国赛作品介绍.md"
+    if intro.exists():
+        add("最终提交（D9–D12）", "作品介绍在线稿", "PASS", "docs/国赛作品介绍.md 已存在。")
+    else:
+        add("最终提交（D9–D12）", "作品介绍在线稿", "PENDING", "docs/国赛作品介绍.md 尚未生成（D11）。")
+
+    tech = ROOT / "docs" / "HybridMind_技术文档.pdf"
+    if tech.exists():
+        try:
+            import pymupdf
+
+            doc = pymupdf.open(str(tech))
+            pages = doc.page_count
+            doc.close()
+            if pages <= 30:
+                add("最终提交（D9–D12）", "技术文档 PDF", "PASS", f"存在，{pages} 页（≤30）。内容口径仍需 D11 更新。")
+            else:
+                add("最终提交（D9–D12）", "技术文档 PDF", "FAIL", f"{pages} 页超过 30 页。")
+        except Exception as exc:
+            add("最终提交（D9–D12）", "技术文档 PDF", "WARN", f"无法读取：{exc}")
+    else:
+        add("最终提交（D9–D12）", "技术文档 PDF", "PENDING", "未找到技术文档 PDF。")
+
+    video = ROOT / "docs" / "HybridMind_演示视频_最终版.mp4"
+    if video.exists():
+        info = ffprobe(video)
+        summary = "存在"
+        if info:
+            duration = float(((info.get("format") or {}).get("duration")) or 0)
+            stream = (info.get("streams") or [{}])[0]
+            summary = f"{duration:.1f} 秒 / {stream.get('width')}×{stream.get('height')}"
+            if duration < 300 or duration > 480:
+                add("最终提交（D9–D12）", "演示视频", "FAIL", f"{summary}，不在 5–8 分钟。")
+            elif int(stream.get("height") or 0) < 1080:
+                add("最终提交（D9–D12）", "演示视频", "FAIL", f"{summary}，低于 1080p。")
+            else:
+                add("最终提交（D9–D12）", "演示视频", "PENDING", f"{summary}；仍是省赛版，D12 需重录。")
+        else:
+            add("最终提交（D9–D12）", "演示视频", "PENDING", summary)
+    else:
+        add("最终提交（D9–D12）", "演示视频", "PENDING", "未找到演示视频。")
+
+    add(
+        "最终提交（D9–D12）",
+        "线上演示",
+        "PENDING",
+        "按用户要求，D8 前不部署 ModelScope；当前线上仍是省赛版，D11 前更新。",
+    )
+    add(
+        "最终提交（D9–D12）",
+        "官方精确测试件",
+        "PENDING",
+        "官方 pdf/ 原目录未找到；OCR/541 页替代件已准备，仍需用户提供或最终说明。",
+    )
+    final_record = sorted(COMP_DIR.glob("*_D12执行记录.md"))
+    if final_record:
+        add("最终提交（D9–D12）", "D12 提交记录", "PASS", final_record[0].name)
+    else:
+        add("最终提交（D9–D12）", "D12 提交记录", "PENDING", "最终打包/视频/平台链接的记录尚未生成。")
+
+
+def _run_quality_checks() -> None:
+    ok = compileall.compile_dir(str(ROOT / "app"), quiet=1)
+    add("工程与测试", "Python compileall", "PASS" if ok else "FAIL", "app/ 编译检查完成。" if ok else "app/ 编译检查失败。")
+
+    node = shutil.which("node")
+    if not node:
+        add("工程与测试", "前端 JS 语法", "WARN", "未找到 node，跳过 node --check。")
+    else:
+        files = [
+            ROOT / "app" / "web" / "static" / "survey.js",
+            ROOT / "app" / "web" / "static" / "tracking.js",
+            ROOT / "app" / "web" / "static" / "graph.js",
+        ]
+        failed = []
+        for path in files:
+            if not path.exists():
+                continue
+            proc = subprocess.run(
+                [node, "--check", str(path)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+            if proc.returncode != 0:
+                failed.append(path.name)
+        add("工程与测试", "前端 JS 语法", "FAIL" if failed else "PASS", "失败：" + "、".join(failed) if failed else "survey / tracking / graph 语法检查通过。")
+
+
+def _maybe_test_checks(should_run_tests: bool) -> tuple[bool, int, str]:
+    if not should_run_tests:
+        return True, 0, ""
+    ok, count, output = execute_tests()
+    tail = output[-1200:]
+    if not ok:
+        add("工程与测试", "单元测试运行结果", "FAIL", tail)
+        return False, count, output
+    if count != EXPECTED_TESTS:
+        add("工程与测试", "单元测试数量", "FAIL", f"实际 {count} 项，文档预期 {EXPECTED_TESTS} 项。")
+    else:
+        add("工程与测试", "单元测试运行结果", "PASS", f"Ran {count} tests, OK。")
+    return True, count, output
+
+
+def _final_checks(final: bool) -> None:
+    if not final:
+        return
+    uncovered = [row for row in COVERAGE if row.status != "已覆盖"]
+    if uncovered:
+        add(
+            "最终提交门禁",
+            "18 个考察点全部覆盖",
+            "FAIL",
+            "仍未覆盖：" + "；".join(f"{row.name}（{row.status}）" for row in uncovered),
+        )
+    else:
+        add("最终提交门禁", "18 个考察点全部覆盖", "PASS", "18 个考察点均为已覆盖。")
+
+    for item in CHECKS:
+        if item.status == "PENDING":
+            item.status = "FAIL"
+            item.detail = "最终提交阶段不允许 PENDING：" + item.detail
+
+
+def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -> None:
+    def count(status: str) -> int:
+        return sum(1 for item in CHECKS if item.status == status)
+
+    lines = [
+        "# 交付前检查报告",
+        "",
+        f"> 生成时间：{datetime.now().astimezone().isoformat(timespec='seconds')}",
+        f"> 检查模式：{'最终提交门禁' if final else '阶段性检查（milestone）'}",
+        f"> 工作目录：`{ROOT}`",
+        "",
+        "## 汇总",
+        "",
+        "| PASS | WARN | FAIL | PENDING |",
+        "| --- | --- | --- | --- |",
+        f"| {count('PASS')} | {count('WARN')} | {count('FAIL')} | {count('PENDING')} |",
+        "",
+        "## 官方 18 个考察点自检",
+        "",
+        "| 考察点 | 权重 | 当前状态 | 依据 / 缺口 |",
+        "| --- | --- | --- | --- |",
+    ]
+    for row in COVERAGE:
+        lines.append(f"| {row.name} | {row.weight} | {row.status} | {row.detail} |")
+    lines += ["", "## 数据与功能检查", ""]
+    section = ""
+    for item in CHECKS:
+        if item.section != section:
+            section = item.section
+            lines += [f"### {section}", "", "| 检查项 | 状态 | 说明 |", "| --- | --- | --- |"]
+        detail = item.detail.replace("|", "\\|")
+        lines.append(f"| {item.name} | {item.status} | {detail} |")
+    if tests_output:
+        lines += ["", "## 测试输出（尾部）", "", "```text", tests_output[-4000:], "```"]
+    lines += ["", "## 下一步", ""]
+    lines += [
+        "- 继续 D9：`/paper` 标题树侧栏、引用↔References 双向跳转、中英联动/划词翻译、根路径入口整理。",
+        "- D10：CSV→Matplotlib + Figure Caption、论文框架生成、学术翻译、公式渲染与并发压测。",
+        "- D11：README/技术文档/作品介绍按国赛口径重写；用户确认后再部署 ModelScope。",
+        "- D12：重录 5–8 分钟 ≥1080p 视频、网盘作品包、公开视频链接、最终 Step 3 与回执。",
+        "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
+        "",
+        "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",
+        "",
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="HybridMind 国赛交付前检查")
+    parser.add_argument("--run-tests", action="store_true", help="运行完整 unittest")
+    parser.add_argument("--strict", action="store_true", help="把 WARN 也视为失败")
+    parser.add_argument("--final", action="store_true", help="最终提交门禁：PENDING 也视为失败")
+    parser.add_argument("--report", action="store_true", help="写入 国赛/11_交付前检查报告.md")
+    parser.add_argument("--report-path", default=str(DEFAULT_REPORT), help="自定义报告路径")
+    args = parser.parse_args()
+
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+    _data_checks()
+    _tool_checks()
+    _module_checks(tests_ran=args.run_tests)
+    _docs_checks()
+    _security_and_repo_checks()
+    _run_quality_checks()
+    tests_ok, tests_count, tests_output = _maybe_test_checks(args.run_tests)
+    _final_checks(args.final)
+
+    if args.report:
+        write_report(Path(args.report_path), args.final, tests_count, tests_output)
+
+    failures = [item for item in CHECKS if item.status == "FAIL"]
+    warnings = [item for item in CHECKS if item.status == "WARN"]
+    pending = [item for item in CHECKS if item.status == "PENDING"]
+    print("HybridMind 交付前检查")
+    print(f"阶段：{'最终提交门禁' if args.final else '阶段性检查（milestone）'}")
+    print(f"PASS={sum(1 for item in CHECKS if item.status == 'PASS')} WARN={len(warnings)} FAIL={len(failures)} PENDING={len(pending)}")
+    if tests_count:
+        print(f"测试：Ran {tests_count} tests")
+    for item in failures:
+        print(f"[FAIL] {item.section} / {item.name}：{item.detail}")
+    for item in warnings:
+        print(f"[WARN] {item.section} / {item.name}：{item.detail}")
+    for item in pending:
+        print(f"[PENDING] {item.section} / {item.name}：{item.detail}")
+    uncovered = [row for row in COVERAGE if row.status != "已覆盖"]
+    print("18 个考察点未完全覆盖：")
+    for row in uncovered:
+        print(f"  - {row.name}（{row.weight}）：{row.status} — {row.detail}")
+    if args.report:
+        print(f"报告：{args.report_path}")
+    if failures or not tests_ok:
+        return 1
+    if args.final and pending:
+        return 1
+    if args.strict and warnings:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
