@@ -571,7 +571,7 @@ function renderFuture() {
       return `<button class="future-card" data-index="${index}" data-node="${escapeHtml(item.base_arxiv || "")}">
         <div class="f-head"><span class="f-id">${escapeHtml(item.cluster_id || "")}</span>
           <span>${escapeHtml(item.year || "?")} · ${escapeHtml(item.paper || "")}</span>
-          <span>同簇 ${item.cluster_size ?? 1} 条</span></div>
+          <span>同簇 ${item.cluster_size ?? 1} 条${item.cross_paper_duplicate ? ` · 跨论文 ${item.paper_count ?? 0} 篇` : ""}</span></div>
         <div class="f-text">${escapeHtml(item.text || "")}</div>
         <div class="f-note${resolved.length ? " warn" : ""}">${note}</div>
       </button>`;

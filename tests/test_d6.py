@@ -713,6 +713,61 @@ class FutureWorkD6Test(unittest.TestCase):
         self.assertNotIn("a_v1", names)
 
 
+class D6EvidenceTest(unittest.TestCase):
+    def test_future_work_evidence_not_shadowed_by_search_chunk(self):
+        observations = [
+            {
+                "tool": "search_corpus",
+                "ok": True,
+                "data": {
+                    "hits": [
+                        {
+                            "paper": "a",
+                            "chunk_id": "S1",
+                            "title": "A",
+                            "page": 1,
+                            "section": "Methods",
+                            "text": "A raw chunk.",
+                            "score": 0.91,
+                        }
+                    ]
+                },
+            },
+            {
+                "tool": "future_work",
+                "ok": True,
+                "data": {
+                    "mode": "semantic_dedup",
+                    "items": [
+                        {
+                            "paper": "a",
+                            "chunk_id": "S1",
+                            "cluster_id": "F1",
+                            "title": "A",
+                            "page": 1,
+                            "section": "Future Work",
+                            "text": "Future work on retrieval.",
+                            "status": "open",
+                            "cluster_size": 2,
+                            "nearest_later": {
+                                "title": "Later paper",
+                                "year": 2023,
+                                "similarity": 0.5,
+                            },
+                        }
+                    ],
+                },
+            },
+        ]
+        evidence = collect_evidence(observations)
+        sections = [item.section for item in evidence]
+        self.assertIn("Methods", sections)
+        self.assertIn("Future Work", sections)
+        future = [item for item in evidence if item.section == "Future Work"][0]
+        self.assertIn("时间线提示", future.text)
+        self.assertEqual(future.score, 0.97)
+
+
 class D6PlannerTest(unittest.TestCase):
     def test_rule_planner_uses_graph_rank_and_future_work(self):
         planner = RuleBasedPlanner({"search_corpus", "graph_rank", "future_work"})
@@ -758,9 +813,16 @@ class D6DataArtifactTest(unittest.TestCase):
                             "text": "x",
                             "score": 6.0,
                             "year": 2020,
-                        }
+                        },
+                        {
+                            "paper": "c",
+                            "base_arxiv": "3333.00003",
+                            "text": "x variant",
+                            "score": 5.0,
+                            "year": 2022,
+                        },
                     ],
-                    "count": 1,
+                    "count": 2,
                     "year_min": 2020,
                     "year_max": 2020,
                     "status": "open",
@@ -775,7 +837,9 @@ class D6DataArtifactTest(unittest.TestCase):
         }
         payload = future_items_from_cache(cache, paper="a", exclude_resolved=True)
         self.assertEqual(len(payload["items"]), 1)
-        self.assertEqual(payload["items"][0]["cluster_size"], 1)
+        self.assertEqual(payload["items"][0]["cluster_size"], 2)
+        self.assertTrue(payload["items"][0]["cross_paper_duplicate"])
+        self.assertEqual(payload["items"][0]["paper_count"], 2)
         self.assertEqual(payload["items"][0]["nearest_later"], None)
 
 

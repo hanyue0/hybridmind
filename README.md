@@ -17,7 +17,7 @@
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，省赛版；国赛需重录 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页，省赛版；D11 按国赛要求重写 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，省赛版；D11 按国赛七项重做并生成在线链接 |
-| 代码仓库 | 本仓库 | 128 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 21） |
+| 代码仓库 | 本仓库 | 129 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22） |
 
 ## 实测结果
 
@@ -125,7 +125,7 @@ python scripts/build_citation_graph.py   # 引用边 + 被引上下文/含金量
 python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 128 项测试
+python -m unittest discover -s tests -t .   # 129 项测试
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
@@ -170,7 +170,7 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 21 项
+tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 22 项
 docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
 data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 git）
 ```

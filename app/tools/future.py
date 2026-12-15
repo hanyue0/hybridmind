@@ -556,7 +556,11 @@ def future_items_from_cache(
     rows: List[dict] = []
     excluded = 0
     for cluster in cache.get("clusters") or []:
-        variants = list(cluster.get("variants") or [])
+        all_variants = list(cluster.get("variants") or [])
+        all_papers = sorted(
+            {str(row.get("paper") or "") for row in all_variants if row.get("paper")}
+        )
+        variants = list(all_variants)
         if paper or base_arxiv:
             variants = [
                 row
@@ -585,7 +589,10 @@ def future_items_from_cache(
                 "section": primary.get("section"),
                 "kind": primary.get("kind"),
                 "score": primary.get("score"),
-                "cluster_size": cluster.get("count", len(variants)),
+                "cluster_size": cluster.get("count", len(all_variants)),
+                "paper_count": len(all_papers),
+                "cross_paper_duplicate": len(all_papers) > 1,
+                "papers": all_papers,
                 "variants": [
                     {
                         "paper": row.get("paper"),

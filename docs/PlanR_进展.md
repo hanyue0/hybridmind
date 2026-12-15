@@ -160,7 +160,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 128 项。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
 
 ### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
 
@@ -183,8 +183,9 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 **验证与评测口径**
 
-- 单测 **128 项全绿**（D6 新增 21 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物。
+- 单测 **129 项全绿**（D6 新增 22 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物。
 - `/graph` 已在 Edge 中验证：节点点击（BERT）、边点击（RAG→BERT 显示 3 个 Methods/Introduction 上下文与 94.0 分）、Future Work 面板与筛选均正常。
+- Agent 真实 Function Calling 验证（DeepSeek）：RoBERTa→BERT 问题调用 `citation_context`/`graph_neighbors` 等，回答含金量 91.2、substantive、4 处上下文；Future Work 重复方向问题调用 `future_work`，正确给出 F22（Lost-in-the-Middle↔ReAct）与 F23（RAG↔RAG Survey）为跨论文重复、F12 为 LoRA 单篇内部重复；两次 `citation_valid=true`、`grounded=true`。证据合成已修复「search 同 chunk 去重掉 Future Work 证据」的问题，并按同簇多条优先保留。
 - **D6 未改 chunk、检索、判分与 115 题评测链路**，因此 115 题三组数字继续沿用 D5 重跑结果（本地 71.3% / 云端 89.6% / 门控 85.2%）；后续若 D7+ 触及检索/判分，再按约定重跑三组。
 
 ## 3. 当前缺口（D6 起继续）
@@ -209,7 +210,7 @@ python scripts/build_future_work.py         # D6：Future Work 语义聚类与�
 python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
 python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 128 项
+python -m unittest discover -s tests -t .   # 129 项
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，
