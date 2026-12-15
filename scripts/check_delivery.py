@@ -29,17 +29,7 @@ from typing import List, Optional
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-
-def _find_competition_dir() -> Path:
-    """兼容旧仓库与 ``国赛/国赛参赛作品`` 新工作目录两种布局。"""
-    candidates = [ROOT.parent / "国赛", ROOT.parent]
-    for candidate in candidates:
-        if (candidate / "06_新对话交接说明.md").exists():
-            return candidate
-    return candidates[0]
-
-
-COMP_DIR = _find_competition_dir()
+COMP_DIR = ROOT.parent / "国赛"
 DEFAULT_REPORT = COMP_DIR / "11_交付前检查报告.md"
 EXPECTED_TESTS = 166
 EXPECTED_TOOLS = 19
