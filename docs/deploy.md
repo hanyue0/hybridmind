@@ -1,7 +1,7 @@
 # 公网部署指南
 
 > 目标：交付物要求的「可公网访问的在线演示地址」。
-> 现状：**已部署到 ModelScope 创空间**（Docker SDK，免费 CPU 2 vCPU / 8 GB）。
+> 现状：**省赛版已部署到 ModelScope 创空间**（Docker SDK，免费 CPU 2 vCPU / 8 GB）；国赛版按用户要求尚未重新部署（D11 未部署，D12 前确认）。
 > 空间：https://modelscope.cn/studios/hanyue0/hybridmind
 
 ## 零、实际部署记录（踩过的坑，按发生顺序）
@@ -104,4 +104,4 @@ cloudflared tunnel --url http://127.0.0.1:8000
   缓存位于 `data/papers/.cache/embeddings/`（不进 git，可由仓库脚本重建）。
 - Dense 不可用时应用会自动回退 BM25；`GET /api/health` 返回请求的
   `retrieval_mode` 与 `dense_model`，评测 summary 记录实际模式与回退次数。
-- 本次（D5）**未重新部署** ModelScope；线上仍是省赛版。按用户要求，等作品完成后再部署。
+- 本次（D11）**未重新部署** ModelScope；线上仍是省赛版。按用户要求，D12 前确认后再部署。
