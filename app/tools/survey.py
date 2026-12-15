@@ -699,7 +699,7 @@ def build_survey(
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "title": title,
         "summary": summary,
-        "topic": "本地 20 份 PDF / 19 篇独立工作",
+        "topic": f"本地 {corpus['documents']} 份 PDF / {corpus['works']} 篇独立工作",
         "stats": {
             **corpus,
             "graph": graph_stats,
