@@ -1,23 +1,49 @@
-# HybridMind · 论文精读问答与证据锚点
+# HybridMind · AI4S 科研文献智能体
 
 > 2026 第九届传智杯 · AI 大模型创新应用挑战赛（个人赛 · B 组）参赛作品
 > 参赛者：张云迪（商洛学院）
 
-**一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
+**一句话**：HybridMind 把 20 篇论文变成一条可验证的科研工作流——本地先答、证据校验决定是否升级云端；每条结论可回指原文，每个综述观点带 `[E#]` 来源；D10 把论文框架、学术翻译与 CSV→Matplotlib 图注也接进同一工作台。
 
-> **国赛版开发中（2026-12-15，D1–D10）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**22 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**；D10 新增 **论文框架、学术翻译与 CSV→Matplotlib + Figure Caption 工作台**（`/writing`）。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **国赛版（2026-12-15，D1–D11 文档定稿，代码 D1–D10）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**22 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**；D10 新增 **论文框架、学术翻译与 CSV→Matplotlib + Figure Caption 工作台**（`/writing`）。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
+
+## 参赛信息
+
+| 项目 | 内容 |
+| --- | --- |
+| 赛事 | 2026 第九届传智杯 · AI 大模型创新应用挑战赛 |
+| 组别 | 个人赛 · B 组（普通本科） |
+| 参赛者 | 张云迪 |
+| 所在院校 | 商洛学院 |
+| 作品 | HybridMind：AI4S 科研文献智能体（在本人省赛作品基础上扩展） |
+| 代码仓库 | <https://github.com/hanyue0/hybridmind> |
 
 ## 交付物
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 在线演示 | <https://hanyue0-hybridmind.ms.show/paper> | **仍是省赛版**（D7 起未重新部署，等作品完成后再更新） |
-| 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，省赛版；国赛需重录 |
-| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页，省赛版；D11 按国赛要求重写 |
-| 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，省赛版；D11 按国赛七项重做并生成在线链接 |
+| 在线演示 | <https://hanyue0-hybridmind.ms.show> | 评审期入口；D11 按用户要求暂未重新部署 |
+| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写，23 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
+| 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
+| 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 仓库现有 5:04 视频为留档；国赛版待 D12 按 `docs/tech/video_script_v3.md` 重录 |
+| 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | D11 文档已同步；最终提交前运行 `--final --report` |
 | 代码仓库 | 本仓库 | 187 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21） |
+
+## 界面预览
+
+| 科研首页 | 论文精读 |
+| --- | --- |
+| ![科研首页](docs/figures/ui_home.png) | ![论文精读](docs/figures/ui_paper_reading.png) |
+| **引用图谱** | **自动综述** |
+| ![引用图谱](docs/figures/ui_graph.png) | ![自动综述](docs/figures/ui_survey.png) |
+
+**写作与图表工作台**（CSV→Matplotlib + Figure Caption）：
+
+![写作工作台](docs/figures/ui_writing.png)
+
+> 截图来自 D10/D11 本地运行；技术文档与作品介绍使用同一批图片。
 
 ## 实测结果
 

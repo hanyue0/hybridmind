@@ -52,7 +52,7 @@ def main() -> int:
     with pymupdf.open(OUT) as doc:
         doc.set_metadata(
             {
-                "title": "HybridMind 作品介绍：论文精读问答与证据锚点",
+                "title": "HybridMind 作品介绍：AI4S 科研文献智能体",
                 "author": "张云迪",
                 "subject": "2026 第九届传智杯 · AI 大模型创新应用挑战赛（B 组）",
                 "creator": "HybridMind build_intro.py",

@@ -1,229 +1,148 @@
-<!-- ================= 6 结果与分析 ================= -->
+<!-- ================= 6-8 与附录 ================= -->
 <section>
-<h1>6　结果与分析</h1>
+<h1>6　工程实现、测试与复现</h1>
 
-<h2>6.1　检索质量</h2>
-
-<p class="lead">先看上限：如果检索没把正确段落取回来，后面所有环节都无从谈起。在 101 道可答题上，正确页落在 <b>top-1 的比例为 88.1%，top-5 为 96.0%</b>——只有 4 道题的前 5 个片段里没有正确页。</p>
-
-<p class="lead">这个结果说明"中文问、英文原文"的词面失配问题被离线双语索引解决了：BM25 本身没有跨语言能力，真正起作用的是建库期把每块译文并入索引。代价是建库成本——328 块译文共 <b>¥0.34</b>，一次性开销，运行期为 0。</p>
-
-<p class="lead">四道未命中分两类。三道的正确页在表格里（"GPT-2 L (LoRA) 的可训练参数量"、"哪种权重矩阵适配方式最好"、"Llama-2 的最大上下文长度"），被切成了图注与正文两半，数值随表头一起丢了；另一道"论文中举例用的 GPT-3 有多少参数"的正确页是第 1 页，但同一个数字在 3/5/8/10 页也出现，检索取回了另外几页——<b>同一个事实在全文多处出现时，gold page 只标了一处，这个指标会偏严</b>。表格跨行、跨页仍是当前分块策略的已知短板。</p>
-
-<h2>6.2　三类策略基线</h2>
-
-<p class="lead">在 115 道题上运行三种策略，判分口径完全一致（数字题比数词、短答题比别名、引用编号先剥离）：</p>
+<h2>6.1　代码组织</h2>
 
 <table>
-<tr><th>策略</th><th>准确率</th><th>证据召回</th><th>引用有效</th><th>数字一致</th><th>误拒率</th><th>锚定率</th><th>云端占比</th><th>千次成本</th><th>平均延迟</th></tr>
-<tr><td>全本地 1.5B</td><td>73.0%</td><td>69.3%</td><td>100%</td><td>99.1%</td><td>17.8%</td><td>67.0%</td><td>0%</td><td>¥0.00</td><td>15.2 s</td></tr>
-<tr><td>全云端 DeepSeek</td><td><b>89.6%</b></td><td>91.1%</td><td>100%</td><td>98.3%</td><td>7.9%</td><td>82.6%</td><td>100%</td><td>¥1.66</td><td>1.06 s</td></tr>
-<tr><td>证据门控路由</td><td>87.8%</td><td>90.1%</td><td>100%</td><td>98.3%</td><td><b>4.0%</b></td><td><b>86.1%</b></td><td><b>32.2%</b></td><td><b>¥0.51</b></td><td>8.43 s</td></tr>
+<tr><th style="width:24%">目录 / 模块</th><th>职责</th></tr>
+<tr><td><code>app/rag/</code></td><td>解析、OCR、表格、References、检索、Dense、锚点、问答、阅读、翻译</td></tr>
+<tr><td><code>app/agent/</code></td><td>规则规划、Function Calling、工具执行、Guardrails、证据合成、SSE</td></tr>
+<tr><td><code>app/tools/</code></td><td>语料、图谱、引用上下文、Future Work、版本、GitHub、CSV/Matplotlib、表格、arXiv、综述、写作</td></tr>
+<tr><td><code>app/graph/</code></td><td>引用图、被引上下文、含金量、PageRank/Centrality</td></tr>
+<tr><td><code>app/web/</code></td><td>FastAPI 路由、零依赖前端 7 个页面与静态资源</td></tr>
+<tr><td><code>scripts/</code></td><td>语料下载/索引、引用图、Future Work、arXiv 缓存、检索消融、交付前检查、文档构建</td></tr>
+<tr><td><code>tests/</code></td><td>187 项单元测试（含 D10 的 21 项）</td></tr>
+<tr><td><code>docs/</code></td><td>技术文档、作品介绍、PlanR、AI 协同记录、图与视频脚本</td></tr>
 </table>
-<div class="caption">表 6-1　三类策略在同一批题上的对比（n=115，含 14 道不可答题）</div>
 
-<figure>
-<img src="../figures/fig_paper_strategies.png" alt="三类策略的准确率与证据召回">
-<div class="caption">图 6-1　答案准确率与证据召回：门控路由的准确率比全云端低 1.8 个百分点（2 道题）</div>
-</figure>
-
-<p class="lead">三点观察。其一，<b>全本地在证据指标上明显塌方</b>：证据召回只有 69.3%、锚定率 67.0%，意味着三分之一的本地回答连"能指回哪一段"都给不出；其误拒率高达 17.8%，说明本地模型倾向于在不确定时直接说"原文未提及"。其二，<b>全云端的证据质量已经很高</b>，引用有效率 100%、数字一致率 98.3%。其三，<b>门控路由只用 32.2% 的云端调用，准确率 87.8%（与全云端差 2 道题），误拒率降到 4.0%，锚定率是三者中最高的</b>。</p>
-
-<figure>
-<img src="../figures/fig_paper_cost.png" alt="成本—质量对比">
-<div class="caption">图 6-2　成本—质量：门控路由把每千次成本从 ¥1.66 压到 ¥0.51，准确率低 1.8 个百分点</div>
-</figure>
-
-<h2>6.3　门控路由的效果</h2>
-
-<p class="lead">门控的核心是那个判据本身有没有信息量。把本地答案按"是否通过校验"分组，看它们实际答对了多少：</p>
+<h2>6.2　API 与页面</h2>
 
 <table>
-<tr><th>本地答案</th><th>数量</th><th>实际答对率</th></tr>
-<tr><td>校验通过（保留本地）</td><td>77 / 101（76.2%）</td><td><b>87.0%</b></td></tr>
-<tr><td>校验未通过（升级云端）</td><td>24 / 101（23.8%）</td><td><b>12.5%</b></td></tr>
+<tr><th>入口</th><th>作用</th></tr>
+<tr><td><code>GET /</code> / <code>/paper</code> / <code>/agent</code></td><td>科研首页、版式阅读、Agent 工作台</td></tr>
+<tr><td><code>GET /graph</code> / <code>/tracking</code> / <code>/survey</code></td><td>引用图谱、arXiv 追踪、自动综述</td></tr>
+<tr><td><code>GET /writing</code></td><td>论文框架、学术翻译、CSV→Matplotlib 图注</td></tr>
+<tr><td><code>POST /api/agent/ask</code> / <code>/api/agent/stream</code></td><td>Agent 一次返回 / SSE 流式事件</td></tr>
+<tr><td><code>GET /api/graph</code> / <code>/api/graph/rank</code> / <code>/api/future-work</code></td><td>图谱、排序、Future Work</td></tr>
+<tr><td><code>GET /api/arxiv/*</code> / <code>POST /api/arxiv/download</code></td><td>arXiv 检索、推荐、最新进展、状态、下载</td></tr>
+<tr><td><code>GET /api/survey</code> / <code>POST /api/survey/ai</code></td><td>结构化综述与 AI 综述稿</td></tr>
+<tr><td><code>GET /api/paper/{name}/reading</code> / <code>POST /api/translate</code></td><td>阅读数据、划词翻译</td></tr>
+<tr><td><code>POST /api/writing/outline</code> / <code>/translate</code> / <code>/api/visualize/csv</code></td><td>论文框架、整段学术翻译、图表与图注</td></tr>
 </table>
-<div class="caption">表 6-2　门控信号的判别力（仅计可答题）</div>
 
-<figure>
-<img src="../figures/fig_paper_gate.png" alt="门控信号判别力">
-<div class="caption">图 6-3　校验通过时本地答对率 87.0%，未通过时仅 12.5%——两组的差距就是路由的可操作空间</div>
-</figure>
+<h2>6.3　测试与交付前检查</h2>
 
-<p class="lead">两组相差 <b>74.5 个百分点</b>：通过校验的本地答案基本可信，没通过的几乎必错。这就是门控能够工作的原因——它不是在"猜"本地会不会错，而是在"验"这个答案有没有原文背书。</p>
+<p class="lead">项目共有 <b>187</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D10 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 187 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
 
-<p class="lead">代价与收益要一起看。门控让每一道最终上云的题都多跑了一次本地推理，平均延迟从 1.06 s 涨到 8.43 s；换回来的是每千次成本从 ¥1.66 降到 ¥0.51（<b>降 69%</b>），以及误拒率从 7.9% 降到 4.0%。<b>如果本地通过率长期低于 30%，这笔开销就不划算了</b>——此时应当直接上云。通过率是部署时必须监控的第一个指标。</p>
+<p class="lead">D11 文档收尾时的 strict 检查为 PASS=60 / WARN=0 / FAIL=0 / PENDING=6；仍未关闭的 PENDING 是 M1 公式、M4 关注列表/定时刷新、官方精确测试件、线上演示、演示视频与 D12 提交记录。最终提交前需把 PENDING 逐项关闭并运行 <code>--final</code>。</p>
 
-<div class="note">
-<b>这些差异在统计上站得住吗？</b>对 101 道可答题做 1 万次成对 bootstrap：门控与全云端的准确率差为 <b>−1.0 个百分点</b>，95% 置信区间 <b>[−5.9, +4.0]</b>，覆盖 0；与全本地的差为 <b>+17.8 个百分点</b>，区间 <b>[+9.9, +25.7]</b>。证据召回差为 −1.0 个百分点，区间 [−5.0, +3.0]。<br><br>
-也就是说，<b>"与全云端相当"有统计支持，"比全云端更准"没有</b>。本文因此不使用"超过全云端"这类表述——2 道题的差距在这个样本量下不构成证据。
-</div>
+<h2>6.4　运行与部署</h2>
 
-<h2>6.4　消融：学习型路由为何失效</h2>
+<p class="lead">本地开发：Python 3.10 虚拟环境，安装 <code>requirements.txt</code> 与同版本 Ollama（<code>qwen2.5:1.5b</code>），复制 <code>.env.example</code> 为 <code>.env</code> 后填写云端 Key（可不填，纯本地可运行）。启动 <code>uvicorn app.web.main:app --port 8000</code>。Dockerfile 以 Python 3.11-slim 为基础，构建期安装 llama-cpp-python 与本地 Qwen2.5-1.5B，部署时单容器即可运行；中文字体使用 <code>fonts-wqy-zenhei</code>。本轮 Docker daemon 未启动，镜像未重新构建，需在最终部署前重测。</p>
 
-<p class="lead">把前一版本的学习型路由器（14 维题面 + 4 维检索特征，逻辑回归）原样搬到论文场景：<b>5 折交叉验证 AUC 只有 0.6590</b>，接近随机。阈值化后 89% 的请求被判给云端，准确率 88.7%、成本 ¥1.461——与直接全云端（89.6%、¥1.656）相比，省下 11% 的调用却低了 0.9 个百分点，<b>路由退化为"几乎全上云"</b>。</p>
+<h2>6.5　复现命令</h2>
 
-<p class="lead">逐维看判别力，问题更清楚：<code>top1_score</code> 的 AUC 为 0.40、<code>score_gap</code> 0.36、<code>n_pages_hit</code> 0.42、<code>coverage</code> 0.39——全部在 0.5 以下。<b>检索质量与"本地答对与否"不仅无关，甚至轻微反向</b>。</p>
+<pre>python scripts/fetch_papers.py
+python scripts/build_paper_index.py --workers 4
+python scripts/build_paper_structure.py
+python scripts/audit_corpus.py --require-zh
+python scripts/build_citation_graph.py
+python scripts/build_future_work.py
+python scripts/build_arxiv_tracking.py
+python scripts/build_embedding_cache.py
+python -m unittest discover -s tests -t .        # 187
+python scripts/check_delivery.py --strict --run-tests --report</pre>
 
-<div class="warn">
-<b>为什么会这样？</b>因为错误形态变了。算术题里，本地模型错在"多步推理保持不住中间结果"，这件事与题目长度、运算符号数强相关，所以题面特征能预测。论文题里，本地模型错在<b>"在上下文里挑错了那个数"</b>——它读懂了问题、也找到了段落，只是把 44.1 抄成了 36.6，或者把相邻表格的另一列当成了答案。这类错误与题目写法无关，也与检索分数无关，因此任何"事先估计"都接近随机。<br><br>
-这不是实现问题，而是<b>方法前提失效</b>：级联/路由类方法的立论依赖"存在可事先估计的难度信号"，而这个场景不满足它。
-</div>
+<p class="lead">115 题复现需显式固定路由：</p>
 
-<p class="lead">这也解释了 oracle 上界为何只有 93.0%（全云端 89.6%）：两端都答错的题有 8 道，路由最多只能再多捡 3 题。<b>在这个场景里，"选对模型"能带来的准确率空间本来就不大</b>，路由的价值主要在成本与可核对性——而这恰好是门控能够提供的。</p>
+<pre>python -m app.eval.run_eval_rag --mode local --router rule
+python -m app.eval.run_eval_rag --mode cloud --router rule
+python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 
-<h2>6.5　失败分析</h2>
+<h2>6.6　合规与许可</h2>
 
-<p class="lead">101 道可答题里，门控路由错了 13 道，集中在三类，每一类都有明确的改进方向：</p>
+<p class="lead">仓库为 Public，保留完整 Git 历史；<code>.env</code>、API Key、模型权重、PDF 与译文/向量缓存不进入公开仓库；仓库只用 <code>.env.example</code> 表达配置。演示语料为 20 份 arXiv 论文（19 篇独立工作），版权归原作者，依据 arXiv non-exclusive license 获取，仅用于非商业演示；组件许可证（PyMuPDF、FastAPI、Qwen2.5、llama.cpp、NetworkX、fastembed、RapidOCR、pdfplumber、Matplotlib）遵循各自许可证。官方测试集文件不随仓库分发。</p>
 
-<p class="lead"><b>（a）检索未命中导致拒答（4 条）</b>。就是 6.1 节那四道题：正确页不在 top-5 里，本地与云端都回答"原文未提及"。这类错误是分块策略造成的，提升方向是表格感知分块与重排序，而不是换模型。</p>
+</section>
 
-<p class="lead"><b>（b）本地数字抄错但通过了校验（7 条）</b>。例如问 "RAG-Token 在 TQA 上的分数"，gold 是 44.1，本地答 36.6——而 36.6 确实出现在同一段的其他列里，所以"数字可溯"这条校验通过了；另有把 76.8 答成 75.8、5444.5 答成 5500 这类近似值。这说明<b>数字可溯只能排除"凭空编造"，不能排除"抄错列"</b>；更强的做法是对表格做结构化解析，把"哪个数属于哪一列"编码进片段。</p>
+<section>
+<h1>7　已知限制与后续计划</h1>
 
-<p class="lead"><b>（c）答成了相邻实体（2 条）</b>。一问"用什么检索器"，gold 是 <code>Dense Passage Retriever</code>，本地答"一个预训练的神经检索器"——语义没错，但没给出要的那个名字；另一问"哪种权重矩阵适配方式最好"，gold 是 <code>Wv</code>，本地答成了 <code>DeBERTaXXL (LoRA)</code>。这类属于"读懂了但答偏了"，靠更严的校验（术语必须命中）可以拦住一部分，代价是升级率上升。</p>
+<h2>7.1　已知限制</h2>
 
-<h2>6.6　与算术实验的对照</h2>
+<ul>
+<li><b>官方测试件：</b>未取得组委会 <code>pdf/</code> 原目录；已用 arXiv v1/v7、15 页扫描替代件与 541 页长书替代件做验证，但官方精确文件仍需用户确认或最终说明。</li>
+<li><b>模块一：</b>上传入口的自动版本去重提示、批量上传、作者/机构结构化与 LaTeX 公式抽取尚未完成；标题树在无书签 PDF 上偏稀疏。</li>
+<li><b>模块二：</b>115 题仅覆盖 3 篇旧语料，未覆盖新增 17 份 PDF 的跨论文问答；门控准确率比全云端低 4.3pp，95% CI 覆盖 0。</li>
+<li><b>模块三：</b>双语为 chunk 级而非句级；引用标记匹配可能漏跨 chunk、表格与特殊排版；公式以页图保留，未做 LaTeX 结构化渲染。</li>
+<li><b>模块四：</b>arXiv 追踪为操作触发/缓存快照，未实现关注列表、定时刷新、多用户反馈与 GitHub 代码优先级推荐；F1/F2/F28 latest 为空。</li>
+<li><b>模块五：</b>引用图只覆盖 20 篇语料内部；Future Work 0 组达到自动解决阈值；主题社区名称是 group 启发式，不是人工主题标注。</li>
+<li><b>模块六：</b>论文框架依赖章节名，证据不足处保留“待补充”；图表只支持单数值列 bar/line，不支持 Graphviz、三维雷达、多系列误差棒或 CSV 文件上传；学术翻译最长 6000 字符，需人工核对术语。</li>
+<li><b>工程：</b>OCR 约 69 秒/页；表格合并/跨页结构会丢失；20+ 论文并发/内存压测未做；Docker 本轮未重测；在线演示尚未按用户要求重新部署。</li>
+</ul>
 
-<p class="lead">本作品前一版本在 160 道算术题上做过完整评测，那批数据没有重跑，结果仍可复现（命令见 8.3 节）。两批实验并列起来看，恰好说明"方法有效性依赖错误结构"这件事：</p>
+<h2>7.2　后续计划</h2>
+
+<ul>
+<li><b>D12 前：</b>按用户要求部署/更新在线演示、重录 5–8 分钟 ≥1080p 视频、完成网盘与公开视频链接。</li>
+<li><b>可选代码补强：</b>公式 LaTeX/KaTeX、上传自动去重与批量上传、arXiv 关注列表/定时刷新、Graphviz/雷达图/多系列图表、并发与内存压测。</li>
+<li><b>最终门禁：</b>关闭检查报告中的 PENDING，运行 <code>check_delivery.py --final --run-tests --report</code>，确认仓库、文档、视频与提交表单四项一致。</li>
+</ul>
+
+</section>
+
+<section>
+<h1>8　结论</h1>
+
+<p class="lead">HybridMind 的核心不是“让模型说得多”，而是让每一条科研结论都能回到可验证的证据。它把 20 篇论文、2670 个片段、71 条引用边、34 组 Future Work 与 22 个 Agent 工具组织成一条从解析、问答、阅读、追踪、图谱、综述到写作的工作流；在 115 题同口径评测中，用 28.7% 的云端调用换取 85.2% 的准确率、1.0% 的误拒率与 74% 的成本下降。</p>
+
+<p class="lead">项目也诚实地保留了失败与边界：学习型路由 AUC 0.66 被放弃，门控准确率与全云端的差异未被掩盖，Future Work 0 组达到阈值时保持开放，官方精确测试件、公式渲染、关注列表与并发压测仍未完成。我们相信，在科研场景里“可复算、可追溯、可质疑”比“看起来无所不能”更有价值。</p>
+
+</section>
+
+<section>
+<h1>附录 A　18 个考察点自检</h1>
+
+<p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。状态来自 <code>scripts/check_delivery.py</code> 的阶段检查；“部分”项均列出具体缺口，未关闭的 PENDING 不在最终提交时冒充完成。</p>
 
 <table>
-<tr><th>实验</th><th>本地</th><th>云端</th><th>学习型路由</th><th>路由是否有效</th></tr>
-<tr><td>算术问答（160 题）</td><td>60.0%</td><td>92.5%</td><td>91.9%（云端 56%）</td><td>有效：AUC 0.9355，分布外 +12.5 pt</td></tr>
-<tr><td>论文问答（115 题）</td><td>73.0%</td><td>89.6%</td><td>88.7%（云端 89%）</td><td>失效：AUC 0.66，几乎全上云</td></tr>
+<tr><th style="width:30%">考察点</th><th style="width:10%">权重</th><th style="width:14%">自检</th><th>依据 / 缺口</th></tr>
+<tr><td>Agent / 工作流编排</td><td class="num">9%</td><td>已覆盖</td><td>Function Calling 多轮、规则回退、22 个工具、Task Plan 可视化</td></tr>
+<tr><td>抗幻觉 RAG 与源头溯源</td><td class="num">8%</td><td>已覆盖</td><td>行级 bbox / 页码锚点、证据校验、115 题评测、Dense+RRF</td></tr>
+<tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>部分</td><td>OCR、表格、标题树、References、541 页长书；公式 LaTeX 与官方精确件未完成</td></tr>
+<tr><td>Function Calling 与工具集成</td><td class="num">6%</td><td>已覆盖</td><td>22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer</td></tr>
+<tr><td>Prompt 与 Guardrails</td><td class="num">5%</td><td>已覆盖</td><td>注入/越狱/密钥阻断，<code>[E#]</code> 校验，外部候选边界提示</td></tr>
+<tr><td>图算法与 Future Work 创新</td><td class="num">10%</td><td>已覆盖</td><td>PageRank/中心性、含金量、34 组语义聚类、自动综述、阅读联动</td></tr>
+<tr><td>技术方案与 RAG 创新</td><td class="num">8%</td><td>已覆盖</td><td>版本差异、GitHub 复现检查、混合检索、确定性锚点</td></tr>
+<tr><td>科研交互模式创新</td><td class="num">7%</td><td>已覆盖</td><td>标题树/双语/引用跳转；D10 论文框架、学术翻译、CSV 图表工作台</td></tr>
+<tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>已覆盖</td><td>187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查</td></tr>
+<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>部分</td><td>Docker/.env/完整 Git 历史；在线演示待更新、Docker 未重测</td></tr>
+<tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>部分</td><td>541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测未做</td></tr>
+<tr><td>真实科研痛点契合度</td><td class="num">5%</td><td>已覆盖</td><td>精读、图谱、Future Work、综述、论文框架、翻译、图表闭环</td></tr>
+<tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>部分</td><td>187 项单测全绿；M6 已闭环；官方精确件与公式解析仍有缺口</td></tr>
+<tr><td>学术界面设计与可视化</td><td class="num">4%</td><td>已覆盖</td><td>首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一界面</td></tr>
+<tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转</td></tr>
+<tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>已覆盖</td><td>Agent SSE、Task Plan / 工具轨迹 / Guardrails 面板</td></tr>
+<tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>已覆盖</td><td>综述、查询、图谱、Future Work、协作写作服务科研</td></tr>
+<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分</td><td>公开仓库、README、许可证；在线演示与视频待 D12</td></tr>
 </table>
-<div class="caption">表 6-3　同一套路由方法在两类任务上的对照</div>
 
-<p class="lead">在算术题上，学习型路由的 AUC 达到 0.9355，并且在 40 条全新句式的分布外题目上以 30% 的云端预算比规则路由高 12.5 个百分点。同一个模型、同一套特征工程、同一套阈值选择流程，换到论文题上 AUC 掉到 0.66。<b>差别不在方法实现，而在"本地模型的错误是否与题面可观测的特征相关"。</b></p>
 </section>
 
-<!-- ================= 7 讨论 ================= -->
-<section>
-<h1>7　讨论</h1>
-
-<h2>7.1　为什么证据锚点比长上下文划算</h2>
-
-<p class="lead">把整篇论文塞进上下文，单次提问约 1.5 万 token，按本文云端价格约 ¥0.03；检索式方案每次送 5 个片段约 800 token，约 ¥0.0019，差一个数量级。这不是主要理由——主要理由是<b>可核对性</b>：检索结果天然带有片段编号与页码，模型引用编号即可定位；而长上下文里模型看到的是一整片文本，即使它"知道"答案在第三段，也无法给出可供前端绘制高亮框的坐标。</p>
-
-<p class="lead">第二个理由是<b>位置效应</b>。已有实验表明，关键信息位于输入中部时，模型表现显著低于位于首尾的情形<sup>[5]</sup>。论文的"方法"与"实验设置"往往就在全文中部，整篇塞进去恰好把最需要的内容放在了最不利的位置；而检索会把它们提到输入的最前面。</p>
-
-<h2>7.2　门控信号为什么有效</h2>
-
-<p class="lead">门控之所以能把 87.0% 与 12.5% 两组分开，是因为它检查的恰好是本地模型最容易出错的那一环：<b>数字有没有抄对</b>。本地模型很少"理解错问题"，它更多是"在正确的段落里挑了错误的那一行"。数字可溯性把这类错误挡住了相当一部分——6.5 节里仍有 6 条漏网，都是同一段的相邻列，说明这条规则的能力边界在"段内歧义"。</p>
-
-<p class="lead">更重要的是，它是一个<b>可解释、可复算</b>的判据：为什么升级，界面上会写明"数字 21 不可溯"或"引用编号 S9 无效"。用户不需要信任一个概率分数，只需要看一眼校验结论。</p>
-
-<h2>7.3　局限性</h2>
-
-<p class="lead">（1）<b>样本规模</b>：115 道题、3 篇论文，准确率差 1.8 个百分点只相当于 2 道题，因此"门控与全云端准确率相当"这一结论的置信区间较宽；更严格的做法是扩到 200 题以上并给出 bootstrap 区间。</p>
-
-<p class="lead">（2）<b>语料单一</b>：三篇都是英文 CS 论文，版面规整、表格清晰。扫描版 PDF、双栏排版、公式密集的论文会显著降低解析质量。</p>
-
-<p class="lead">（3）<b>金标的语言问题</b>：部分事实题的 gold 是英文单词（two、U-shaped），中文作答无法别名匹配，造成假阴性；这类题在 115 题中约占 3%。</p>
-
-<p class="lead">（4）<b>延迟</b>：本地推理在无 GPU 机器上约 10.9 s/题，门控让最终上云的题也要先等这一次。对交互式产品，这个延迟需要用流式输出与"先出本地草稿"来缓解，而不是靠换更大的本地模型。</p>
-
-<p class="lead">（5）<b>建库依赖云端</b>：离线双语索引需要一次云端翻译（328 块约 ¥0.34）。对完全离线部署的场景，这一步需要预置译文或改用多语种嵌入模型。</p>
-
-<h2>7.4　改进方向</h2>
-
-<p class="lead">最值得做的三件事，按预期收益排序：<b>表格感知分块</b>（把行列结构编码进片段，直接针对 6.5 节的 (a)(b) 两类错误）、<b>重排序</b>（对 top-20 做一次轻量交叉编码，把 Hit@5 的 96.0% 推到 99%）、<b>跨文档检索</b>（一次问多篇论文，例如"这三篇对同一指标的报告分别是多少"）。</p>
-
-<p class="lead">长期看，门控的判据还可以更细：现在只有"通过/不通过"两档，可以按校验失败的严重程度分档——例如"引用无效"直接升级，"数字不可溯"先尝试让本地自我修订一次再决定。</p>
-</section>
-
-<!-- ================= 8 工程实现与复现 ================= -->
-<section>
-<h1>8　工程实现与复现</h1>
-
-<h2>8.1　代码结构</h2>
-
-<pre>app/
-  config.py            全部可调参数（阈值、价格表、后端选择）
-  pipeline.py          编排：决策 → 推理 → 降级 → 记账（旧场景原样保留）
-  rag/
-    parser.py          PDF → 片段（页码、行级 bbox、章节）
-    retriever.py       BM25 + 中文 bigram + 离线双语索引
-    prompt.py          受约束 prompt
-    anchor.py          确定性对齐 + 三条一致性校验
-    qa.py              端到端：检索 → 门控 → 生成 → 锚点
-  router/              特征、策略、学习型分类器（14/18 维两种模型）
-  eval/
-    metrics.py         旧场景判分口径
-    metrics_rag.py     论文场景判分与证据指标
-    run_eval_rag.py    论文评测入口
-  web/
-    main.py            FastAPI：/api/chat 与 /api/paper/*
-    static/            index.html（旧）与 paper.html（新），零依赖
-scripts/
-  fetch_papers.py      下载 3 篇语料（不进 git）
-  build_paper_index.py 解析 + 逐块翻译，建离线双语索引
-  gen_qa_draft.py      生成题目草案并逐字校验
-  select_qa.py         筛选、去重、人工剔除
-  make_figures_rag.py  论文场景的三张图
-  rescore_rag.py       换判分口径后离线重判
-tests/
-  test_core.py         22 项（旧场景，行为未变）
-  test_rag.py          26 项（解析/检索/锚点/指标）</pre>
-
-<h2>8.2　部署</h2>
-
-<p class="lead">单容器：应用（FastAPI）与本地推理（llama.cpp OpenAI 兼容服务）同容器，由 <code>deploy/start.sh</code> 拉起两个进程。模型权重与语料在构建期下载，运行期不需要外网（云端调用除外）。托管在 ModelScope 创空间，2 vCPU / 8 GB。做过的两处适配：删掉与 fastapi 冲突的 gradio 依赖、端口改 7860。</p>
-
-<h2>8.3　复现步骤</h2>
-
-<pre># 1. 依赖与本地模型
-python -m venv .venv &amp;&amp; .venv\Scripts\pip install -r requirements.txt
-ollama pull qwen2.5:1.5b
-
-# 2. 语料与索引（需要 .env 里的云端密钥，约 ¥0.4）
-python scripts/fetch_papers.py
-python scripts/build_paper_index.py
-
-# 3. 评测：三组对照 + 门控
-python -m app.eval.run_eval_rag --mode local
-python -m app.eval.run_eval_rag --mode cloud
-python -m app.eval.run_eval_rag --mode gated
-
-# 4. 重判与出图（不重跑模型）
-python scripts/rescore_rag.py
-python scripts/make_figures_rag.py
-
-# 5. 测试与演示
-python -m unittest discover -s tests -t .
-python -m uvicorn app.web.main:app --port 8000    # 打开 /paper</pre>
-
-<p class="lead">旧场景的两组实验仍可复现：<code>python -m app.eval.run_eval --mode local|cloud|auto</code>，数据在 <code>data/eval_set.jsonl</code>。</p>
-
-<h2>8.4　开发过程留痕</h2>
-
-<p class="lead">仓库保留按模块推进的提交历史，并在 <code>docs/ai-logs/</code> 记录与 AI 协作的过程与被推翻的判断。本版本的三次重要转向都留下了证据：</p>
-
-<p class="lead">（1）<b>放弃"用模型预测锚点"</b>：最初打算完全依赖模型标注 <code>[S]</code>，实测本地 1.5B 经常不标，于是补了确定性对齐（4.3 节）。</p>
-
-<p class="lead">（2）<b>放弃"学习型路由"作为主方案</b>：AUC 0.66 的实测结果推翻了"难度可预测"的前提（6.4 节），改用以校验结果作为路由信号。</p>
-
-<p class="lead">（3）<b>修正判分口径</b>：发现"取最后一个数字"会把"2016年12月"判成 12，改为数词子串匹配，并用 <code>rescore_rag.py</code> 在已有结果上重判（6.2 节的数字均为重判后结果）。</p>
-</section>
-
-<!-- ================= 参考文献 ================= -->
 <section>
 <h1>参考文献</h1>
 <ol class="refs">
-<li>LEWIS P, PEREZ E, PIKTUS A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems (NeurIPS). 2020. arXiv:2005.11401.</li>
-<li>KARPUKHIN V, OĞUZ B, MIN S, et al. Dense passage retrieval for open-domain question answering[C]//Proceedings of EMNLP. 2020. arXiv:2004.04906.</li>
-<li>ROBERTSON S, ZARAGOZA H. The probabilistic relevance framework: BM25 and beyond[J]. Foundations and Trends in Information Retrieval, 2009, 3(4): 333-389.</li>
-<li>HU E J, SHEN Y, WALLIS P, et al. LoRA: low-rank adaptation of large language models[C]//International Conference on Learning Representations (ICLR). 2022. arXiv:2106.09685.</li>
-<li>LIU N F, LIN K, HEWITT J, et al. Lost in the middle: how language models use long contexts[J]. Transactions of the Association for Computational Linguistics, 2024. arXiv:2307.03172.</li>
-<li>CHEN L, ZAHARIA M, ZOU J. FrugalGPT: how to use large language models while reducing cost and improving performance[EB/OL]. arXiv:2305.05176, 2023.</li>
-<li>ONG I, ALMAHAIRI A, WU V, et al. RouteLLM: learning to route LLMs with preference data[EB/OL]. arXiv:2406.18665, 2024.</li>
-<li>GUU K, LEE K, TUNG Z, et al. Retrieval augmented language model pre-training[C]//International Conference on Machine Learning (ICML). 2020. arXiv:2002.08909.</li>
-<li>LEWIS M, LIU Y, GOYAL N, et al. BART: denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension[C]//Proceedings of ACL. 2020. arXiv:1910.13461.</li>
-<li>GAO L, DAI Z, PASUPAT P, et al. RARR: researching and revising what language models say, using language models[C]//Proceedings of ACL. 2023. arXiv:2210.08726.</li>
-<li>GAO T, YEN H, YU J, et al. Enabling large language models to generate text with citations[C]//Proceedings of EMNLP. 2023. arXiv:2305.14627.</li>
-<li>JI Z, LEE N, FRIESKE R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.</li>
-<li>Qwen Team. Qwen2.5 technical report[EB/OL]. arXiv:2412.15115, 2024.</li>
-<li>ES S, JAMES J, ESPINOSA-ANKENA L, et al. RAGAS: automated evaluation of retrieval augmented generation[C]//Proceedings of EACL (System Demonstrations). 2024. arXiv:2306.05685.</li>
-<li>MIN S, KRISHNA K, LYU X, et al. FActScore: fine-grained atomic evaluation of factual precision in long form text generation[C]//Proceedings of EMNLP. 2023. arXiv:2305.14251.</li>
+<li>VASWANI A, SHAZEER N, PARMAR N, et al. Attention is all you need[C]//Advances in Neural Information Processing Systems (NeurIPS). 2017. arXiv:1706.03762.</li>
+<li>DEVLIN J, CHANG M W, LEE K, et al. BERT: pre-training of deep bidirectional transformers for language understanding[C]//Proceedings of NAACL-HLT. 2019. arXiv:1810.04805.</li>
+<li>BROWN T, MANN B, RYDER N, et al. Language models are few-shot learners[C]//Advances in Neural Information Processing Systems (NeurIPS). 2020. arXiv:2005.14165.</li>
+<li>LEWIS P, PEREZ E, PIKTUS A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//NeurIPS. 2020. arXiv:2005.11401.</li>
+<li>KARPUKHIN V, OGUZ B, MIN S, et al. Dense passage retrieval for open-domain question answering[C]//EMNLP. 2020. arXiv:2004.04906.</li>
+<li>RAFFEL C, SHAZEER N, ROBERTS A, et al. Exploring the limits of transfer learning with a unified text-to-text transformer[J]. JMLR, 2020. arXiv:1910.10683.</li>
+<li>LIU Y, OTT M, GOYAL N, et al. RoBERTa: a robustly optimized BERT pretraining approach[J]. arXiv:1907.11692, 2019.</li>
+<li>HU E J, SHEN Y, WALLIS P, et al. LoRA: low-rank adaptation of large language models[C]//ICLR. 2022. arXiv:2106.09685.</li>
+<li>ASII J, WU E, GHOSH D, et al. Self-RAG: learning to retrieve, generate, and critique through self-reflection[C]//ICLR. 2024. arXiv:2310.11511.</li>
+<li>LIU N F, LIN K, HEWITT J, et al. Lost in the middle: how language models use long contexts[J]. arXiv:2307.03172, 2023.</li>
 </ol>
-</section>
 
+</section>

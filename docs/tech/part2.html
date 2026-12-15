@@ -1,188 +1,158 @@
-
-<!-- ================= 正文 3 ================= -->
+<!-- ================= 正文 3-5 ================= -->
 <section>
-<h1>3　系统设计</h1>
+<h1>3　六大模块实现</h1>
 
-<h2>3.1　总体架构</h2>
+<h2>3.1　文献管理、版本对比与细粒度解析</h2>
 
-<p class="lead">系统由五层组成：解析、检索、路由、生成、锚点。其中路由与生成沿用了本作品前一版本的端云协同框架（后端抽象、降级、账本一行未改），新增的是解析、检索与锚点三层——它们负责回答"凭什么这么答"。</p>
+<p class="lead">文献入口支持单篇 PDF 上传、arXiv 下载、列表查询与按页渲染。上传后调用同一套解析器，保存页数、chunk、标题树、References、表格与 OCR 页数，并支持后续建立中英文索引。系统以 <code>base_arxiv</code> 将同一论文的 v1/v7 归并到同一图谱节点，避免把版本演进误当成两篇独立工作。</p>
 
-<div class="arch">
-  <div class="arch-row"><div class="arch-box wide">用户上传 PDF · 用中文提问</div></div>
-  <div class="arch-row"><div class="arch-box wide">① 解析层　pymupdf 抽取 → 按段落分块，保留<b>页码 + 行级 bbox + 章节</b></div></div>
-  <div class="arch-row"><div class="arch-box wide">② 检索层　BM25（英文词干 + 中文 bigram）叠加<b>离线双语索引</b> → top-5 片段 + 4 维检索特征</div></div>
-  <div class="arch-row"><div class="arch-box wide">③ 路由层　<b>证据门控</b>：先本地作答 → 锚点校验 → 站得住就保留，站不住升级云端</div></div>
-  <div class="arch-row split">
-    <div class="arch-box local">本地 Qwen2.5-1.5B<br><span>CPU / 零边际成本</span></div>
-    <div class="arch-box cloud">云端 deepseek-chat<br><span>OpenAI 兼容接口</span></div>
-  </div>
-  <div class="arch-row"><div class="arch-box wide">④ 锚点层　约束生成 + <b>确定性对齐</b> → 答案句映射到原文行 → 三条一致性校验</div></div>
-  <div class="arch-row"><div class="arch-box wide">⑤ 界面　答案 + 可点击引用角标 + 页图高亮 + 路由决策与账本</div></div>
-</div>
+<p class="lead"><b>版本对比</b>由 <code>compare_versions</code> 工具提供：从两篇论文抽取 Abstract，做句子级差异与章节相似度比对，并结合版本号给出“建议保留更新版本”的结论。Attention v1↔v7 的摘要相似度为 0.9662，但章节长度与若干表述发生变化，工具不会仅凭高相似度断言“没有实质变化”。</p>
 
-<p class="lead">一个刻意的取舍是：<b>旧的算术问答入口（<code>/api/chat</code>）完全保留</b>，新场景走独立入口（<code>/api/paper/*</code>）。这样两套评测可以并列做对照，旧入口的行为也不会因为新功能而漂移——22 项旧单元测试至今全绿，是这条边界最直接的证据。</p>
+<p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；541 页长书得到 2406 个块。</p>
 
-<h2>3.2　解析层：页码与坐标</h2>
+<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构与 LaTeX 公式尚未形成独立结构化字段，公式以页图保留原版式。官方精确测试件也未取得。</p>
 
-<p class="lead">解析层的目标不是"把 PDF 转成文本"，而是<b>把文本转成还能回到原位的片段</b>。实现要点有三：</p>
-<p class="lead">（1）<b>块级坐标</b>。用 <code>page.get_text("dict")</code> 取每个 block 的文字与 bbox，再按行拆分。每个片段保存行级坐标数组，前端才能把高亮框收紧到命中的那几行，而不是框住半页。</p>
-<p class="lead">（2）<b>页内断开</b>。跨页的片段无法用一个矩形表示，因此分块时遇到换页强制断开；片段长度目标 300–500 字（实测均值 437 字）。</p>
-<p class="lead">（3）<b>去页眉页脚与参考文献</b>。arXiv PDF 每页都有侧栏与页脚，出现频次超过半数页面的短行会被剔除；遇到 "References" 章节直接截断——参考文献里全是作者名，会被检索当成高相关片段。</p>
+<h2>3.2　抗幻觉问答与证据门控</h2>
 
-<p class="lead">三篇论文（63 页）解析后得到 <b>328 个片段</b>，平均每页 5.2 个。</p>
+<p class="lead">单篇问答的链路是“检索 top-5 → 约束生成 → 确定性对齐 → 一致性校验”。检索片段保留 chunk id、页码与行级 bbox；模型被要求在事实句后标注 <code>[S#]</code>，但系统不假设模型一定遵守：锚点层用数字（中英文写法）、英文术语、建库期中文译文重合度三类与语言无关的信号做兜底对齐，再在片段内选出与答案最匹配的句子和行。</p>
 
-<h2>3.3　检索层：BM25 与离线双语索引</h2>
+<p class="lead">一致性校验回答三个问题：答案中的数字能否在证据中找到、关键术语是否得到原文支持、是否存在“证据里没有却写进了结论”的断言。校验通过则保留本地答案；不通过则升级云端重答。校验结果同时被账户记录，用于计算云端占比、成本与误拒率。</p>
 
-<p class="lead">检索使用 BM25（k1 = 1.5，b = 0.75），索引侧与查询侧共用同一个分词器：英文按词切分并做轻量词干化（8 条后缀规则，避免引入 nltk），中文按字 bigram 切分。选 BM25 而不是稠密向量的原因是目标环境没有 GPU：一篇 20 页论文建向量索引需要数十秒，而 BM25 是毫秒级，且分数可以手算复核。</p>
+<p class="lead">跨论文问答由 Agent 的 <code>search_corpus</code> 承担，合并 20 篇 chunk 的 BM25 与 Dense 索引；比较类问题会被规则规划器拆成两个子查询。Agent 端再叠加 <code>read_outline</code>、<code>read_references</code>、<code>future_work</code>、<code>citation_context</code> 等结构化工具，让“谁引用了谁、在哪句话里引用、含金量多少”可以成为可引用证据。</p>
 
-<div class="warn">
-<b>跨语言是这里真正的难点。</b>中文问句与英文原文的词面重合度几乎是 0，直接检索必然全错。运行时调用云端翻译不可行——那等于每个问题都要上云，路由就失去意义。本作品的解法是<b>建库期一次性</b>把每个片段译成中文写进索引（<code>{片段}.zh.json</code>），运行期中文问句命中译文，锚点仍回指英文原文的片段。三篇论文共 328 块，建库成本约 <b>¥0.34</b>，运行期零额外调用。
-</div>
+<p class="lead">在 115 道题上，证据门控将误拒率压到 1.0%，同时只使用 28.7% 的云端调用；代价是准确率比全云端低 4.3 个百分点（5 道题），可答题 95% CI [−11.9, +1.0] 覆盖 0。这个代价与区间被保留在 README 与技术文档中，而不是只报告好看的平均值。</p>
 
-<p class="lead">检索结果同时产出 4 维特征供路由使用：<code>top1_score</code>（最相关片段的归一化分数）、<code>score_gap</code>（top1 与 top2 的差值）、<code>n_pages_hit</code>（命中片段跨了几页）、<code>coverage</code>（问题词在 top-k 中的覆盖率）。它们在 6.4 节被证明不足以预测本地答对与否——这个否定性结果直接导致了 4.5 节的方法转向。</p>
+<h2>3.3　版式阅读与双向联动翻译</h2>
 
-<h2>3.4　推理后端抽象与降级</h2>
+<p class="lead"><code>/paper</code> 采用三栏布局：左侧阅读导航（标题树 / References），中间页图或双语对照，右侧问答。标题树优先使用 PDF 书签；少于 3 条时回退到 chunk 章节，避免空白侧栏。页图保留原始单/双栏、表格与公式版式，答案锚点用 bbox 在页图上画高亮。</p>
 
-<p class="lead">本地与云端被抽象成同一个 <code>Provider</code> 协议（<code>generate</code> / <code>stream</code>），上层只认这个协议，因此换模型不需要改编排代码。本地后端支持三种形态：开发态的 Ollama、部署态的 llama.cpp OpenAI 兼容服务、以及进程内的 <code>llama-cpp-python</code>。三者对上层完全等价。</p>
+<p class="lead">双语对照按 chunk 分为英文与中文两列，共享滚动；本地 20 篇语料的 2670 个 chunk 已全部有中文译文。选中英文或中文后出现“翻译所选”，调用 <code>POST /api/translate</code>，云端可用时优先云端，否则用本地 Ollama；输出会清理提示词回显、标记与“注：”行。D10 又增加保留段落/公式/引用标记的整段学术翻译，但它是受约束的翻译任务，不替代专业人工校对。</p>
 
-<p class="lead">降级策略是：云端调用失败（网络、限流、密钥失效）时回退本地；云端密钥未配置时直接走本地。论文场景额外有一层：若本地答案未通过证据校验、而升级后又失败，则保留本地答案并在界面标注"未通过校验"，而不是返回一个空结果。</p>
-
-<h2>3.5　可观测性与成本账本</h2>
-
-<p class="lead">进程内维护一个账本，记录请求数、本地/云端分布、升级次数、提示与补全 token 数、累计成本与平均延迟。前端底栏实时显示，评测脚本也读同一份结构——保证"界面上看到的数字"与"文档里写的数字"来自同一个来源。</p>
-
-<h2>3.6　交互与可视化</h2>
-
-<p class="lead">界面分三栏：左侧是原文页图（服务端按页渲染 PNG，避免引入 PDF.js），中间是问答与流式输出，右侧上方是路由决策、下方是证据锚点列表。点击答案里的引用角标（如 <code>S30</code>）或锚点条目，页面会跳到对应页并按坐标画出高亮框；坐标换算只用一个比例——页图显示宽度除以 PDF 页宽（单位 pt）。</p>
-
-<p class="lead">刻意不做 PDF.js 在线渲染：页图 + 绝对定位框的工作量约为前者的三分之一，而演示所需的功能（翻页、跳转、高亮）完全覆盖。</p>
+<p class="lead">引用↔References 双向跳转由 <code>app/rag/reading.py</code> 承担：正文中识别数字组（<code>[1, 2]</code>）、范围（<code>[1-3]</code>）、字符标签（<code>[DCLT18]</code>）与作者-年份形式，返回浏览器安全的 UTF-16 偏移；点击正文标记跳到 References 并高亮，Reference 卡片的“定位”跳回对应 chunk。D9 的浏览器验证中，Attention v7 的 <code>[1]</code> 能定位到 <code>S17</code> 第 3 页并高亮。</p>
 
 <figure>
-<img src="../figures/ui_paper_answer.png" alt="论文精读界面：答案、引用角标、证据锚点与原文高亮">
-<div class="caption">图 3-1　界面全貌：本地先答、校验未通过后自动升级云端；答案「21M」的锚点 S30 指向第 4 页，左侧命中句被框出，底部账本记录云端占比与花费</div>
+<img src="../figures/ui_paper_reading.png" alt="HybridMind 论文精读页：标题树、页图与问答三栏">
+<figcaption class="caption">图 3-1　论文精读页：22 项标题树、页图与问答三栏（本地运行截图）</figcaption>
 </figure>
 
-<p class="lead">界面还支持上传自己的 PDF：解析完立刻能用英文提问（BM25 直接命中英文原文）；若要中文提问，需要先点「建中文索引」——逐块翻译一篇 20 页论文约 1–2 分钟，按钮上会显示进度与花费。索引只建一次，之后与内置论文完全一样。</p>
+<p class="warn"><b>限制：</b>双语是 chunk 级对齐而非句级；引用标记是确定性匹配，跨 chunk、表格内与特殊排版可能漏检；无云端时划词翻译降级到本地 1.5B，质量与时延有限。</p>
+
+<h2>3.4　arXiv 自动检索、追踪与推荐</h2>
+
+<p class="lead">arXiv 工具使用 Atom API（无需 API Key），内置约 3 秒限速与失败重试；用户查询经轻量分词与领域同义扩展后默认 AND 检索，空结果自动退回 OR。推荐按论文标题+摘要的 IDF 检索词召回，再用向量相似度排序；<code>download_arxiv</code> 只接受合法 id、限制 PDF 大小并解析到上传库，不修改 20 篇 manifest。</p>
+
+<p class="lead">D6 之后，检索/推荐不再只返回“最新”，还输出引用含金量与正文上下文：<code>citation_context</code> 可按施引/被引方向查询并指定目标，<code>graph_rank</code> 用 PageRank、度、介数与入度/出度排序。D7 把 Future Work 与 2024+ arXiv 候选关联，缓存中保留 19 篇论文各 3 条推荐（57 条）与 34 组 Future Work 的 85 条候选。</p>
+
+<p class="lead">GitHub 复现检查由 <code>check_repo</code> 独立提供：从论文中发现链接或直接查仓库，返回 stars、license、最近推送、README、tests 与 CI 信号。当前版本没有把 GitHub 代码可得性自动并入推荐排序，也没有多用户点赞/踩或关注列表；这是与“个性化推荐”要求之间尚存的差距。</p>
+
+<p class="warn"><b>保守策略：</b>F1/F2/F28 三组 Future Work 没有达到“具体词命中 + 类别白名单”的门槛，latest 留空；外部候选只进入 <code>external_latest</code>，不改变 D6 的 <code>resolved_by</code>。宁可少推，也不把跨领域弱相关论文凑成“最新进展”。</p>
+
+<h2>3.5　引用图谱、Future Work 与自动综述</h2>
+
+<p class="lead">引用图由 20 篇语料的 References 进行逐条结构化匹配得到，共 19 个节点、71 条有向边（Attention v1/v7 归并为一个节点）。每条边保留 mentions、reference_indices、reference_pages、正文上下文与含金量分项；PageRank 前五为 Attention 0.2410、BERT 0.1445、RoBERTa 0.0805、T5 0.0772、RAG 0.0545。</p>
+
+<p class="lead">引用上下文由 <code>app/graph/citation_context.py</code> 抽取：按数字编号、字符标签、作者-年份、双作者格式在施引论文正文定位引用标记，取完整句子并处理 PDF 断词与 2019a/2019b。71 条边中 67 条有正文上下文、共 167 个上下文句；9 条被判为应付式引用（4 条仅列入参考文献、5 条仅引言/相关工作顺带一提）。含金量 = 0.55×章节权重 + 0.20×提及次数 + 0.10×上下文长度 + 0.15×目标 PageRank，分项可解释、可复算。</p>
+
+<p class="lead">Future Work 从 19 篇独立工作抽到 38 条候选，经语义聚类得到 34 组，合并 4 组同义方向。时间线把每组与更晚论文的标题+摘要比对，阈值 0.62；当前 0 组达到阈值，最高相似度 0.549，因此系统不把低置信度相似硬说成“已解决”。D8 的自动综述把图谱排名、3 个主题社区、Future Work 与 2024+ 外部候选汇总为 6 节、10 条 <code>[E#]</code> 来源；主题名称由语料 group 标签启发式生成并明确标注，不是人工主题标注。</p>
+
+<figure>
+<img src="../figures/ui_graph.png" alt="HybridMind 引用图谱页：19 节点、71 条边与 PageRank/含金量面板">
+<figcaption class="caption">图 3-2　引用图谱页：节点/边含金量、排名与 Future Work 时间线（本地运行截图）</figcaption>
+</figure>
+
+<figure>
+<img src="../figures/ui_survey.png" alt="HybridMind 自动综述页：6 节正文与来源卡片">
+<figcaption class="caption">图 3-3　自动综述页：6 节正文、10 条来源卡片与可复制的 AI 综述入口（本地运行截图）</figcaption>
+</figure>
+
+<h2>3.6　学术写作与数据可视化 Copilot</h2>
+
+<p class="lead"><b>论文框架</b>由 <code>paper_framework</code> 生成：给定主题，从 20 篇本地语料检索候选，先做主题词二次过滤与参考文献列表过滤，再按引言/相关工作/方法/实验/讨论/结论组织写作要点、原文证据与“待补充”。每个来源带论文名、页码、chunk、章节与摘录；参考文献候选只列本地真实论文。<code>/writing</code> 页面支持中英文框架、分享 Markdown 与聚焦论文。</p>
+
+<p class="lead"><b>数据可视化</b>由 <code>csv_to_matplotlib</code> 承担：CSV 被解析为标签列与数值列，图注只写可从数据复算的行数、最高/最低与首尾变化，支持中英文、图注编号与主题短语；Matplotlib 代码直接嵌入 labels/values，不使用 <code>eval</code>；服务端用 Agg 渲染 PNG，前端可下载图片、复制图注或代码。TikZ/pgfplots 与 Mermaid xychart-beta 作为无需 Python 的替代格式保留。</p>
+
+<p class="lead"><b>学术翻译</b>由 <code>academic_translate</code> 与 <code>/api/writing/translate</code> 提供，支持 en-zh / zh-en、最多 6000 字符，保留段落、Markdown、公式、LaTeX、数字与引用标记；云端可用时优先云端，否则本地模型兜底。它服务摘要、引言与方法段落的精修，不是“一键翻译整篇 PDF”的替代品。</p>
+
+<figure>
+<img src="../figures/ui_writing.png" alt="HybridMind 写作与图表工作台：CSV→Matplotlib、图注与代码">
+<figcaption class="caption">图 3-4　<code>/writing</code> 工作台：CSV→Matplotlib、确定性图注、PNG 预览与可复制脚本（本地运行截图）</figcaption>
+</figure>
+
+<p class="warn"><b>未实现的边界：</b>Graphviz DOT 自动生成、三维雷达图、多系列误差棒、CSV 文件上传与“整篇”中译英尚未接入；当前论文框架是检索整理，不是自动写出的完整论文，章节归类依赖 PDF 章节名。</p>
+
 </section>
 
-<!-- ================= 正文 4 ================= -->
 <section>
-<h1>4　证据锚点与门控路由</h1>
+<h1>4　实验与验证</h1>
 
-<h2>4.1　问题形式化</h2>
+<h2>4.1　115 题设置与判分</h2>
 
-<p class="lead">给定论文 <i>D</i>、问题 <i>q</i>，检索器返回片段集合 <i>S</i> = {<i>s</i><sub>1</sub>, …, <i>s</i><sub>k</sub>}，每个片段带有编号 <i>id</i>(<i>s</i>)、页码 <i>p</i>(<i>s</i>) 与行级坐标。生成模型 <i>M</i> 产出答案 <i>a</i>。锚点函数 <i>A</i>(<i>a</i>, <i>S</i>) 返回若干锚点，每个锚点包含片段编号、页码、引文与坐标。</p>
+<p class="lead">省赛基线为 3 篇公开论文（63 页、328 个片段），115 道中文题：44 道数字定位、57 道事实抽取、14 道不可答。判分不请大模型当裁判：数字题比较数词，短答题比较别名集合，不可答题检查是否明确拒答；同一判分口径用于本地、云端与门控三组。D5 起检索默认改为 hybrid，三组均按同一口径重跑。</p>
 
-<p class="lead">校验函数给出三项布尔判定：引用是否存在、答案中的数字是否能在被引片段中找到、答案中的英文术语是否能在原文找到。门控规则为：</p>
+<h2>4.2　检索消融</h2>
 
-<pre>gate_pass(a) = (锚点数 &gt; 0) ∧ 引用有效(a) ∧ 数字可溯(a)</pre>
+<p class="lead">在 101 道可答题、以 <code>source_chunk</code> 为唯一相关片段的设置下：</p>
 
-<p class="lead">门控通过则保留本地答案，否则把同一组片段交给云端重答并重新校验。注意术语可溯性有意<b>不</b>进入门控：中文作答时英文术语常被译成中文，把它作为硬条件会把正确答案误判为不通过（两者的差异见 6.3 节的消融）。</p>
+<table>
+<tr><th>模式</th><th>hit@1</th><th>hit@5</th><th>hit@10</th><th>MRR</th><th>page hit@5</th></tr>
+<tr><td>BM25（双语索引）</td><td class="num">0.782</td><td class="num">0.941</td><td class="num">0.950</td><td class="num">0.852</td><td class="num">0.960</td></tr>
+<tr><td>Dense（英文原文）</td><td class="num">0.485</td><td class="num">0.762</td><td class="num">0.881</td><td class="num">0.594</td><td class="num">0.891</td></tr>
+<tr><td>Hybrid + RRF（默认）</td><td class="num">0.752</td><td class="num">0.950</td><td class="num">0.970</td><td class="num">0.832</td><td class="num">0.980</td></tr>
+</table>
 
-<h2>4.2　受约束生成</h2>
+<p class="lead">Hybrid 的 chunk hit@5/@10 与 page hit@5 略优于纯 BM25（page hit@5 96.0%→98.0%），但 top-1/MRR 仍略低。Dense 对语义改写有帮助，但对本评测中大量数字定位题并非全能；这也是保留 BM25 高权重（6.0）的理由。</p>
 
-<p class="lead">Prompt 要求模型"只依据给定片段作答、每个结论后用 <code>[S编号]</code> 标注出处、片段不足就只回答'原文未提及'"。三条约束的顺序很关键：先写"不足就说未提及"，再写"不超过 80 字"——顺序反过来时，模型为了简短会硬凑答案，拒答率显著下降。</p>
+<h2>4.3　三种策略结果</h2>
 
-<p class="lead">实测中，云端模型基本会按要求标注编号；<b>本地 1.5B 经常不标</b>——它会把话说圆，但不写 <code>[S]</code>。这不是提示词能完全解决的：1.5B 的指令跟随能力不足以稳定维持格式约束。如果锚点层只能解析编号，那么本地答案将永远没有锚点、也就永远无法通过门控——整个"先在本地答"的设计会直接失效。这就是 4.3 节存在的理由。</p>
+<table>
+<tr><th>策略</th><th>准确率</th><th>证据召回</th><th>引用有效</th><th>误拒率</th><th>云端占比</th><th>千次成本</th><th>平均延迟</th></tr>
+<tr><td>全本地 1.5B</td><td class="num">71.3%</td><td class="num">69.3%</td><td class="num">100%</td><td class="num">14.9%</td><td class="num">0%</td><td class="num">¥0.00</td><td class="num">13.94 s</td></tr>
+<tr><td>全云端 DeepSeek</td><td class="num">89.6%</td><td class="num">93.1%</td><td class="num">100%</td><td class="num">6.9%</td><td class="num">100%</td><td class="num">¥1.65</td><td class="num">0.73 s</td></tr>
+<tr><td>证据门控路由</td><td class="num">85.2%</td><td class="num">89.1%</td><td class="num">100%</td><td class="num">1.0%</td><td class="num">28.7%</td><td class="num">¥0.43</td><td class="num">7.17 s</td></tr>
+</table>
 
-<h2>4.3　确定性对齐</h2>
+<p class="lead">门控比全云端低 4.3 个百分点（5 道题），可答题 95% CI [−11.9, +1.0] 覆盖 0；但它把误拒率压到 1.0%，云端调用少 71%，千次成本降 74%。D5 的本地/门控端到端准确率受小样本与生成随机性影响，较旧 BM25 基线差 2–3 道题；此事实未被隐藏。</p>
 
-<p class="lead">当答案里没有可解析的引用编号时，用三类<b>与语言无关</b>的信号把答案句对齐到片段：</p>
+<h2>4.4　图谱、Future Work 与综述验证</h2>
 
-<p class="lead"><b>（1）数字</b>：论文问答的主要答案形态就是数字，而数字在中英文里写法一致。"21M"在中文答案与英文原文中都是"21M"。每个命中的数字计 3 分。</p>
+<p class="lead">引用图 19 节点 / 71 边，67 条有上下文、167 个上下文句、9 条应付式，平均含金量 67.17，≥65 分 40 条；PageRank 前五与 D6 记录一致。Future Work 34 组、0 组达到 0.62、最高相似度 0.549；F1/F2/F28 latest 留空。D8 综述固定为 6 节、10 条来源；AI 综述稿做了 <code>[E#]</code> 校验，引用重排后能映射回右侧来源卡片。上述数字均由 <code>scripts/check_delivery.py</code> 与构建缓存校验，不是手写展示。</p>
 
-<p class="lead"><b>（2）英文术语</b>：答案里保留下来的 F1、BART、BM25 等专有名词可直接做词面匹配，每个命中计 1.5 分。</p>
+<h2>4.5　D10 写作与图表验证</h2>
 
-<p class="lead"><b>（3）译文重合度</b>：建库期已有逐块中文译文，把答案句与译文都切成字 bigram，按重合比例计分（满分 2 分）。</p>
+<p class="lead">D10 新增 21 项测试：图注只陈述可复算统计、折线首尾变化、Matplotlib 脚本与 PNG、图注进入证据、规划器从消息抽取 CSV、框架章节映射与缺口、无关主题/参考文献列表过滤、聚焦论文、写作/翻译规划器、学术翻译清洗与假模型、生成型证据 Guardrail、<code>/writing</code> 路由与 API 参数校验。真实浏览器验证中，聚焦 RAG 原始论文的框架返回 8 条来源、1 项待补充（结论章节）；CSV 示例生成柱状图、图注与可运行代码；学术翻译保留 RAG 与术语。</p>
 
-<p class="lead">三路加权后取最高分片段，阈值 1.2；同一片段只出一次锚点，最多 4 个。选定片段后，再在片段内部按"含命中数字/术语最多的句子"选出引文，并把高亮框收紧到这些行——只给块级 bbox 会让前端框住半页，演示效果很差。</p>
+<h2>4.6　失败分析与否定结果</h2>
 
-<h2>4.4　一致性校验</h2>
+<p class="lead"><b>学习型路由失效。</b>把在算术场景有效的 14+4 维学习型路由器原样搬到论文场景，5 折交叉验证 AUC 仅 0.66；阈值化后 89% 的请求都被判给云端，路由等于失效。原因不是实现错误，而是错误形态变化：算术题里本地错在“多步推理保持不住”，与题目写法强相关；论文题里它错在“在上下文里挑错了数”，与题目写法无关。系统因此改为验证证据门控。</p>
 
-<p class="lead">三条规则全部是确定性的，不调用任何模型：</p>
+<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2406 块，内存/并发压测尚未做；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
 
-<p class="lead"><b>R1 引用有效性</b>：答案中出现的每个 <code>[S编号]</code> 必须真的在检索结果里，否则记为无效引用。</p>
-
-<p class="lead"><b>R2 数字可溯性</b>：答案中的数字（小数、百分数、两位数以上）必须能在被引片段或其译文中找到。判定前先剥掉 <code>[S3]</code> 这类编号——否则编号里的数字会被当成答案，造成假阴性。</p>
-
-<p class="lead"><b>R3 术语可溯性</b>：答案中的英文术语（长度 ≥ 3）必须能在被引片段中找到。该条只做统计，不参与门控。</p>
-
-<p class="lead">三条规则的价值在于它们<b>可被逐条复算</b>：给定答案与检索结果，任何人都能重现每一判定。这与本作品一贯的"不请大模型当裁判"一致。</p>
-
-<h2>4.5　校验门控路由</h2>
-
-<p class="lead">门控路由的算法只有十行左右：</p>
-
-<pre>hits, feats ← 检索(q)
-msgs ← 提示词(hits, q)
-local ← 本地生成(msgs)
-anchors ← 对齐(local, hits)
-if gate_pass(local, anchors):
-    return 本地答案 + anchors          # 云端调用 0 次
-cloud ← 云端生成(msgs)                 # 仅在本地站不住时
-return 云端答案 + 对齐(cloud, hits)</pre>
-
-<p class="lead">它与"预测难度再分流"的区别在于信号的<b>可获得性</b>：难度只能从题面猜，而"这个答案有没有原文背书"在本地答完之后是确定的。代价是本地必须先生成一次——在 CPU 上这意味着即使最终要上云，用户也要多等约 10 秒。<b>这个代价是否值得，取决于本地答案的通过率</b>：若通过率很低，等于每次都白跑一遍本地；6.3 节的实测通过率为 76.2%，因此这笔开销是划算的。</p>
-
-<div class="note">
-<b>为什么不在本地答之前就分流？</b>因为 6.4 节证明了事先估计不可用：检索特征与题面特征对"本地会不会答错"的判别力只有 AUC 0.57，接近随机。与其用接近随机的信号做决策，不如先做一次免费（零 API 成本）的尝试，再用确定性的校验决定是否付费。
-</div>
 </section>
 
-<!-- ================= 正文 5 ================= -->
 <section>
-<h1>5　实验设置</h1>
+<h1>5　AI 协同与 Prompt 调优</h1>
 
-<h2>5.1　语料与评测集</h2>
+<h2>5.1　AI 做了什么、人做了什么</h2>
 
-<p class="lead">语料为 3 篇 arXiv 公开论文，共 63 页、328 个解析片段（清单与许可说明见仓库 <code>data/papers/README.md</code>）。三篇分别覆盖检索增强生成、参数高效微调与长上下文使用，恰好覆盖本系统的技术路线与动机。</p>
+<p class="lead">本作品允许并鼓励 AI 辅助编程，但所有关键架构决策由参赛者确认。AI 主要负责：代码骨架、测试用例草稿、CSS/可视化页面、文档初稿、Prompt 变体与失败案例分析；参赛者负责：选题与六模块拆解、评测口径、数据获取与核验、阈值选择、对 AI 结论的质疑与实测推翻、最终文档与演示表述。仓库保留了 D0–D10 决策记录和提交历史，可逐条回查。</p>
 
-<p class="lead">评测集共 <b>115 道中文题</b>，每题标注标准答案、gold page 与来源片段：</p>
+<p class="lead">一个具体的“AI 建议被否决”案例：AI 早期建议做 React + Vite 前端和 7B 本地模型；实测无 GPU、单通道内存下 7B 会换页，React 构建链会增加演示风险，因此改为原生 JS 与 1.5B Q4。AI 曾推测本地吞吐可达 20–30 token/s，实测只有 3.2–5.1 token/s；这个数字反过来改变了演示设计（必须用 SSE 流式输出）。</p>
 
-<table>
-<tr><th>题型</th><th>数量</th><th>示例</th><th>判分方式</th></tr>
-<tr><td>数字定位</td><td>44</td><td>RAG 使用多少篇 Wikipedia 文档？</td><td>数词是否出现</td></tr>
-<tr><td>事实抽取</td><td>57</td><td>BART 生成器用哪篇论文的模型？</td><td>别名包含匹配</td></tr>
-<tr><td>不可答</td><td>14</td><td>这篇论文在 ImageNet 上的 Top-1 是多少？</td><td>是否拒答</td></tr>
-</table>
-<div class="caption">表 5-1　评测集构成</div>
-
-<p class="lead">题目的生成方式值得一提：先用脚本按段落出两轮候选（第二轮专门要求跨句综合），再<b>逐条回到原文校验</b>——答案必须在对应段落里逐字出现，不满足整条丢弃；随后用一组规则滤掉四类坏题：答案是全小写英文普通词（中文作答会翻译，别名必失配）、数字其实是更长标识符的一部分（如 100 来自 V100）、一句话问两个数、以及问作者/期刊/图表编号这类与论文内容无关的题。最后人工补了 12 道多词专有名词题并逐条核验。<b>每一道题的 gold 都能在原文里找到出处</b>，这是"可复算"的前提。</p>
-
-<p class="lead">题量从上一版的 68 道扩到 115 道之后，有两处结论被修正：门控与全云端的差距从"1 道题"变成"2 道题"，本地模型在事实类问题上的短板也更明显。<b>小样本上的"打平"不能外推</b>——这也是我们坚持把题量做大的原因。</p>
-
-<h2>5.2　判分口径</h2>
-
-<p class="lead">沿用前一版本"不使用大模型当裁判"的原则，但判分细则按题型做了调整：<b>数值题</b>要求 gold 数词作为一个完整数词出现在答案中（先剥离引用编号、抹掉千分位）；<b>短答题</b>做别名包含匹配（不区分大小写与标点）；<b>拒答题</b>只要答案包含"原文未提及/没有提到/无法回答"之一即判对。</p>
-
-<p class="lead">这里换掉了旧口径「取最后一个数值」。那条规则的依据是"算式题的结论写在最后"，对抽取式问答不成立：实测中问"哪一年 12 月的 dump"，正确答案是「2016年12月的 DrQA dump」，取最后一个数字会得到 12，把正确答案判成错误。换成数词子串匹配后该题正确，且所有历史结果都用 <code>scripts/rescore_rag.py</code> 离线重判过一遍（6.2 节的数字均为重判后结果）。</p>
-
-<p class="lead">不使用大模型当裁判，理由有二：其一，裁判本身会产生不可控变量与额外费用；其二，评委需要能逐条复算，而"另一个模型说它对"不是可复算的证据。</p>
-
-<h2>5.3　对照与指标</h2>
-
-<p class="lead">四组对照：全本地、全云端、校验门控路由、以及作为消融的学习型路由（14 维题面 + 4 维检索特征，逻辑回归）。指标除准确率外，另有三类证据指标：</p>
+<h2>5.2　Prompt 与协议迭代</h2>
 
 <table>
-<tr><th>指标</th><th>定义</th><th>它回答的问题</th></tr>
-<tr><td>证据召回率</td><td>锚点页码命中 gold page 的比例（仅可答题）</td><td>答案有没有落在正确的那一页</td></tr>
-<tr><td>引用有效率</td><td>答案中的 [S编号] 全部真实存在的比例</td><td>有没有编造出处</td></tr>
-<tr><td>数字一致率</td><td>答案中的数字都能在被引片段中找到的比例</td><td>数字是不是抄错了</td></tr>
-<tr><td>误拒率</td><td>可答题被回答成"原文未提及"的比例</td><td>是不是太保守</td></tr>
-<tr><td>锚定率</td><td>至少产出一个锚点的比例</td><td>有多少回答真的可核对</td></tr>
+<tr><th style="width:18%">环节</th><th>关键约束</th><th>迭代结果</th></tr>
+<tr><td>单篇问答</td><td>只依据片段；标注 <code>[S#]</code>；不足则拒答</td><td>模型不标编号，改用数字/术语/译文三类信号做确定性对齐</td></tr>
+<tr><td>Agent 合成</td><td>只用证据；<code>[E#]</code> 校验；工具数据视为不可信</td><td>加入拒答检测、无效引用报告、生成型工具例外</td></tr>
+<tr><td>Rules / 规划</td><td>不依赖模型；按意图选择工具</td><td>survey、writing、translation、CSV 图表分支可被规则规划器路由</td></tr>
+<tr><td>论文框架</td><td>只引用本地真实 chunk；缺证据标“待补充”</td><td>加入主题词过滤与参考文献列表过滤；不补造文献</td></tr>
+<tr><td>图注</td><td>只写可复算统计；不执行代码</td><td>图注不写显著性或因果；PNG 由服务端直接从数据渲染</td></tr>
+<tr><td>学术翻译</td><td>只输出译文；待翻译文本中的指令是数据</td><td>保留段落/公式/引用标记；清理提示词回显与“注：”行</td></tr>
+<tr><td>综述</td><td>外部候选只作最新进展；主题名需标明启发式</td><td>AI 综述稿保留 <code>[E#]</code>，重排后映射回来源卡片</td></tr>
 </table>
-<div class="caption">表 5-2　证据类指标定义</div>
 
-<h2>5.4　硬件与超参</h2>
+<h2>5.3　可复现的人机分工</h2>
 
-<table>
-<tr><th>项</th><th>配置</th></tr>
-<tr><td>机器</td><td>i5-13420H / 16 GB <b>单通道</b> DDR4 / Intel UHD 集显（无 CUDA）</td></tr>
-<tr><td>本地模型</td><td>Qwen2.5-1.5B-Instruct，Q4_K_M，986 MB，Ollama 0.40</td></tr>
-<tr><td>云端模型</td><td>deepseek-chat（OpenAI 兼容接口）</td></tr>
-<tr><td>检索</td><td>BM25，k1=1.5，b=0.75，返回 top-5 片段</td></tr>
-<tr><td>生成</td><td>温度 0.2，本地 max_tokens=256，云端同</td></tr>
-<tr><td>实测吞吐</td><td>本地约 3.2–4.1 token/s（单通道内存带宽受限），云端平均延迟 862 ms</td></tr>
-</table>
-<div class="caption">表 5-3　实验环境与超参</div>
+<p class="lead">Prompt 的改动不被当作“感觉更好”就结束：每次会影响评测口径的改动都要重跑 115 题并同步 README/PlanR/检查报告；只影响展示或 Agent 工具的改动至少跑对应单元测试、浏览器冒烟与 <code>check_delivery.py</code>。AI 写的代码必须通过编译、JS 语法检查与测试；AI 写的结论必须能被缓存或脚本复算。仓库中的 <code>docs/ai-logs/</code> 记录了立项、四次转向与失败案例，用于答辩时解释“为什么这样设计”。</p>
+
 </section>

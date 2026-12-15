@@ -10,7 +10,7 @@
 <section class="cover">
   <div class="kicker">2026 第九届传智杯全国大学生数智创新与 AI 应用大赛</div>
   <div class="title">HybridMind</div>
-  <div class="subtitle">作品介绍文档<br>论文精读问答与证据锚点</div>
+  <div class="subtitle">作品介绍文档<br>AI4S 科研文献智能体</div>
   <div class="rule"></div>
   <div class="meta">
     <div><b>赛道</b>AI 大模型创新应用挑战赛（技术应用赛 · 个人赛）</div>
@@ -28,146 +28,172 @@
 
 <h2>1.1 这个项目解决什么问题</h2>
 
-<p class="lead">读英文论文时，真正让人卡住的往往不是通读，而是回答一个具体问题：这篇在哪个数据集上评的？报告的 F1 是多少？作者为什么选 A 而不是 B？把这些丢给通用大模型，几秒钟就能得到一段很像样的回答——但论文场景对"像"的容忍度极低。把 44.1 记成 41.4、把 BART 说成 T5、把测试集数字说成验证集数字，读者若不翻原文几乎无法察觉，而这些数字往往要写进综述或实验对比表。</p>
+<p class="lead">科研阅读的难点不只是“读完”，而是把结论、数字和引用关系放回可核验的出处。通用大模型能给出流畅回答，却常常缺少可定位的原文证据；长上下文方案又把整篇论文塞进提示词，成本、延迟与“中间信息衰减”同时存在。</p>
 
-<p class="lead">更麻烦的是核对成本。读者的真实流程是"先问 AI，再翻原文核对"；如果每次都要核对，AI 省下的时间又还回去一半。所以本作品的出发点不是"让 AI 答得更像人"，而是<b>让答案可以被立刻核对</b>：每一条结论后面挂一个锚点，点一下跳到原文那一页、高亮那一行。</p>
+<p class="lead"><b>HybridMind</b> 面向这一矛盾，构建覆盖文献解析、抗幻觉问答、版式阅读、自动检索追踪、引用图谱与自动综述、学术写作与数据可视化的全流程科研 Agent。它把 20 份 arXiv 论文（19 篇独立工作、518 页、2670 个片段、中文索引 2670/2670）组织成六个模块、22 个可审计工具与 7 个科研页面。</p>
 
-<p class="lead">HybridMind 就是这样一个中文论文问答系统：上传 PDF → 用中文提问 → 得到答案 + 可点击的原文锚点。它同时解决了一个现实约束：<b>不是每个问题都值得付一次云端费用</b>。系统先让本地 1.5B 小模型作答，再用"答案能否被原文背书"来校验；站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端大模型。</p>
+<div class="note"><b>一句话：</b>本地先答，证据校验决定是否升级云端；每条结论回指原文；每个综述观点带 <code>[E#]</code> 来源；写作工具不编数据、不补造文献。</div>
 
 <h2>1.2 怎么用（在线演示）</h2>
 
-<p class="lead">打开 <b>https://hanyue0-hybridmind.ms.show/paper</b>，无需注册与配置：</p>
+<p class="lead">打开 <b>https://hanyue0-hybridmind.ms.show</b>，从首页进入六个入口：</p>
 
-<ol>
-<li>左上角下拉选择一篇论文（内置 3 篇公开论文，也可以拖入自己的 PDF）；</li>
-<li>在右侧输入框用中文提问，例如「RAG 使用多少篇 Wikipedia 文档？」；</li>
-<li>答案逐字流式出现，同时右侧显示：路由决策（本地/云端、判据）、检索特征、证据锚点；</li>
-<li>点击答案里的引用角标或下方锚点条目，左侧原文自动翻页，并把命中的那几行框出来；</li>
-<li>底部账本实时累计请求数、云端占比与花费。</li>
-</ol>
-
-<figure>
-<img src="../figures/ui_paper_answer.png" alt="界面截图：答案 + 锚点 + 原文高亮">
-<div class="caption">图 1　问「RAG 使用多少篇 Wikipedia 文档？」，本地答案未通过校验后升级云端；锚点 S30 定位到第 4 页并高亮原文</div>
-</figure>
+<ul>
+<li><b>/paper</b>：选论文 → 看标题树/页图 → 中文提问；或切换到“双语对照”，在正文中点击引用标记跳 References。</li>
+<li><b>/agent</b>：用自然语言提问，Agent 自己选工具；左侧看到 Task Plan、工具调用与 Guardrails，答案区有证据卡片。</li>
+<li><b>/graph</b>：看 19 节点 / 71 边引用图，按含金量筛选，点击节点/边查看 PageRank、被引上下文与 Future Work。</li>
+<li><b>/tracking</b>：arXiv 实时检索、按论文推荐、Future Work 最新进展、下载并解析。</li>
+<li><b>/survey</b>：生成 6 节、10 条来源的结构化领域综述；需要云端模型时可生成 AI 综述稿。</li>
+<li><b>/writing</b>：论文框架、学术翻译、CSV→Matplotlib + Figure Caption 三个页签。</li>
+</ul>
 
 <h2>1.3 怎么在本地跑起来</h2>
 
-<pre>python -m venv .venv &amp;&amp; .venv\Scripts\pip install -r requirements.txt
+<pre>python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
 ollama pull qwen2.5:1.5b
-copy .env.example .env        # 填 CLOUD_API_KEY（不填则纯本地运行）
-python scripts/fetch_papers.py        # 下载 3 篇演示论文
-python scripts/build_paper_index.py   # 解析 + 建中文检索索引（约 ¥0.4）
-python -m uvicorn app.web.main:app --port 8000   # 打开 /paper</pre>
+copy .env.example .env        # 可选：填写云端模型 Key
+python scripts/fetch_papers.py
+python scripts/build_paper_index.py --workers 4
+python scripts/build_paper_structure.py
+python scripts/build_citation_graph.py
+python scripts/build_future_work.py
+python scripts/build_embedding_cache.py
+.venv\Scripts\python -m uvicorn app.web.main:app --port 8000</pre>
 
-<p class="lead">没有独立显卡也能跑：本作品在一台 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成开发与全部评测，本地推理走 CPU（约 3–4 token/s）。</p>
+<p class="lead">没有独立显卡也能运行：开发与全部评测都在 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成，本地推理走 CPU。</p>
+
 </section>
 
 <section>
 <h1>二、项目亮点</h1>
 
-<h2>2.1 答案能指回原文的那一行</h2>
+<h2>2.1 每条结论都能回到原文</h2>
 
-<p class="lead">系统在解析 PDF 时就保留了每个片段的页码与<b>行级坐标</b>，所以前端画出的高亮框可以收紧到命中的那几行，而不是框住半页。答案里的 <code>[S30]</code> 是可点击的，点了就跳页并高亮——"可核对"不是文档里的承诺，而是界面上一个能按的按钮。</p>
+<p class="lead">答案带 <code>[S#]</code> 或 <code>[E#]</code> 证据编号；单篇问答回到页码与行级 bbox，跨论文问答回到 chunk；前端可点击跳到页图高亮。引用合成只接受真实存在的证据编号，不存在的编号会被校验器报出。</p>
 
-<h2>2.2 不靠模型守规矩：确定性对齐</h2>
+<h2>2.2 本地优先、按证据升级</h2>
 
-<p class="lead">原本的设计是要求模型在回答里标注出处。实测发现：云端模型基本会标，<b>本地 1.5B 经常不标</b>——它把话说圆了，但不写编号。如果锚点层只会解析编号，本地答案就永远没有锚点，整个"先在本地答"的设计会直接失效。</p>
+<p class="lead">系统先让本地 1.5B 作答，再用数字（中英文写法）、英文术语、建库期中文译文重合度三类与语言无关的信号做确定性对齐；校验站得住就保留本地答案，站不住才升级云端。115 题上门控只使用 <b>28.7%</b> 的云端调用，把误拒率压到 <b>1.0%</b>，千次成本从 ¥1.65 降到 ¥0.43。</p>
 
-<p class="lead">因此增加了一层<b>确定性对齐</b>：用数字（中英文写法一致）、英文术语（直接词面匹配）、译文重合度（建库期的中文译文）三类与语言无关的信号，把答案句对齐到片段；再在片段内部挑出含命中数字/术语最多的句子作为引文。这样模型标不标出处，都能给出可高亮的锚点。</p>
+<h2>2.3 引用图谱不是“装饰图”</h2>
 
-<h2>2.3 路由信号：从"猜难度"换成"验证据"</h2>
+<p class="lead">每条引用边有正文上下文、章节权重、提及次数、目标 PageRank 与含金量；71 条边中 67 条定位到正文引用句、共 167 个上下文句，9 条应付式引用可单独隐藏。Future Work 从 38 条候选聚成 34 组，再与更晚论文比对时间线；当前 0 组达到 0.62 的“疑似已解决”阈值，系统保守地保留开放状态。</p>
 
-<p class="lead">本作品前一版本用"预测本地会不会答错"来做路由，在算术题上 AUC 0.9355，效果不错。原样搬到论文场景后，AUC 只有 <b>0.66</b>，阈值化后 89% 的请求都要上云——路由等于失效（详见技术文档 6.4 节）。</p>
+<h2>2.4 写作工具坚持确定性</h2>
 
-<p class="lead">原因不是实现错了，而是错误结构变了：算术题里本地模型错在"多步推理保持不住中间结果"，这件事与题目写法强相关；论文题里它错在"在上下文里挑错了那个数"，与题目写法无关。于是我们把路由判据换成一个<b>可验证</b>的信号：本地答完之后，检查答案有没有原文背书（有锚点、引用编号有效、数字可溯），站得住就保留，站不住才升级。</p>
+<p class="lead">论文框架只引用本地真实 chunk，证据不足的章节保留“待补充”；CSV 图表的 labels/values 直接来自解析结果，图注只写可复算的行数、极值与首尾变化，不使用 <code>eval</code> 执行模型代码；学术翻译只输出译文，并保留段落、公式、数字与引用标记。</p>
 
-<h2>2.4 敢报告对自己不利的结果</h2>
+<h2>2.5 敢报告否定结果</h2>
 
-<p class="lead">文档里公开了三件"不好看"的事：其一，本地模型在论文场景只有 73.0% 的准确率，且<b>错误无法被事先预测</b>（AUC 0.66）；其二，门控路由比纯云端少对了 2 道题；其三，判分口径曾经有 bug（"2016年12月"被判成 12），修正后所有历史结果都离线重判并注明。我们认为这些比"再刷高一个点"更有价值——它们决定了读者能不能信任其余的数字。</p>
+<p class="lead">在算术场景有效的学习型路由器搬到论文场景后，115 题 5 折交叉验证 AUC 仅 <b>0.66</b>，阈值化后 89% 的请求都要上云，路由等于失效。系统因此放弃“预测难度”，改为“验证证据”。门控准确率比全云端低 4.3 个百分点（5 道题），可答题 95% CI [−11.9, +1.0] 覆盖 0，这一结果被保留在文档中。</p>
+
 </section>
 
 <section>
-<h1>三、AI 能力的测试与评估落地情况</h1>
+<h1>三、AI 技术落地使用情况概述</h1>
 
-<p class="lead">评测集为 <b>115 道中文题</b>，覆盖 3 篇公开论文（63 页、328 个解析片段），题型包括数字定位 44 道、事实抽取 57 道、以及 14 道"原文没有答案"的拒答题。每道题都标注了标准答案、gold page 与来源片段；<b>答案必须在原文里逐字出现</b>，否则整条丢弃。</p>
+<h2>3.1 Agent 与工具</h2>
+
+<p class="lead">Agent 使用 DeepSeek Function Calling 多轮循环，模型只负责规划与选择工具，工具的真实执行、参数校验、异常处理与最终 <code>[E#]</code> 引用校验都在本地完成。模型不可用或没有产生工具调用时，自动回退到规则规划器。当前共 <b>22 个工具</b>，事件流为 <code>plan → tool_call → tool_result → plan_update → synthesis_start → token</code>，在 <code>/agent</code> 页面完整可见。</p>
+
+<h2>3.2 安全与证据边界</h2>
+
+<p class="lead">输入侧以中英文规则阻断提示注入、越狱与密钥索取；工具返回内容明确视为不可信数据；外部 arXiv 结果只作“候选/待核验”，不进入自动解决判断；CSV 图表不执行模型生成的代码；API Key、<code>.env</code> 与模型权重不进公开仓库。</p>
+
+<h2>3.3 评测与落地</h2>
 
 <table>
-<tr><th>策略</th><th>准确率</th><th>证据召回</th><th>引用有效</th><th>误拒率</th><th>云端占比</th><th>千次成本</th></tr>
-<tr><td>全本地 1.5B</td><td>73.0%</td><td>69.3%</td><td>100%</td><td>17.8%</td><td>0%</td><td>¥0.00</td></tr>
-<tr><td>全云端 DeepSeek</td><td><b>89.6%</b></td><td>91.1%</td><td>100%</td><td>7.9%</td><td>100%</td><td>¥1.66</td></tr>
-<tr><td>证据门控路由（本作品）</td><td>87.8%</td><td>90.1%</td><td>100%</td><td><b>4.0%</b></td><td><b>32.2%</b></td><td><b>¥0.51</b></td></tr>
+<tr><th>策略</th><th>准确率</th><th>证据召回</th><th>误拒率</th><th>云端占比</th><th>千次成本</th></tr>
+<tr><td>全本地 1.5B</td><td>71.3%</td><td>69.3%</td><td>14.9%</td><td>0%</td><td>¥0.00</td></tr>
+<tr><td>全云端 DeepSeek</td><td>89.6%</td><td>93.1%</td><td>6.9%</td><td>100%</td><td>¥1.65</td></tr>
+<tr><td>证据门控路由</td><td>85.2%</td><td>89.1%</td><td>1.0%</td><td>28.7%</td><td>¥0.43</td></tr>
 </table>
-<div class="caption">表 1　三类策略在同一批题上的对比（n=115）</div>
 
-<figure>
-<img src="../figures/fig_paper_strategies.png" alt="准确率与证据召回对比">
-<div class="caption">图 2　答案准确率与证据召回：门控路由比全云端低 1.8 个百分点（2 道题）</div>
-</figure>
+<p class="lead">101 道可答题检索消融：hybrid chunk hit@5 <b>0.950</b>、page hit@5 <b>98.0%</b>；项目有 <b>187</b> 项单元测试。多模态与长文档落地：RapidOCR 处理 15 页无文本层扫描件（74 块 / 31,302 字符）；541 页长书解析 2406 块并提取 181 条书签。</p>
 
-<p class="lead">结论可以概括成一句话：<b>门控路由用不到三分之一的云端调用，保住了全云端 98% 的准确率（差 2 道题），同时把误拒率降了一半、锚定率做到最高，成本降 69%。</b></p>
+<h2>3.4 AI 协同</h2>
 
-<p class="lead">全部判分不使用大模型当裁判：数值题比数词、短答题比别名、拒答题看是否说了"原文未提及"。判分脚本、逐条结果与重判脚本都在仓库里，评委可以用一条命令复算每一个数字。</p>
+<p class="lead">AI 用于代码骨架、测试草稿、页面样式、文档初稿与 Prompt 变体；参赛者负责选题、架构、评测口径、数据核验、阈值选择与最终结论。仓库 <code>docs/ai-logs/</code> 保留了 D0–D10 关键决策、否定结果与转向，可用于答辩时解释“为什么这样设计”。</p>
+
 </section>
 
 <section>
 <h1>四、项目中涉及的关键技术</h1>
 
-<h2>4.1 PDF 解析：页码、坐标与章节</h2>
+<ul>
+<li><b>证据门控 RAG：</b>本地先答 → 确定性锚点对齐（数字/术语/译文）→ 一致性校验 → 不通过才升级云端。</li>
+<li><b>双语检索 + Dense RRF：</b>英文原文与建库期中文译文 BM25，叠加 fastembed 多语言 ONNX 向量，RRF_K=60、BM25 权重 6.0。</li>
+<li><b>细粒度解析：</b>PyMuPDF 行级 bbox、RapidOCR 扫描页、pdfplumber 表格、书签/字号标题树、1403 条 References 结构化。</li>
+<li><b>Agent 编排：</b>OpenAI 兼容 Function Calling、多轮工具循环、规则回退、SSE 协议、证据合成与引用校验。</li>
+<li><b>引用图谱：</b>NetworkX、PageRank/度/介数、被引上下文、含金量公式、应付式引用判定、贪心模块度社区。</li>
+<li><b>Future Work：</b>embedding 聚类（0.72）+ 更晚论文比对（0.62）+ 最近后续论文记录。</li>
+<li><b>arXiv 追踪：</b>Atom API、关键词 AND/OR、同义扩展、IDF + 向量重排、下钻下载与解析。</li>
+<li><b>学术写作：</b>受约束论文框架、保留结构的学术翻译、Matplotlib 代码与确定性 Figure Caption。</li>
+</ul>
 
-<p class="lead">用 pymupdf 抽取 block 级文本与 bbox，按行聚合到 300–500 字的片段，跨页强制断开，剔除页眉页脚与被半数以上页面重复的行，遇到"References"直接截断。每个片段保存<b>行级坐标数组</b>，这是前端精确高亮的前提。</p>
-
-<h2>4.2 检索：BM25 + 离线双语索引</h2>
-
-<p class="lead">目标部署环境是 2 vCPU / 8 GB、无 GPU，稠密向量建库成本过高，因此使用 BM25（k1=1.5，b=0.75），英文做轻量词干化、中文按字 bigram 切分。真正的难点是<b>中文问、英文原文</b>的词面失配：解法是建库期把每块译文并入索引（3 篇共 328 块，约 ¥0.34），运行期中文问句命中译文，锚点仍回指英文原文。101 道可答题上，正确页进 top-1 的比例 <b>88.1%</b>、top-5 <b>96.0%</b>。</p>
-
-<h2>4.3 证据锚点与三条一致性校验</h2>
-
-<p class="lead">受约束生成 + 确定性对齐产出锚点后，用三条确定性规则校验：引用编号必须存在、答案中的数字必须在被引片段中找到、英文术语必须在原文找到。三条规则都可被逐条复算，且能给出可统计的指标（引用有效率、数字一致率）。</p>
-
-<h2>4.4 校验门控与端云协同</h2>
-
-<p class="lead">本地与云端被抽象成同一个 <code>Provider</code> 协议，换模型不需要改编排代码；门控逻辑只有十行：本地先答 → 锚点校验 → 通过则保留、不通过则升级云端重答并重新校验。云端密钥缺失或调用失败时自动降级本地，并标注"未通过校验"而不是返回空结果。</p>
-
-<figure>
-<img src="../figures/fig_paper_gate.png" alt="门控信号判别力">
-<div class="caption">图 3　校验通过时本地答对率 87.0%，未通过时仅 12.5%——这就是门控的可操作空间</div>
-</figure>
 </section>
 
 <section>
 <h1>五、项目相关的图片</h1>
 
-<p class="lead">界面全貌（答案、引用角标、证据锚点、原文高亮、路由决策与账本）见 1.2 节的图 1；三类策略的准确率与证据召回见 2 节的图 2；门控信号的判别力见 4.4 节的图 3。</p>
+<figure>
+<img src="../figures/ui_home.png" alt="HybridMind 科研首页">
+<figcaption class="caption">图 1　科研首页：20 份 PDF、518 页、22 个 Agent 工具与 71 条引用边。</figcaption>
+</figure>
 
-<p class="lead">另附：成本—质量曲线（图 2 的对偶视角）与含答案的界面截图，均在仓库 <code>docs/figures/</code> 目录下，文件名分别为 <code>fig_paper_cost.png</code> 与 <code>ui_paper_answer.png</code>。</p>
+<figure>
+<img src="../figures/ui_paper_reading.png" alt="HybridMind 论文精读页">
+<figcaption class="caption">图 2　论文精读：标题树、页图与问答三栏。</figcaption>
+</figure>
+
+<figure>
+<img src="../figures/ui_graph.png" alt="HybridMind 引用图谱页">
+<figcaption class="caption">图 3　引用图谱：19 节点 / 71 条边、含金量筛选与 Future Work 时间线。</figcaption>
+</figure>
+
+<figure>
+<img src="../figures/ui_survey.png" alt="HybridMind 自动综述页">
+<figcaption class="caption">图 4　自动综述：6 节正文、10 条 [E#] 来源与 AI 综述入口。</figcaption>
+</figure>
+
+<figure>
+<img src="../figures/ui_writing.png" alt="HybridMind 写作与图表工作台">
+<figcaption class="caption">图 5　写作工作台：CSV→Matplotlib、确定性图注、PNG 预览与可复制代码。</figcaption>
+</figure>
+
 </section>
 
 <section>
 <h1>六、项目是否发表过或获奖</h1>
 
-<p class="lead">未发表、未获奖。本项目为 2026 第九届传智杯参赛作品，从选题、设计、实现到评测均在赛期内完成，代码仓库保留了按模块推进的完整提交历史。</p>
+<p class="lead">本项目未发表论文。</p>
+
+<p class="lead">省赛版本（论文精读问答与证据锚点）获 <b>2026 年传智杯 AI 大模型创新应用挑战赛陕西省二等奖</b>，并进入 <b>全国作品赛榜单第 53 名（省赛口径）</b>。国赛版本是在省赛版基础上的扩展，尚未参加国赛评审。</p>
+
 </section>
 
 <section>
 <h1>七、是否在其他项目基础上优化</h1>
 
-<p class="lead">不是。本项目为独立开发，没有基于任何既有项目或往届作品修改。用到的第三方开源组件（pymupdf、FastAPI、scikit-learn、Ollama、Qwen2.5、llama.cpp）均为公开许可，用途仅限于推理框架与工具库，与本作品的核心方法（离线双语索引、确定性锚点对齐、证据门控路由）无直接对应关系。</p>
+<p class="lead">本项目基于参赛者本人 2026 年省赛作品 <b>HybridMind（论文精读问答与证据锚点）</b> 继续优化，保留其“本地先答 + 证据锚点 + 云端升级”的主线，并按国赛六大模块补齐解析、阅读、追踪、图谱、综述与写作能力。</p>
 
-<p class="lead">需要说明的一点：本作品的第一版（预指导提交版本）解决的是"通用算术问答的端云路由"，评委建议把路由对象换成赛题场景。本版保留其评测方法论与工程骨架，把承重墙换成"论文精读 + 证据锚点"，并按实测结果把路由信号从"预测难度"改为"校验证据"。这一过程在技术文档 6.4 与 8.4 节有完整记录。</p>
+<p class="lead">开发中使用了公开的 Python / FastAPI / NetworkX / fastembed / RapidOCR / pdfplumber / Matplotlib 等开源组件，遵循各自许可证；未抄袭或复制其他参赛作品代码。</p>
+
 </section>
 
 <section>
 <h1>附：配套材料索引</h1>
 
-<table>
-<tr><th>材料</th><th>位置</th></tr>
-<tr><td>技术文档（25 页）</td><td>docs/HybridMind_技术文档.pdf</td></tr>
-<tr><td>在线演示</td><td>https://hanyue0-hybridmind.ms.show/paper</td></tr>
-<tr><td>演示视频</td><td>docs/HybridMind_演示视频_最终版.mp4</td></tr>
-<tr><td>源代码</td><td>https://github.com/hanyue0/hybridmind</td></tr>
-<tr><td>评测数据与结果</td><td>data/qa_paper.jsonl、data/results/</td></tr>
-</table>
+<ul>
+<li>技术文档：<code>docs/HybridMind_技术文档.pdf</code></li>
+<li>技术文档源：<code>docs/tech/</code></li>
+<li>评测与测试：<code>README.md</code>、<code>docs/PlanR_进展.md</code>、<code>scripts/check_delivery.py</code></li>
+<li>AI 协同记录：<code>docs/ai-logs/</code></li>
+<li>演示视频脚本：<code>docs/tech/video_script_v3.md</code></li>
+<li>代码仓库：<https://github.com/hanyue0/hybridmind></li>
+</ul>
+
 </section>
 
 </body>

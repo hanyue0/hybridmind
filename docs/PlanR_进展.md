@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-15（D1–D10）
+> 更新时间：2026-12-15（D1–D11）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -258,7 +258,17 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
   - `compileall`、`node --check`（含 writing.js）通过；真实 API 返回 22 个工具；框架接口返回来源/章节/缺口；真实 DeepSeek 学术翻译保留 RAG 与术语；浏览器三页签跑通。
   - **D10 未改 chunk、检索、判分与 115 题链路**，三组数字继续沿用 D5 重跑结果。
 
-## 3. 当前缺口（D10 起继续）
+### 2.13 D11：国赛文档定稿与交付前审计
+
+- **README 定稿**：按国赛要求补充参赛信息、交付物、界面预览、D10 能力、187 项测试、22 个工具、已知局限与复现命令；新增 5 张本地运行截图（`ui_home.png`、`ui_paper_reading.png`、`ui_graph.png`、`ui_survey.png`、`ui_writing.png`）。
+- **技术文档 PDF 重写**：`docs/tech/part1–3.html` 重写为六模块技术文档，含 AI 选型理由/集成/优化、Prompt 调优、技术创新点/应用创新点、115 题/检索/图谱/D10 验证、18 个考察点自检与限制；`build_doc.py` 更新目录与标题；当前 PDF **23 页（≤30 页）**。
+- **作品介绍**：新增 `docs/国赛作品介绍.md`（7 项要求、GitHub 在线链接源）与 `docs/HybridMind_作品介绍.pdf`（12 页），说明省赛二等奖/全国第 53 名与“基于本人省赛作品优化”。
+- **视频脚本**：新增 `docs/tech/video_script_v3.md`（约 7 分钟，六模块全流程 + 诚实边界），供 D12 重录。
+- **Docker 重测**：本机 Docker Desktop 服务未启动，`docker info` 失败，本轮未能重建镜像；已在技术文档/D11 记录中如实标注，最终部署前需重测。
+- **交付前审计**：D11 文档完成后重新运行 `check_delivery.py --strict --run-tests --report`；文档类 PENDING 将转 PASS，保留官方精确测试件、公式/关注列表、并发压测、在线演示/视频与 D12 提交记录等待补项。
+- **未部署**：按用户要求，本轮未部署 ModelScope；在线演示更新留给用户确认后的 D12。
+
+## 3. 当前缺口（D11 起继续）
 
 - 公式 LaTeX/KaTeX 渲染仍未接入；OCR/表格/标题树已有基础实现，但 DPR/Longformer/Lost 等无书签论文的标题树仍主要靠字号启发式；
 - 引用含金量/被引上下文已在 D6 接入，但仍是确定性规则：跨 chunk 被切断的引用句、表格内引用、跨页引用未专门处理；FiD 的 References 仍被合并成 1 条（D5 旧问题），其 6 条边的上下文主要靠作者-年份兜底，当前有 4 条 reference_only；
@@ -268,7 +278,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - D10 限制：论文框架的章节归类依赖 PDF 章节名，跨论文主题会出现部分章节“待补充”；图注只写可复算统计，图表只支持单数值列 bar/line，CSV 仅粘贴输入；学术翻译为模型生成、最长 6000 字符，仍需人工核对术语与公式；
 - 自动综述是完全本地的图谱/缓存汇总，AI 综述稿依赖云端模型；阅读引用匹配是确定性规则，双语为块级对齐；局部图谱与外部候选的边界仍需人工复核；
 - References 解析是确定性启发式：编号/标签与悬挂缩进已覆盖 1403 条，个别断词、双栏/跨页排版仍需人工抽检（D5 已记录）；
-- 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
+- 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；D11 文档已定稿，提交前仍不得漏项（D12）。
 
 ## 4. 复现命令
 
@@ -283,8 +293,10 @@ python scripts/build_arxiv_tracking.py      # D7：arXiv 推荐 + Future Work �
 python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
 python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
+python scripts/build_doc.py                 # D11：技术文档 PDF（HTML + Edge print）
+python scripts/build_intro.py               # D11：作品介绍 PDF
 python -m unittest discover -s tests -t .   # 187 项
-python scripts/check_delivery.py --strict --run-tests --report   # D10 交付前检查
+python scripts/check_delivery.py --strict --run-tests --report   # D11 交付前检查
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，

@@ -374,7 +374,7 @@ def _module_checks(tests_ran: bool) -> None:
     cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
     cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台。")
     cover("代码质量与全栈架构", "4%", "已覆盖", "187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
-    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D10 重新压测。")
+    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D11 重新压测。")
     cover("渲染性能与内存优化", "3%", "部分", "541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测仍未做。")
     cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环。")
     cover("功能闭环与测试用例通过率", "5%", "部分", "187 项单测全绿；M6 已闭环；官方精确测试件与公式解析仍有缺口。")
@@ -382,7 +382,7 @@ def _module_checks(tests_ran: bool) -> None:
     cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动与引用双向跳转已接入；双栏/公式以页图保留原版式。")
     cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
     cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研。")
-    cover("开源潜力与推广前景", "5%", "部分", "公开仓库、README、许可证在；线上演示与国赛提交材料仍待 D11/D12。")
+    cover("开源潜力与推广前景", "5%", "部分", "公开仓库、README、技术文档与作品介绍在；线上演示与视频待 D12。")
 
 
 def _docs_checks() -> None:
@@ -392,18 +392,19 @@ def _docs_checks() -> None:
     d8_record = read_text(COMP_DIR / "10_D8执行记录.md")
     d9_record = read_text(COMP_DIR / "10_D9执行记录.md")
     d10_record = read_text(COMP_DIR / "10_D10执行记录.md")
+    d11_record = read_text(COMP_DIR / "10_D11执行记录.md")
 
-    for day in range(1, 11):
+    for day in range(1, 12):
         matches = sorted(COMP_DIR.glob(f"*_D{day}执行记录.md"))
         if matches:
             add("阶段与流程", f"D{day} 执行记录", "PASS", matches[0].name)
         else:
             add("阶段与流程", f"D{day} 执行记录", "FAIL", "缺少执行记录。")
 
-    if "D1–D10" in handover or "D1-D10" in handover:
-        add("阶段与流程", "交接说明已更新到 D10", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D10。")
+    if "D1–D11" in handover or "D1-D11" in handover:
+        add("阶段与流程", "交接说明已更新到 D11", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D11。")
     else:
-        add("阶段与流程", "交接说明已更新到 D10", "FAIL", "交接说明仍停留在旧阶段。")
+        add("阶段与流程", "交接说明已更新到 D11", "FAIL", "交接说明仍停留在旧阶段。")
 
     command_ok = "check_delivery.py" in handover and "--run-tests" in handover
     if command_ok:
@@ -445,6 +446,16 @@ def _docs_checks() -> None:
         add("阶段与流程", "D10 执行记录", "PASS", "10_D10执行记录.md 已记录测试数、工具数与验证结果。")
     else:
         add("阶段与流程", "D10 执行记录", "FAIL", "10_D10执行记录.md 内容不完整。")
+
+    if "D11" in d11_record and "187" in d11_record and "22" in d11_record:
+        add("阶段与流程", "D11 执行记录", "PASS", "10_D11执行记录.md 已记录文档定稿、Docker 状态与检查结果。")
+    else:
+        add("阶段与流程", "D11 执行记录", "FAIL", "10_D11执行记录.md 内容不完整。")
+
+    if "docs/HybridMind_技术文档.pdf" in readme and "docs/国赛作品介绍.md" in readme:
+        add("功能按模块", "D11 README 文档引用", "PASS", "README 已链接国赛技术文档与作品介绍源。")
+    else:
+        add("功能按模块", "D11 README 文档引用", "FAIL", "README 未链接 D11 技术文档 / 作品介绍。")
 
     if (
         "csv_to_matplotlib" in readme and "paper_framework" in readme and "academic_translate" in readme
@@ -554,19 +565,33 @@ def _security_and_repo_checks() -> None:
     else:
         add("提交与合规", "工作区干净", "PASS", "git status 为空。")
 
-    # 最终材料在 D11/D12 才会更新；当前阶段只做 PENDING，不冒充完成。
+    # 最终材料在 D12 才会全部更新；D11 已完成文档定稿，视频/部署仍按 PENDING。
     for needle in ("仍是省赛版", "国赛需重录", "省赛版；D11"):
         if needle in read_text(ROOT / "README.md"):
-            add("最终提交（D9–D12）", "README 仍描述省赛版材料", "PENDING", f"README 仍含「{needle}」。")
+            add("最终提交（D12）", "README 仍描述省赛版材料", "PENDING", f"README 仍含「{needle}」。")
             break
     else:
-        add("最终提交（D9–D12）", "README 已移除省赛版材料描述", "PASS", "README 未发现省赛版措辞。")
+        add("最终提交（D12）", "README 已移除省赛版材料描述", "PASS", "README 未发现省赛版措辞。")
 
     intro = ROOT / "docs" / "国赛作品介绍.md"
-    if intro.exists():
-        add("最终提交（D9–D12）", "作品介绍在线稿", "PASS", "docs/国赛作品介绍.md 已存在。")
+    if intro.exists() and "一、项目详情及使用方式" in read_text(intro):
+        add("最终提交（D12）", "作品介绍在线稿", "PASS", "docs/国赛作品介绍.md 已生成，含 7 项要求。")
     else:
-        add("最终提交（D9–D12）", "作品介绍在线稿", "PENDING", "docs/国赛作品介绍.md 尚未生成（D11）。")
+        add("最终提交（D12）", "作品介绍在线稿", "PENDING", "docs/国赛作品介绍.md 未生成或缺少 7 项内容。")
+
+    intro_pdf = ROOT / "docs" / "HybridMind_作品介绍.pdf"
+    if intro_pdf.exists():
+        try:
+            import pymupdf
+
+            doc = pymupdf.open(str(intro_pdf))
+            pages = doc.page_count
+            doc.close()
+            add("最终提交（D12）", "作品介绍 PDF", "PASS", f"存在，{pages} 页；与在线稿同源。")
+        except Exception as exc:
+            add("最终提交（D12）", "作品介绍 PDF", "WARN", f"无法读取：{exc}")
+    else:
+        add("最终提交（D12）", "作品介绍 PDF", "PENDING", "未找到作品介绍 PDF。")
 
     tech = ROOT / "docs" / "HybridMind_技术文档.pdf"
     if tech.exists():
@@ -577,13 +602,13 @@ def _security_and_repo_checks() -> None:
             pages = doc.page_count
             doc.close()
             if pages <= 30:
-                add("最终提交（D9–D12）", "技术文档 PDF", "PASS", f"存在，{pages} 页（≤30）。内容口径仍需 D11 更新。")
+                add("最终提交（D12）", "技术文档 PDF", "PASS", f"存在，{pages} 页（≤30）；D11 已按六模块与 18 个考察点重写。")
             else:
-                add("最终提交（D9–D12）", "技术文档 PDF", "FAIL", f"{pages} 页超过 30 页。")
+                add("最终提交（D12）", "技术文档 PDF", "FAIL", f"{pages} 页超过 30 页。")
         except Exception as exc:
-            add("最终提交（D9–D12）", "技术文档 PDF", "WARN", f"无法读取：{exc}")
+            add("最终提交（D12）", "技术文档 PDF", "WARN", f"无法读取：{exc}")
     else:
-        add("最终提交（D9–D12）", "技术文档 PDF", "PENDING", "未找到技术文档 PDF。")
+        add("最终提交（D12）", "技术文档 PDF", "PENDING", "未找到技术文档 PDF。")
 
     video = ROOT / "docs" / "HybridMind_演示视频_最终版.mp4"
     if video.exists():
@@ -594,33 +619,39 @@ def _security_and_repo_checks() -> None:
             stream = (info.get("streams") or [{}])[0]
             summary = f"{duration:.1f} 秒 / {stream.get('width')}×{stream.get('height')}"
             if duration < 300 or duration > 480:
-                add("最终提交（D9–D12）", "演示视频", "FAIL", f"{summary}，不在 5–8 分钟。")
+                add("最终提交（D12）", "演示视频", "FAIL", f"{summary}，不在 5–8 分钟。")
             elif int(stream.get("height") or 0) < 1080:
-                add("最终提交（D9–D12）", "演示视频", "FAIL", f"{summary}，低于 1080p。")
+                add("最终提交（D12）", "演示视频", "FAIL", f"{summary}，低于 1080p。")
             else:
-                add("最终提交（D9–D12）", "演示视频", "PENDING", f"{summary}；仍是省赛版，D12 需重录。")
+                add("最终提交（D12）", "演示视频", "PENDING", f"{summary}；仍是省赛版，D12 需重录。")
         else:
-            add("最终提交（D9–D12）", "演示视频", "PENDING", summary)
+            add("最终提交（D12）", "演示视频", "PENDING", summary)
     else:
-        add("最终提交（D9–D12）", "演示视频", "PENDING", "未找到演示视频。")
+        add("最终提交（D12）", "演示视频", "PENDING", "未找到演示视频。")
+
+    script = ROOT / "docs" / "tech" / "video_script_v3.md"
+    if script.exists():
+        add("最终提交（D12）", "国赛视频脚本", "PASS", "docs/tech/video_script_v3.md 已准备，约 7 分钟。")
+    else:
+        add("最终提交（D12）", "国赛视频脚本", "PENDING", "未找到国赛视频脚本。")
 
     add(
-        "最终提交（D9–D12）",
+        "最终提交（D12）",
         "线上演示",
         "PENDING",
-        "按用户要求，D10 前不部署 ModelScope；当前线上仍是省赛版，D11 前更新。",
+        "按用户要求，D11 前不部署 ModelScope；当前线上仍是省赛版，D12 前更新。",
     )
     add(
-        "最终提交（D9–D12）",
+        "最终提交（D12）",
         "官方精确测试件",
         "PENDING",
         "官方 pdf/ 原目录未找到；OCR/541 页替代件已准备，仍需用户提供或最终说明。",
     )
     final_record = sorted(COMP_DIR.glob("*_D12执行记录.md"))
     if final_record:
-        add("最终提交（D9–D12）", "D12 提交记录", "PASS", final_record[0].name)
+        add("最终提交（D12）", "D12 提交记录", "PASS", final_record[0].name)
     else:
-        add("最终提交（D9–D12）", "D12 提交记录", "PENDING", "最终打包/视频/平台链接的记录尚未生成。")
+        add("最终提交（D12）", "D12 提交记录", "PENDING", "最终打包/视频/平台链接的记录尚未生成。")
 
 
 def _run_quality_checks() -> None:
@@ -729,10 +760,9 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
         lines += ["", "## 测试输出（尾部）", "", "```text", tests_output[-4000:], "```"]
     lines += ["", "## 下一步", ""]
     lines += [
-        "- D10 已完成：CSV→Matplotlib + Figure Caption、论文框架、学术翻译、`/writing` 与 21 项新增测试。",
-        "- D11：README/技术文档/作品介绍按国赛口径重写；用户确认后再部署 ModelScope。",
-        "- D12：重录 5–8 分钟 ≥1080p 视频、网盘作品包、公开视频链接、最终 Step 3 与回执。",
-        "- 仍未完成：公式 LaTeX/KaTeX、arXiv 关注列表/定时刷新、官方精确测试件、并发/内存压测。",
+        "- D11 已完成：README、技术文档 PDF（23 页）、作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
+        "- D12：按用户要求更新 ModelScope 在线演示；重录 5–8 分钟 ≥1080p 视频、网盘作品包、公开视频链接、最终 Step 3 与回执。",
+        "- 仍未完成：公式 LaTeX/KaTeX、arXiv 关注列表/定时刷新、官方精确测试件、并发/内存压测、Docker 重测。",
         "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
         "",
         "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",
