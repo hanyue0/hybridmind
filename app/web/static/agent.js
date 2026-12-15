@@ -137,7 +137,12 @@ function toolSummary(evt) {
     }
     case "csv_to_tikz":
     case "csv_to_mermaid":
-      return `${data.format} · ${data.chart_type} · ${data.rows} 行`;
+    case "csv_to_matplotlib":
+      return `${data.format} · ${data.chart_type} · ${data.rows} 行${data.caption ? " · 含图注" : ""}`;
+    case "paper_framework":
+      return `${(data.sections || []).length} 节 · ${data.source_count || 0} 条原文来源 · ${(data.gaps || []).length} 项待补充`;
+    case "academic_translate":
+      return `${data.direction || "en-zh"} · ${(data.translation || "").length} 字符`;
     default:
       return JSON.stringify(data).slice(0, 220);
   }

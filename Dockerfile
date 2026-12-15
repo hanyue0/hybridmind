@@ -19,7 +19,7 @@ ENV PYTHONUNBUFFERED=1 \
     ROUTER_MODE=learned
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        curl ca-certificates \
+        curl ca-certificates fonts-wqy-zenhei \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-15（D1–D9）
+> 更新时间：2026-12-15（D1–D10）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -83,6 +83,9 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | `csv_to_tikz` | CSV → pgfplots TikZ 代码 | 自动识别标签列/数值列，bar/line |
 | `csv_to_mermaid` | CSV → Mermaid xychart-beta | 同上，含坐标轴范围 |
 | `read_tables` | 读取论文表格（Markdown） | pdfplumber 懒抽取，可按页过滤 |
+| `csv_to_matplotlib` | CSV → Matplotlib 脚本 + 图注 | D10：确定性图注、支持中英文、服务端 PNG 预览；数值不交给模型 |
+| `paper_framework` | 本地语料 → 论文框架草稿 | D10：章节要点、原文证据、待补充项、本地参考文献候选；不补造文献 |
+| `academic_translate` | 整段学术翻译 | D10：保留段落/Markdown/公式/引用标记，en-zh / zh-en |
 
 Agent API：
 
@@ -165,7 +168,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 **166 项**。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 **187 项**。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
 
 ### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
 
@@ -188,7 +191,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 **验证与评测口径**
 
-- D6 结束时单测 **129 项全绿**（D6 新增 22 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物；D7 后为 143 项，D8 后为 153 项，D9 后为 166 项。
+- D6 结束时单测 **129 项全绿**（D6 新增 22 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物；D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 187 项。
 - `/graph` 已在 Edge 中验证：节点点击（BERT）、边点击（RAG→BERT 显示 3 个 Methods/Introduction 上下文与 94.0 分）、Future Work 面板与筛选均正常。
 - Agent 真实 Function Calling 验证（DeepSeek）：RoBERTa→BERT 问题调用 `citation_context`/`graph_neighbors` 等，回答含金量 91.2、substantive、4 处上下文；Future Work 重复方向问题调用 `future_work`，正确给出 F22（Lost-in-the-Middle↔ReAct）与 F23（RAG↔RAG Survey）为跨论文重复、F12 为 LoRA 单篇内部重复；两次 `citation_valid=true`、`grounded=true`。证据合成已修复「search 同 chunk 去重掉 Future Work 证据」的问题，并按同簇多条优先保留。
 - **D6 未改 chunk、检索、判分与 115 题评测链路**，因此 115 题三组数字继续沿用 D5 重跑结果（本地 71.3% / 云端 89.6% / 门控 85.2%）；后续若 D7+ 触及检索/判分，再按约定重跑三组。
@@ -221,7 +224,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
   - 对 19 节点图做无向化贪心模块度社区发现，得到 3 个主题社区（T1 基础模型/长上下文/高效适配 10 篇、T2 检索增强生成 6 篇、T3 推理与工具使用 3 篇）；社区名称按语料 `group` 标签启发式命名，并明确注明不是人工标注。
   - Future Work：34 组中 0 组达到 0.62 的自动解决阈值；优先展示 5 个有 2024+ 外部候选的开放方向；F1/F2/F28 仍留空，并注明是过滤链保守而非「无人研究」。
   - 外部候选按年份/相似度选 5 条；所有外部结果只作为「最新进展候选」，不进入 D6 的 `resolved_by`。
-- Agent 新增 `survey` 工具后共有 **19 个工具**，规划器新增 `survey` 意图；synthesizer 支持综述工具证据，并新增 `citation_source_map()` 把 AI 综述稿重排后的 `[E#]` 映射回 `/survey` 右侧来源卡片。
+- Agent 新增 `survey` 工具后，D8 时共有 **19 个工具**（D10 起 22 个），规划器新增 `survey` 意图；synthesizer 支持综述工具证据，并新增 `citation_source_map()` 把 AI 综述稿重排后的 `[E#]` 映射回 `/survey` 右侧来源卡片。
 - 新页面 `/survey`：结构化正文、10 条来源卡片、复制 Markdown、AI 综述稿（`POST /api/survey/ai`）；新增 `GET /api/survey`，页面提供 `top_k / max_future / max_external` 参数。
 - 真实 DeepSeek 调用验证：`/api/survey/ai` 生成中文综述，`citation_valid=true`、`invalid_refs=[]`、`grounded=true`；引用映射回 10 条综述来源。浏览器点击 `AI 综述稿` 验证通过。
 - 新增 `scripts/check_delivery.py`：按比赛要求与 Plan R 检查 D1–D8 记录、语料/图谱/缓存数字、19 工具、153 项测试、文档同步、.env/密钥/PDF/模型合规、18 个考察点覆盖情况；`--final` 作为最终提交门禁。
@@ -232,7 +235,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 ### 2.11 D9：版式阅读联动与科研入口
 
-- **根路径入口**：`/` 改为科研首页，展示语料统计、19 个工具、引用图谱示意、六大模块入口；旧算术路由实验保留在 `/legacy`。D9 首页统计由 `/api/survey` + `/api/agent/health` 读取，失败时静态兜底。
+- **根路径入口**：`/` 改为科研首页，展示语料统计、19 个工具（D10 起 22 个）、引用图谱示意、六大模块入口；旧算术路由实验保留在 `/legacy`。D9 首页统计由 `/api/survey` + `/api/agent/health` 读取，失败时静态兜底。
 - **标题树/References 侧栏**：新增 `app/rag/reading.py` 与 `GET /api/paper/{name}/reading`；标题树优先 PDF 书签，少于 3 条时回退 chunk 章节；侧栏可切 References 并筛选。
 - **引用↔References 双向跳转**：正文引用按数字组、范围、字符标签与作者-年份定位，返回 UTF-16 字符偏移；点击正文标记跳 References 并高亮，References 的「定位」跳回 chunk 与标记。
 - **中英对照与划词翻译**：`/paper` 新增双语对照模式（chunk 级英中两列共享滚动）；选中文字后点击“翻译所选”，调用 `POST /api/translate`。云端可用时优先云端，否则本地 Ollama；输出清理提示词回显，进程内缓存 256 条。
@@ -243,13 +246,26 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
   - 浏览器验证：标题树侧栏、双语切换、References 定位（跳回 `S17` 页 3 的 `[1]`）、划词翻译弹窗与科研首页均正常。
   - **D9 未改 chunk、检索、判分与 115 题链路**，三组数字继续沿用 D5 重跑结果。
 
-## 3. 当前缺口（D9 起继续）
+### 2.12 D10：CSV→Matplotlib + Caption、论文框架与学术翻译
+
+- **CSV→Matplotlib + Figure Caption**：`app/tools/data_viz.py` 新增 `csv_to_matplotlib`。图注由 CSV 可复算的统计生成（行数、最高/最低、首尾变化），支持中英文、图注编号与主题短语；不写显著性/因果。Matplotlib 脚本直接序列化解析后的 labels/values，不使用 `eval`；服务端用 Agg 渲染 PNG，`POST /api/visualize/csv` 返回代码、图注与 data URL。服务端不执行用户提供的代码。
+- **论文框架生成**：新增 `app/tools/writing.py`、`paper_framework` 与 `POST /api/writing/outline`。从 20 篇本地语料检索主题，先做查询词二次过滤与参考文献列表过滤，再按引言/相关工作/方法/实验/讨论/结论组织写作要点、原文证据与“待补充”；参考文献候选只列本地真实论文。每个来源带论文名、页码、chunk、章节与摘录。
+- **学术翻译**：`app/rag/translate.py` 新增整段学术翻译 prompt 与输出清理；`academic_translate` 与 `POST /api/writing/translate` 支持 en-zh / zh-en，最多 6000 字符，保留段落、Markdown、公式、数字和引用标记；云端优先、本地兜底，并有独立进程内缓存。D9 划词翻译链路保持不变。
+- **`/writing` 写作工作台**：三个页签（论文框架 / 学术翻译 / CSV→图表），展示来源卡片、待补充项、Markdown、PNG 预览、图注与可复制代码；首页、`/paper`、`/agent`、`/graph`、`/tracking`、`/survey` 已加入口。
+- **Agent 集成**：工具总数 **22 个**；规则规划器新增 visualization（CSV 数据存在时路由到图表工具）、writing（`paper_framework`）与 translation（`academic_translate`）分支；synthesizer 支持框架来源、翻译与 Matplotlib 图注证据；纯生成型工具输出不强制 [E#]，与原文证据混用时仍强制。
+- 验证：
+  - D10 新增 21 项测试，合计 **187 项全绿**：图注统计、Matplotlib 代码与 PNG、CSV 图表证据、规划器 CSV 抽取、框架章节/过滤/缺口/来源、写作工具、学术翻译清洗与假模型、翻译规划器、生成型证据 Guardrail、`/writing` 路由与 API 校验。
+  - `compileall`、`node --check`（含 writing.js）通过；真实 API 返回 22 个工具；框架接口返回来源/章节/缺口；真实 DeepSeek 学术翻译保留 RAG 与术语；浏览器三页签跑通。
+  - **D10 未改 chunk、检索、判分与 115 题链路**，三组数字继续沿用 D5 重跑结果。
+
+## 3. 当前缺口（D10 起继续）
 
 - 公式 LaTeX/KaTeX 渲染仍未接入；OCR/表格/标题树已有基础实现，但 DPR/Longformer/Lost 等无书签论文的标题树仍主要靠字号启发式；
 - 引用含金量/被引上下文已在 D6 接入，但仍是确定性规则：跨 chunk 被切断的引用句、表格内引用、跨页引用未专门处理；FiD 的 References 仍被合并成 1 条（D5 旧问题），其 6 条边的上下文主要靠作者-年份兜底，当前有 4 条 reference_only；
 - Future Work 语义聚类已在 D6 接入，但当前 20 篇语料只合并了 4 组、时间线高置信度已解决 0 组；D7 的 arXiv 候选只是 latest，不会自动改 `resolved_by`。换更大更新语料或换 embedding 模型后需重校 0.72 / 0.62 阈值；
-- arXiv 追踪是 2026-12-15 快照，需重跑 `scripts/build_arxiv_tracking.py` 刷新；F1/F2/F28 三组 latest 为空；外部检索依赖网络，演示时优先用缓存；**D8 选择自动综述，未实现定时刷新/关注列表**；
-- D9 已完成标题树侧栏、双语对照、划词翻译、引用↔References 双向跳转与科研首页；CSV→Matplotlib + Caption、论文框架生成、学术翻译待 D10；公式 LaTeX 仍未接入；arXiv 定时刷新/关注列表仍未做；
+- arXiv 追踪是 2026-12-15 快照，需重跑 `scripts/build_arxiv_tracking.py` 刷新；F1/F2/F28 三组 latest 为空；外部检索依赖网络，演示时优先用缓存；**D10 仍未实现 arXiv 关注列表/定时刷新**；
+- D10 已完成 CSV→Matplotlib + Caption、论文框架、整段学术翻译与 `/writing`；公式 LaTeX/KaTeX 仍未接入；并发/内存压测仍未做；
+- D10 限制：论文框架的章节归类依赖 PDF 章节名，跨论文主题会出现部分章节“待补充”；图注只写可复算统计，图表只支持单数值列 bar/line，CSV 仅粘贴输入；学术翻译为模型生成、最长 6000 字符，仍需人工核对术语与公式；
 - 自动综述是完全本地的图谱/缓存汇总，AI 综述稿依赖云端模型；阅读引用匹配是确定性规则，双语为块级对齐；局部图谱与外部候选的边界仍需人工复核；
 - References 解析是确定性启发式：编号/标签与悬挂缩进已覆盖 1403 条，个别断词、双栏/跨页排版仍需人工抽检（D5 已记录）；
 - 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
@@ -267,8 +283,8 @@ python scripts/build_arxiv_tracking.py      # D7：arXiv 推荐 + Future Work �
 python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
 python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 166 项
-python scripts/check_delivery.py --strict --run-tests --report   # D9 交付前检查
+python -m unittest discover -s tests -t .   # 187 项
+python scripts/check_delivery.py --strict --run-tests --report   # D10 交付前检查
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，
@@ -313,4 +329,14 @@ curl "http://127.0.0.1:8000/api/paper/attention_1706.03762v7/reading"
 curl -X POST http://127.0.0.1:8000/api/translate \
   -H "Content-Type: application/json" \
   -d "{\"text\":\"Attention is all you need.\",\"direction\":\"en-zh\",\"paper\":\"attention_1706.03762v7\"}"
+# D10
+curl -X POST http://127.0.0.1:8000/api/writing/outline \
+  -H "Content-Type: application/json" \
+  -d "{\"topic\":\"RAG retrieval\",\"language\":\"zh\",\"max_sources\":8}"
+curl -X POST http://127.0.0.1:8000/api/writing/translate \
+  -H "Content-Type: application/json" \
+  -d "{\"text\":\"Retrieval-augmented generation combines retrieval and generation.\",\"direction\":\"en-zh\"}"
+curl -X POST http://127.0.0.1:8000/api/visualize/csv \
+  -H "Content-Type: application/json" \
+  -d "{\"csv_text\":\"model,accuracy\\nBERT,0.71\\nRoBERTa,0.80\",\"chart_type\":\"bar\"}"
 ```

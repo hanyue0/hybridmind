@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HybridMind · 科研写作与图表工作台</title>
+  <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
+  <link rel="stylesheet" href="/static/paper.css?v=5" />
+  <link rel="stylesheet" href="/static/writing.css?v=1" />
+</head>
+<body class="writing-body">
+  <header class="topbar">
+    <a class="brand" href="/" title="返回 HybridMind 首页">
+      <span class="logo">◈</span>
+      <div>
+        <h1>HybridMind<span class="tag">科研写作 Copilot</span></h1>
+        <p class="subtitle">论文框架 · 学术翻译 · CSV→Matplotlib + Figure Caption</p>
+      </div>
+    </a>
+    <nav class="controls writing-nav" aria-label="主导航">
+      <a class="upload-btn" href="/paper">论文精读</a>
+      <a class="upload-btn" href="/agent">Agent 工作台</a>
+      <a class="upload-btn" href="/survey">自动综述</a>
+      <a class="upload-btn" href="/tracking">arXiv 追踪</a>
+    </nav>
+  </header>
+
+  <main class="writing-layout">
+    <div class="writing-tabs" role="tablist" aria-label="写作工具">
+      <button class="writing-tab active" type="button" role="tab" data-tab="outline" aria-selected="true">论文框架</button>
+      <button class="writing-tab" type="button" role="tab" data-tab="translate" aria-selected="false">学术翻译</button>
+      <button class="writing-tab" type="button" role="tab" data-tab="chart" aria-selected="false">CSV → 图表并写图注</button>
+      <span class="writing-tab-note">所有论文证据只来自本地 20 篇语料；图表数值由 CSV 解析，不交给模型编造。</span>
+    </div>
+
+    <div class="writing-grid">
+      <section class="panel writing-form">
+        <div class="panel-head">
+          <h2 id="form-title">论文框架</h2>
+          <span class="hint" id="form-status">等待输入</span>
+        </div>
+        <div class="form-body">
+          <form id="panel-outline" class="writing-panel" data-panel="outline">
+            <div class="field">
+              <label for="outline-topic">论文主题 / 研究问题</label>
+              <textarea id="outline-topic" maxlength="300" rows="3" placeholder="例如：RAG 检索增强生成中的知识更新与引用 faithfulness"></textarea>
+              <p class="field-note">框架会检索 20 篇本地论文，按章节列出写作要点、原文证据与待补充项；不会补造参考文献。</p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="outline-language">框架语言</label>
+                <select id="outline-language">
+                  <option value="zh">中文</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="outline-max-sources">检索来源上限</label>
+                <input id="outline-max-sources" type="number" min="3" max="12" value="8" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="outline-paper">聚焦论文（可选）</label>
+              <input id="outline-paper" list="paper-options" placeholder="留空 = 跨 20 篇语料检索；可填论文名，如 rag_survey_2312.10997" />
+              <datalist id="paper-options"></datalist>
+            </div>
+            <div class="writing-actions">
+              <button class="btn primary" id="outline-run" type="submit">生成论文框架</button>
+              <button class="btn" id="outline-example" type="button">填入示例</button>
+              <button class="btn ghost" id="outline-copy" type="button" disabled>复制 Markdown</button>
+            </div>
+            <p class="small-note">
+              框架是结构化写作草稿，不是自动生成的全篇论文；每条原文证据都带论文名、页码、chunk 与章节。
+            </p>
+          </form>
+
+          <form id="panel-translate" class="writing-panel" data-panel="translate" hidden>
+            <div class="field">
+              <label for="translate-text">待翻译文本</label>
+              <textarea id="translate-text" rows="10" maxlength="6000" placeholder="粘贴一段论文摘要、引言或方法段落…"></textarea>
+              <p class="field-note"><span id="translate-count">0</span> / 6000 字符 · 保留段落、公式、LaTeX、数字与引用标记。</p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="translate-direction">翻译方向</label>
+                <select id="translate-direction">
+                  <option value="en-zh">英译中（学术中文）</option>
+                  <option value="zh-en">中译英（学术英语）</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="translate-paper">论文上下文（可选）</label>
+                <input id="translate-paper" list="paper-options" placeholder="论文名，用于术语上下文" />
+              </div>
+            </div>
+            <div class="writing-actions">
+              <button class="btn primary" id="translate-run" type="submit">翻译这一段</button>
+              <button class="btn" id="translate-example" type="button">填入示例</button>
+              <button class="btn ghost" id="translate-copy" type="button" disabled>复制译文</button>
+            </div>
+            <p class="small-note">
+              学术翻译是受约束的翻译任务：不扩写、不加原文没有的结论；无云端模型时使用本地模型兜底，长段可能较慢。
+            </p>
+          </form>
+
+          <form id="panel-chart" class="writing-panel" data-panel="chart" hidden>
+            <div class="field">
+              <label for="chart-csv">CSV 数据</label>
+              <textarea id="chart-csv" rows="8" spellcheck="false" placeholder="第一行是表头，至少两列：标签列 + 数值列&#10;model,accuracy&#10;BERT,0.71&#10;RoBERTa,0.78"></textarea>
+              <p class="field-note">只接受真实数字；缺值或非数字会直接报错，不用模型猜数值。</p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="chart-type">图形类型</label>
+                <select id="chart-type">
+                  <option value="auto">自动（年份/数值标签 → 折线）</option>
+                  <option value="bar">柱状图</option>
+                  <option value="line">折线图</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="chart-caption-language">图注语言</label>
+                <select id="chart-caption-language">
+                  <option value="zh">中文图注</option>
+                  <option value="en">English caption</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="chart-label-column">标签列（可选）</label>
+                <input id="chart-label-column" placeholder="自动识别" />
+              </div>
+              <div class="field">
+                <label for="chart-value-column">数值列（可选）</label>
+                <input id="chart-value-column" placeholder="自动识别" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="chart-title">图标题（可选）</label>
+                <input id="chart-title" placeholder="默认使用数值列名" />
+              </div>
+              <div class="field">
+                <label for="chart-figure-number">图注编号</label>
+                <input id="chart-figure-number" type="number" min="1" max="999" value="1" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="chart-caption-hint">图注主题短语（可选）</label>
+              <input id="chart-caption-hint" maxlength="200" placeholder="例如：不同模型在 BLEU 上的对比" />
+              <p class="field-note">图注由行数、极值、首尾变化等可复算统计生成；也可以只改写主题短语，不改事实。</p>
+            </div>
+            <div class="writing-actions">
+              <button class="btn primary" id="chart-run" type="submit">生成图表与图注</button>
+              <button class="btn" id="chart-example" type="button">填入示例 CSV</button>
+              <button class="btn ghost" id="chart-copy" type="button" disabled>复制 Matplotlib 代码</button>
+            </div>
+            <p class="small-note">
+              服务端把解析后的 labels / values 渲染为 PNG；生成的 Python 代码不使用 eval，可离线重跑。
+            </p>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel writing-result">
+        <div class="panel-head">
+          <h2 id="result-title">生成结果</h2>
+          <span class="hint" id="result-status">等待生成</span>
+        </div>
+        <div class="result-scroll">
+          <div id="result-outline" class="result-panel" data-result="outline">
+            <div class="empty-state">
+              <span class="empty-mark">◈</span>
+              <h3>从证据出发，不先写结论</h3>
+              <p>输入一个主题，HybridMind 会检索本地论文，按「引言 / 相关工作 / 方法 / 实验 / 讨论 / 结论」组织框架；没有证据的章节会明确标成“待补充”。</p>
+            </div>
+          </div>
+          <div id="result-translate" class="result-panel" data-result="translate" hidden>
+            <div class="empty-state">
+              <span class="empty-mark">文</span>
+              <h3>学术翻译，不改变事实</h3>
+              <p>整段翻译会保留段落、公式、引用标记与数字；英文转中文时，模型名、数据集名和缩写保留原文。</p>
+            </div>
+          </div>
+          <div id="result-chart" class="result-panel" data-result="chart" hidden>
+            <div class="empty-state">
+              <span class="empty-mark">图</span>
+              <h3>CSV → 图 + 图注</h3>
+              <p>上传（粘贴）CSV，得到可重跑的 Matplotlib 脚本、确定性图注和 PNG 预览；数值不经过生成模型。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/common.js?v=1"></script>
+  <script src="/static/writing.js?v=1"></script>
+</body>
+</html>

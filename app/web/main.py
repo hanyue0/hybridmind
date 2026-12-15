@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import threading
@@ -39,10 +40,17 @@ from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
 from ..rag.qa import PaperQA, PaperStore
 from ..rag.reading import build_reading_data
-from ..rag.translate import clean_translation_text, translate_text
+from ..rag.translate import (
+    ACADEMIC_MAX_CHARS,
+    clean_academic_text,
+    clean_translation_text,
+    translate_academic_text,
+    translate_text,
+)
 from ..schemas import ChatRequest, ChatResponse
 from ..tools import (
     CorpusIndex,
+    ToolError,
     build_corpus_registry,
     register_arxiv_tools,
     register_data_viz_tools,
@@ -51,8 +59,11 @@ from ..tools import (
     register_survey_tools,
     register_table_tools,
     register_version_tools,
+    register_writing_tools,
 )
+from ..tools.data_viz import make_matplotlib, parse_csv, render_chart_png
 from ..tools.survey import citation_source_map
+from ..tools.writing import build_paper_framework
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
@@ -64,6 +75,7 @@ PAPER_META = manifest_by_name()
 # 这里用一个进程内字典记录进度，前端轮询 —— 单实例部署，够用且无需引入任务队列。
 INDEX_JOBS: dict = {}
 TRANSLATION_CACHE: dict = {}
+ACADEMIC_TRANSLATION_CACHE: dict = {}
 TRANSLATION_LOCK = threading.Lock()
 
 app = FastAPI(title="HybridMind", version=__version__)
@@ -130,6 +142,32 @@ class TranslateRequest(BaseModel):
     paper: str = ""
 
 
+class AcademicTranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=ACADEMIC_MAX_CHARS)
+    direction: str = "en-zh"
+    paper: str = ""
+
+
+class VisualizeRequest(BaseModel):
+    csv_text: str = Field(..., min_length=1, max_length=20000)
+    label_column: str = ""
+    value_column: str = ""
+    chart_type: str = "auto"
+    title: str = Field("", max_length=200)
+    x_label: str = Field("", max_length=120)
+    y_label: str = Field("", max_length=120)
+    caption_hint: str = Field("", max_length=200)
+    figure_number: int = Field(1, ge=1, le=999)
+    caption_language: str = "zh"
+
+
+class WritingOutlineRequest(BaseModel):
+    topic: str = Field(..., min_length=1, max_length=300)
+    language: str = "zh"
+    paper: str = ""
+    max_sources: int = Field(8, ge=3, le=12)
+
+
 AGENT_LOCK = threading.Lock()
 _AGENT_BUNDLE = None
 
@@ -150,6 +188,11 @@ def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusInd
                 register_data_viz_tools(registry)
                 register_table_tools(registry, index)
                 register_arxiv_tools(registry, index, upload_dir=UPLOAD_DIR)
+                register_writing_tools(
+                    registry,
+                    index,
+                    provider=paper_pipeline.cloud if settings.cloud_ready else paper_pipeline.local,
+                )
                 use_function_calling = (
                     settings.agent_planner in ("auto", "function_calling")
                     and settings.cloud_ready
@@ -226,6 +269,12 @@ def tracking_page() -> FileResponse:
 def survey_page() -> FileResponse:
     """D8：基于引用图谱与 Future Work 的自动综述页面。"""
     return FileResponse(STATIC_DIR / "survey.html")
+
+
+@app.get("/writing")
+def writing_page() -> FileResponse:
+    """D10：论文框架、学术翻译与 CSV→Matplotlib 图表工作台。"""
+    return FileResponse(STATIC_DIR / "writing.html")
 
 
 @app.get("/api/health")
@@ -710,6 +759,104 @@ def translate_selection(request: TranslateRequest) -> dict:
         if len(TRANSLATION_CACHE) >= 256:
             TRANSLATION_CACHE.clear()
         TRANSLATION_CACHE[key] = dict(result)
+    return result
+
+
+@app.post("/api/writing/translate")
+def academic_translate(request: AcademicTranslateRequest) -> dict:
+    """D10：整段/多段学术翻译，保留段落与 Markdown 结构。"""
+    direction = str(request.direction or "en-zh")
+    if direction not in ("en-zh", "zh-en"):
+        raise HTTPException(status_code=400, detail="direction 只能是 en-zh 或 zh-en")
+    # 学术翻译允许更长文本，并保留换行与 Markdown 结构。
+    try:
+        source = clean_academic_text(request.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    key = ("academic", direction, source, request.paper)
+    with TRANSLATION_LOCK:
+        cached = ACADEMIC_TRANSLATION_CACHE.get(key)
+    if cached:
+        return {**cached, "cached": True}
+
+    use_cloud = bool(settings.cloud_ready)
+    provider = paper_pipeline.cloud if use_cloud else paper_pipeline.local
+    title = PAPER_META.get(request.paper, {}).get("title", "") if request.paper else ""
+    try:
+        result = translate_academic_text(
+            provider,
+            source,
+            direction=direction,
+            paper_title=title,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"学术翻译失败：{exc}") from exc
+    result.update(
+        {
+            "cached": False,
+            "provider": "cloud" if use_cloud else "local",
+            "paper": request.paper,
+        }
+    )
+    with TRANSLATION_LOCK:
+        if len(ACADEMIC_TRANSLATION_CACHE) >= 64:
+            ACADEMIC_TRANSLATION_CACHE.clear()
+        ACADEMIC_TRANSLATION_CACHE[key] = dict(result)
+    return result
+
+
+@app.post("/api/writing/outline")
+def writing_outline(request: WritingOutlineRequest) -> dict:
+    """D10：确定性论文框架（检索本地语料，不编造文献与结果）。"""
+    try:
+        _, index = get_agent_bundle()
+        return build_paper_framework(
+            index,
+            topic=request.topic,
+            language=request.language,
+            paper=request.paper,
+            max_sources=request.max_sources,
+        )
+    except ToolError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/visualize/csv")
+def visualize_csv(request: VisualizeRequest) -> dict:
+    """D10：CSV → Matplotlib 脚本 + 确定性图注 + PNG 预览。"""
+    if request.chart_type not in ("auto", "bar", "line"):
+        raise HTTPException(status_code=400, detail="chart_type 只能是 auto / bar / line")
+    if request.caption_language not in ("zh", "en"):
+        raise HTTPException(status_code=400, detail="caption_language 只能是 zh 或 en")
+    try:
+        parsed = parse_csv(
+            request.csv_text,
+            value_column=request.value_column or None,
+            label_column=request.label_column or None,
+        )
+        result = make_matplotlib(
+            parsed,
+            chart_type=request.chart_type,
+            title=request.title,
+            x_label=request.x_label,
+            y_label=request.y_label,
+            caption_hint=request.caption_hint,
+            figure_number=request.figure_number,
+            caption_language=request.caption_language,
+        )
+        png = render_chart_png(
+            parsed,
+            chart_type=request.chart_type,
+            title=request.title,
+            x_label=request.x_label,
+            y_label=request.y_label,
+        )
+    except ToolError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"图表渲染失败：{exc}") from exc
+    result["image_data_url"] = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
     return result
 
 

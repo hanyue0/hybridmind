@@ -1,7 +1,7 @@
 """交付前检查：按国赛要求与 Plan R 核对已完成部分。
 
-默认是阶段性检查（D9 等里程碑），只把“当前已完成部分的不一致”记为 FAIL，
-把 D9–D12 的未来项记为 PENDING；最终提交前用 ``--final`` 把 PENDING 也视为失败。
+默认是阶段性检查（D10 等里程碑），只把“当前已完成部分的不一致”记为 FAIL，
+把 D11–D12 的未来项记为 PENDING；最终提交前用 ``--final`` 把 PENDING 也视为失败。
 ``--strict`` 还会把警告（例如工作区不干净）视为失败。
 
 用法：
@@ -31,8 +31,8 @@ sys.path.insert(0, str(ROOT))
 
 COMP_DIR = ROOT.parent / "国赛"
 DEFAULT_REPORT = COMP_DIR / "11_交付前检查报告.md"
-EXPECTED_TESTS = 166
-EXPECTED_TOOLS = 19
+EXPECTED_TESTS = 187
+EXPECTED_TOOLS = 22
 
 
 @dataclass
@@ -256,25 +256,30 @@ def _tool_checks() -> None:
 
     runtime, _ = get_agent_bundle()
     names = runtime.registry.names()
-    if len(names) != EXPECTED_TOOLS or "survey" not in names:
+    required_d10 = {"csv_to_matplotlib", "paper_framework", "academic_translate"}
+    missing_d10 = sorted(required_d10 - set(names))
+    if len(names) != EXPECTED_TOOLS or "survey" not in names or missing_d10:
         add(
             "功能按模块",
             "Agent 工具注册",
             "FAIL",
-            f"工具数 {len(names)}（预期 {EXPECTED_TOOLS}），survey={'survey' in names}；"
-            f"实际：{', '.join(names)}",
+            f"工具数 {len(names)}（预期 {EXPECTED_TOOLS}），survey={'survey' in names}，"
+            f"缺少 D10 工具={missing_d10}；实际：{', '.join(names)}",
         )
     else:
         add(
             "功能按模块",
             "Agent 工具注册",
             "PASS",
-            f"共 {len(names)} 个工具，D8 新增 survey；其余模块工具均仍可注册。",
+            (
+                f"共 {len(names)} 个工具，D10 新增 csv_to_matplotlib / paper_framework / "
+                "academic_translate；D8 survey 与其余模块工具均仍可注册。"
+            ),
         )
 
 
 def _module_checks(tests_ran: bool) -> None:
-    # 只核对“已经完成的 D1–D9”是否仍然存在，不把尚未轮到的任务误报成已实现。
+    # 只核对“已经完成的 D1–D10”是否仍然存在，不把尚未轮到的任务误报成已实现。
     required = {
         "M1 解析": [
             "app/rag/ocr.py",
@@ -298,7 +303,13 @@ def _module_checks(tests_ran: bool) -> None:
             "scripts/build_future_work.py",
             "scripts/build_citation_graph.py",
         ],
-        "M6 可视化": ["app/tools/data_viz.py"],
+        "M6 可视化": [
+            "app/tools/data_viz.py",
+            "app/tools/writing.py",
+            "app/web/static/writing.html",
+            "app/web/static/writing.js",
+            "app/web/static/writing.css",
+        ],
     }
     for label, files in required.items():
         missing = [name for name in files if not (ROOT / name).exists()]
@@ -326,6 +337,11 @@ def _module_checks(tests_ran: bool) -> None:
     else:
         add("功能按模块", "D9 科研首页与错误边界", "PASS", "科研首页、静态统计与全局错误提示已存在。")
 
+    if "writing.html" in read_text(ROOT / "app" / "web" / "main.py"):
+        add("功能按模块", "D10 /writing 写作工作台", "PASS", "论文框架 / 学术翻译 / CSV→Matplotlib+Caption 页面已接入路由。")
+    else:
+        add("功能按模块", "D10 /writing 写作工作台", "FAIL", "/writing 路由未接入。")
+
     if tests_ran:
         add("工程与测试", "单元测试", "PASS", "unittest discover 已运行（见下方测试结果）。")
     else:
@@ -337,14 +353,14 @@ def _module_checks(tests_ran: bool) -> None:
         "M3": ("标题树侧栏、双语对照、引用↔References 双向跳转、划词翻译已做；页图保留原始双栏/公式版式", "已覆盖"),
         "M4": ("arXiv 检索/推荐/下钻下载、缓存追踪、引用含金量、GitHub 复现检查已做；定时刷新/关注列表未做", "部分"),
         "M5": ("引用图、PageRank、Future Work 去重、自动综述与时间线已做", "已覆盖"),
-        "M6": ("TikZ/Mermaid/CSV→TikZ 已做；CSV→Matplotlib+Caption、综述写作、学术翻译待 D10", "部分"),
+        "M6": ("TikZ/Mermaid/Matplotlib+Caption、论文框架、学术翻译与 CSV 图表已做；公式渲染仍待补", "已覆盖"),
     }
     for code, (detail, status) in matrix.items():
         check_status = "PASS" if status == "已覆盖" else "PENDING"
         add("功能按模块", f"{code} 六大模块完成度", check_status, detail)
 
     # 18 个考察点：这是报告里最直观的“比赛要求 vs 已完成”矩阵。
-    cover("Agent / 工作流编排", "9%", "已覆盖", "Function Calling 多轮、规则回退、19 个工具、Task Plan 可视化。")
+    cover("Agent / 工作流编排", "9%", "已覆盖", "Function Calling 多轮、规则回退、22 个工具、Task Plan 可视化。")
     cover("抗幻觉 RAG 与源头溯源", "8%", "已覆盖", "chunk 行级 bbox / 页码锚点、证据校验、115 题评测；Dense+RRF 混合检索。")
     cover(
         "多模态与细粒度文档解析",
@@ -352,17 +368,17 @@ def _module_checks(tests_ran: bool) -> None:
         "部分",
         "RapidOCR、表格、标题树、References、541 页长书替代件已验证；公式 LaTeX 未接入，官方精确原件仍缺。",
     )
-    cover("Function Calling 与工具集成", "6%", "已覆盖", "18→19 个工具，含 arXiv、GitHub、CSV、Future Work、survey。")
+    cover("Function Calling 与工具集成", "6%", "已覆盖", "18→22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer。")
     cover("Prompt 与 Guardrails", "5%", "已覆盖", "注入/越狱/密钥阻断，[E#] 引用校验，外部候选边界提示。")
     cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述、D9 阅读联动。")
     cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
-    cover("科研交互模式创新", "7%", "已覆盖", "D9 新增标题树侧栏、双语对照、引用↔References 双向跳转与划词翻译。")
-    cover("代码质量与全栈架构", "4%", "已覆盖", "166 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
-    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D9 重新压测。")
-    cover("渲染性能与内存优化", "3%", "部分", "541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测尚待 D10。")
-    cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述与写作工具形成闭环。")
-    cover("功能闭环与测试用例通过率", "5%", "部分", "166 项单测全绿；但模块 1/6 与官方精确测试件仍有缺口。")
-    cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey 统一深色科研界面。")
+    cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台。")
+    cover("代码质量与全栈架构", "4%", "已覆盖", "187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
+    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D10 重新压测。")
+    cover("渲染性能与内存优化", "3%", "部分", "541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测仍未做。")
+    cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环。")
+    cover("功能闭环与测试用例通过率", "5%", "部分", "187 项单测全绿；M6 已闭环；官方精确测试件与公式解析仍有缺口。")
+    cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色科研界面。")
     cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动与引用双向跳转已接入；双栏/公式以页图保留原版式。")
     cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
     cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研。")
@@ -375,18 +391,19 @@ def _docs_checks() -> None:
     handover = read_text(COMP_DIR / "06_新对话交接说明.md")
     d8_record = read_text(COMP_DIR / "10_D8执行记录.md")
     d9_record = read_text(COMP_DIR / "10_D9执行记录.md")
+    d10_record = read_text(COMP_DIR / "10_D10执行记录.md")
 
-    for day in range(1, 10):
+    for day in range(1, 11):
         matches = sorted(COMP_DIR.glob(f"*_D{day}执行记录.md"))
         if matches:
             add("阶段与流程", f"D{day} 执行记录", "PASS", matches[0].name)
         else:
             add("阶段与流程", f"D{day} 执行记录", "FAIL", "缺少执行记录。")
 
-    if "D1–D9" in handover or "D1-D9" in handover:
-        add("阶段与流程", "交接说明已更新到 D9", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D9。")
+    if "D1–D10" in handover or "D1-D10" in handover:
+        add("阶段与流程", "交接说明已更新到 D10", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D10。")
     else:
-        add("阶段与流程", "交接说明已更新到 D9", "FAIL", "交接说明仍停留在旧阶段。")
+        add("阶段与流程", "交接说明已更新到 D10", "FAIL", "交接说明仍停留在旧阶段。")
 
     command_ok = "check_delivery.py" in handover and "--run-tests" in handover
     if command_ok:
@@ -394,15 +411,15 @@ def _docs_checks() -> None:
     else:
         add("阶段与流程", "提示词指令包含交付前检查命令", "FAIL", "交接说明未包含交付前检查命令。")
 
-    if "166" in readme and "166" in planr and "166" in handover:
-        add("工程与测试", "文档同步 166 项测试", "PASS", "README / PlanR / 交接说明均写入 166 项。")
+    if "187" in readme and "187" in planr and "187" in handover:
+        add("工程与测试", "文档同步 187 项测试", "PASS", "README / PlanR / 交接说明均写入 187 项。")
     else:
-        add("工程与测试", "文档同步 166 项测试", "FAIL", "文档中的测试数未同步到 166。")
+        add("工程与测试", "文档同步 187 项测试", "FAIL", "文档中的测试数未同步到 187。")
 
-    if "19 个工具" in readme and "19 个工具" in planr and "19" in handover:
-        add("功能按模块", "文档同步 19 个工具", "PASS", "README / PlanR / 交接说明均写入 19 个工具。")
+    if "22 个工具" in readme and "22 个工具" in planr and "22" in handover:
+        add("功能按模块", "文档同步 22 个工具", "PASS", "README / PlanR / 交接说明均写入 22 个工具。")
     else:
-        add("功能按模块", "文档同步 19 个工具", "FAIL", "文档中的工具总数未同步到 19。")
+        add("功能按模块", "文档同步 22 个工具", "FAIL", "文档中的工具总数未同步到 22。")
 
     if "survey" in readme and "survey" in planr and "/survey" in handover:
         add("功能按模块", "文档同步自动综述", "PASS", "README / PlanR / 交接说明均记录 /survey 与 survey 工具。")
@@ -423,6 +440,30 @@ def _docs_checks() -> None:
         add("阶段与流程", "D9 执行记录", "PASS", "10_D9执行记录.md 已记录测试数、工具数与验证结果。")
     else:
         add("阶段与流程", "D9 执行记录", "FAIL", "10_D9执行记录.md 内容不完整。")
+
+    if "D10" in d10_record and "187" in d10_record and "22" in d10_record:
+        add("阶段与流程", "D10 执行记录", "PASS", "10_D10执行记录.md 已记录测试数、工具数与验证结果。")
+    else:
+        add("阶段与流程", "D10 执行记录", "FAIL", "10_D10执行记录.md 内容不完整。")
+
+    if (
+        "csv_to_matplotlib" in readme and "paper_framework" in readme and "academic_translate" in readme
+        and "csv_to_matplotlib" in planr and "paper_framework" in planr and "academic_translate" in planr
+        and "csv_to_matplotlib" in handover and "paper_framework" in handover and "academic_translate" in handover
+    ):
+        add(
+            "功能按模块",
+            "文档同步 D10 写作与图表",
+            "PASS",
+            "README / PlanR / 交接说明均记录 csv_to_matplotlib、paper_framework、academic_translate。",
+        )
+    else:
+        add("功能按模块", "文档同步 D10 写作与图表", "FAIL", "D10 写作与图表工具未在三份文档中同步。")
+
+    if "/writing" in readme and "/writing" in planr and "/writing" in handover:
+        add("功能按模块", "文档同步 /writing", "PASS", "README / PlanR / 交接说明均记录 /writing 工作台。")
+    else:
+        add("功能按模块", "文档同步 /writing", "FAIL", "D10 /writing 工作台未在三份文档中同步。")
 
     for label, text in [("README", readme), ("PlanR", planr), ("交接说明", handover)]:
         missing = [value for value in ("71.3%", "89.6%", "85.2%") if value not in text]
@@ -567,7 +608,7 @@ def _security_and_repo_checks() -> None:
         "最终提交（D9–D12）",
         "线上演示",
         "PENDING",
-        "按用户要求，D9 前不部署 ModelScope；当前线上仍是省赛版，D11 前更新。",
+        "按用户要求，D10 前不部署 ModelScope；当前线上仍是省赛版，D11 前更新。",
     )
     add(
         "最终提交（D9–D12）",
@@ -598,6 +639,7 @@ def _run_quality_checks() -> None:
             ROOT / "app" / "web" / "static" / "survey.js",
             ROOT / "app" / "web" / "static" / "tracking.js",
             ROOT / "app" / "web" / "static" / "graph.js",
+            ROOT / "app" / "web" / "static" / "writing.js",
         ]
         failed = []
         for path in files:
@@ -613,7 +655,7 @@ def _run_quality_checks() -> None:
             )
             if proc.returncode != 0:
                 failed.append(path.name)
-        add("工程与测试", "前端 JS 语法", "FAIL" if failed else "PASS", "失败：" + "、".join(failed) if failed else "common / paper / home / agent / survey / tracking / graph 语法检查通过。")
+        add("工程与测试", "前端 JS 语法", "FAIL" if failed else "PASS", "失败：" + "、".join(failed) if failed else "common / paper / home / agent / survey / tracking / graph / writing 语法检查通过。")
 
 
 def _maybe_test_checks(should_run_tests: bool) -> tuple[bool, int, str]:
@@ -687,10 +729,10 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
         lines += ["", "## 测试输出（尾部）", "", "```text", tests_output[-4000:], "```"]
     lines += ["", "## 下一步", ""]
     lines += [
-        "- 继续 D9：`/paper` 标题树侧栏、引用↔References 双向跳转、中英联动/划词翻译、根路径入口整理。",
-        "- D10：CSV→Matplotlib + Figure Caption、论文框架生成、学术翻译、公式渲染与并发压测。",
+        "- D10 已完成：CSV→Matplotlib + Figure Caption、论文框架、学术翻译、`/writing` 与 21 项新增测试。",
         "- D11：README/技术文档/作品介绍按国赛口径重写；用户确认后再部署 ModelScope。",
         "- D12：重录 5–8 分钟 ≥1080p 视频、网盘作品包、公开视频链接、最终 Step 3 与回执。",
+        "- 仍未完成：公式 LaTeX/KaTeX、arXiv 关注列表/定时刷新、官方精确测试件、并发/内存压测。",
         "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
         "",
         "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",

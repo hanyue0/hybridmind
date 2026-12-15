@@ -27,9 +27,18 @@ INTENTS = (
     "discovery",
     "visualization",
     "reproduction",
+    "writing",
+    "translation",
 )
 
 _SURVEY_HINTS = ("综述", "survey", "研究现状", "研究全景", "领域总结", "文献回顾")
+_WRITING_HINTS = (
+    "论文框架", "论文提纲", "写作框架", "开题报告", "论文结构", "paper framework", "paper outline",
+)
+_TRANSLATION_HINTS = (
+    "学术翻译", "翻译成英文", "翻译成中文", "译为英文", "译为中文", "translate to english",
+    "translate to chinese", "translate into english", "translate into chinese",
+)
 _GRAPH_HINTS = ("图谱", "引用网络", "pagerank", "centrality", "基石", "future work", "未来工作")
 _DISCOVERY_HINTS = ("检索", "追踪", "推荐", "下载", "arxiv", "最新论文", "关注")
 _VIS_HINTS = ("csv", "图表", "图注", "caption", "tikz", "mermaid", "matplotlib", "可视化", "柱状图", "折线图")
@@ -41,6 +50,10 @@ def classify_intent(question: str) -> str:
     text = (question or "").lower()
     if any(hint in text for hint in _VIS_HINTS):
         return "visualization"
+    if any(hint in text for hint in _WRITING_HINTS):
+        return "writing"
+    if any(hint in text for hint in _TRANSLATION_HINTS):
+        return "translation"
     if any(hint in text for hint in _SURVEY_HINTS):
         return "survey"
     if any(hint in text for hint in _GRAPH_HINTS):
@@ -74,6 +87,71 @@ def comparison_queries(question: str) -> List[str]:
     return [text]
 
 
+def framework_topic(question: str) -> str:
+    """从「帮我生成关于 X 的论文框架」里抽出主题；抽不到时保留原句。"""
+    text = (question or "").strip()
+    patterns = [
+        r"关于\s*(.+?)\s*的.*?(?:论文)?(?:框架|提纲|outline)",
+        r"以\s*(.+?)\s*(?:为|作为)?主题",
+        r"(?:论文框架|论文提纲|开题报告)\s*[：:]\s*(.+)$",
+        r"(?:生成|写|搭建|整理)\s*(?:一个|一份)?\s*(.+?)\s*的?\s*(?:论文)?(?:框架|提纲)",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            value = match.group(1).strip(" ，。,:：")
+            if value:
+                return value[:300]
+    cleaned = re.sub(
+        r"^(?:请|帮我|帮忙|麻烦)?(?:生成|写|搭建|整理)?(?:一个|一份)?",
+        "",
+        text,
+    ).strip(" ，。,:：")
+    return (cleaned or text)[:300]
+
+
+def extract_chart_csv(question: str) -> str:
+    """从对话里抽取显式给出的 CSV（冒号/换行后的多行文本）。"""
+    text = (question or "").strip()
+    for separator in ("：", ":"):
+        if separator in text:
+            tail = text.split(separator, 1)[1].strip()
+            if "\n" in tail or "," in tail:
+                return tail
+    # 也接受把 CSV 放在代码围栏里的写法
+    match = re.search(r"```(?:csv)?\s*(.+?)```", text, re.S)
+    return match.group(1).strip() if match else ""
+
+
+def chart_type_hint(question: str) -> str:
+    text = (question or "").lower()
+    if any(hint in text for hint in ("折线", "line")):
+        return "line"
+    if any(hint in text for hint in ("柱状", "条形", "bar")):
+        return "bar"
+    return "auto"
+
+
+def translation_request(question: str) -> tuple[str, str]:
+    """返回 (待翻译正文, 方向)；只从显式给出正文的冒号/换行后抽取。"""
+    text = (question or "").strip()
+    lower = text.lower()
+    if any(hint in lower for hint in ("英译中", "翻译成中文", "译为中文", "to chinese", "into chinese")):
+        direction = "en-zh"
+    elif any(hint in lower for hint in ("中译英", "翻译成英文", "译为英文", "to english", "into english")):
+        direction = "zh-en"
+    else:
+        direction = "en-zh"
+    body = text
+    for separator in ("：", ":"):
+        if separator in text:
+            tail = text.split(separator, 1)[1].strip()
+            if tail:
+                body = tail
+                break
+    return body, direction
+
+
 class RuleBasedPlanner:
     def __init__(self, available_tools: Optional[Iterable[str]] = None) -> None:
         self.available_tools = set(available_tools or [])
@@ -104,6 +182,53 @@ class RuleBasedPlanner:
         if intent == "listing" and self._has("list_papers"):
             add_tool("列出语料库论文", "list_papers", {}, "论文标题、年份与索引状态")
             reasoning = "用户询问语料库范围，先调用 list_papers 获取可引用的文献清单。"
+        elif intent == "visualization" and extract_chart_csv(question) and any(
+            self._has(name) for name in ("csv_to_matplotlib", "csv_to_tikz", "csv_to_mermaid")
+        ):
+            csv_text = extract_chart_csv(question)
+            lowered = question.lower()
+            if "tikz" in lowered and self._has("csv_to_tikz"):
+                tool, fmt = "csv_to_tikz", "TikZ"
+            elif "mermaid" in lowered and self._has("csv_to_mermaid"):
+                tool, fmt = "csv_to_mermaid", "Mermaid"
+            elif self._has("csv_to_matplotlib"):
+                tool, fmt = "csv_to_matplotlib", "Matplotlib + Figure Caption"
+            elif self._has("csv_to_tikz"):
+                tool, fmt = "csv_to_tikz", "TikZ"
+            else:
+                tool, fmt = "csv_to_mermaid", "Mermaid"
+            add_tool(
+                f"把 CSV 转换为 {fmt}",
+                tool,
+                {
+                    "csv_text": csv_text,
+                    "chart_type": chart_type_hint(question),
+                },
+                "真实数值解析后的图表代码；Matplotlib 同时返回确定性图注",
+            )
+            reasoning = (
+                "用户给出 CSV 并要求可视化；调用确定性图表工具，不让模型改写数值。"
+            )
+        elif intent == "writing" and self._has("paper_framework"):
+            add_tool(
+                "检索本地语料并生成论文框架",
+                "paper_framework",
+                {"topic": framework_topic(question), "max_sources": 8},
+                "按章节组织的写作要点、原文证据、待补充项与本地参考文献候选",
+            )
+            reasoning = (
+                "用户要求论文框架；调用 paper_framework 从本地 20 篇语料检索证据，"
+                "按标准章节整理并明确标注待补充项，不编造文献。"
+            )
+        elif intent == "translation" and self._has("academic_translate"):
+            body, direction = translation_request(question)
+            add_tool(
+                "学术翻译",
+                "academic_translate",
+                {"text": body, "direction": direction},
+                "保留段落、公式与引用标记的学术译文",
+            )
+            reasoning = "用户要求学术翻译；调用 academic_translate 做受约束的整段翻译。"
         elif intent == "survey" and self._has("survey"):
             add_tool(
                 "生成引用图谱领域综述",
