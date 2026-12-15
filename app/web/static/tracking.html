@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HybridMind · arXiv 追踪与推荐</title>
+  <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
+  <link rel="stylesheet" href="/static/paper.css?v=4" />
+  <link rel="stylesheet" href="/static/tracking.css?v=1" />
+</head>
+<body class="tracking-body">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <div>
+        <h1>HybridMind<span class="tag">arXiv 追踪</span></h1>
+        <p class="subtitle">自动检索 · 主题推荐 · Future Work 最新进展 · 下钻下载</p>
+      </div>
+    </div>
+    <div class="controls">
+      <a class="upload-btn" href="/paper" title="论文精读">论文精读</a>
+      <a class="upload-btn" href="/graph" title="引用图谱与 Future Work">引用图谱</a>
+      <a class="upload-btn" href="/agent" title="Agent 工作台">Agent 工作台</a>
+    </div>
+  </header>
+
+  <main class="tracking-layout">
+    <section class="panel tracking-main">
+      <div class="panel-head">
+        <h2>arXiv 实时检索</h2>
+        <span class="hint" id="search-status">arXiv Atom API · 无需 API Key</span>
+      </div>
+      <form class="search-form" id="search-form">
+        <input id="search-query" type="text" placeholder="例如：LoRA efficient adaptation / RAG joint training / CUDA attention kernel" />
+        <select id="search-mode" aria-label="检索模式">
+          <option value="or">OR 召回优先</option>
+          <option value="and">AND 精确优先</option>
+        </select>
+        <select id="search-sort" aria-label="排序">
+          <option value="relevance">按相关性</option>
+          <option value="submittedDate">按提交时间</option>
+        </select>
+        <label class="inline-field">自 <input id="search-year" type="number" value="2024" min="2015" max="2030" /></label>
+        <label class="inline-field">最多 <input id="search-max" type="number" value="8" min="1" max="30" /></label>
+        <button type="submit" id="search-btn">检索</button>
+      </form>
+      <div class="result-list" id="search-results">
+        <p class="muted-line">输入关键词后检索近年 arXiv 论文。结果只作候选，下载后可进入上传库精读。</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="panel-head compact-head">
+        <h2>按论文推荐</h2>
+        <span class="hint" id="recommend-status">优先使用预计算缓存</span>
+      </div>
+      <form class="search-form" id="recommend-form">
+        <select id="recommend-paper" aria-label="选择论文"></select>
+        <label class="inline-field">最多 <input id="recommend-limit" type="number" value="5" min="1" max="10" /></label>
+        <label class="inline-field">自 <input id="recommend-year" type="number" value="2024" min="2015" max="2030" /></label>
+        <label class="checkline compact"><input id="recommend-refresh" type="checkbox" /> 强制实时</label>
+        <button type="submit" id="recommend-btn">推荐</button>
+      </form>
+      <div class="result-list" id="recommend-results">
+        <p class="muted-line">选择一篇论文，按标题+摘要的主题相似度找近年相关论文。</p>
+      </div>
+    </section>
+
+    <aside class="panel tracking-side">
+      <div class="panel-head">
+        <h2>Future Work 最新进展</h2>
+        <span class="hint" id="future-status">读取缓存</span>
+      </div>
+      <div class="tracking-meta" id="tracking-meta"></div>
+      <div class="future-list" id="future-list">
+        <p class="muted-line">正在加载…</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="conn">就绪</span>
+    <span class="spacer"></span>
+    <span>外部结果仅作候选，不替代正文证据</span>
+  </footer>
+
+  <script src="/static/tracking.js?v=1"></script>
+</body>
+</html>

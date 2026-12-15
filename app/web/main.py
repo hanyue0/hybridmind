@@ -42,6 +42,7 @@ from ..schemas import ChatRequest, ChatResponse
 from ..tools import (
     CorpusIndex,
     build_corpus_registry,
+    register_arxiv_tools,
     register_data_viz_tools,
     register_insight_tools,
     register_repo_tools,
@@ -106,6 +107,11 @@ class AgentAsk(BaseModel):
     question: str = Field(..., min_length=1, max_length=2000)
 
 
+class ArxivDownloadRequest(BaseModel):
+    arxiv_id: str = Field(..., min_length=4, max_length=32)
+    force: bool = False
+
+
 AGENT_LOCK = threading.Lock()
 _AGENT_BUNDLE = None
 
@@ -123,6 +129,7 @@ def get_agent_bundle() -> tuple[AgentRuntime | FunctionCallingRuntime, CorpusInd
                 register_repo_tools(registry, index)
                 register_data_viz_tools(registry)
                 register_table_tools(registry, index)
+                register_arxiv_tools(registry, index, upload_dir=UPLOAD_DIR)
                 use_function_calling = (
                     settings.agent_planner in ("auto", "function_calling")
                     and settings.cloud_ready
@@ -181,6 +188,12 @@ def agent_page() -> FileResponse:
 def graph_page() -> FileResponse:
     """D6：引用图谱与 Future Work 时间线页面。"""
     return FileResponse(STATIC_DIR / "graph.html")
+
+
+@app.get("/tracking")
+def tracking_page() -> FileResponse:
+    """D7：arXiv 检索、推荐与追踪页面。"""
+    return FileResponse(STATIC_DIR / "tracking.html")
 
 
 @app.get("/api/health")
@@ -314,6 +327,79 @@ def future_work(
     if paper:
         arguments["paper"] = paper
     result = runtime.registry.execute("future_work", arguments)
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/arxiv/search")
+def arxiv_search_endpoint(
+    query: str,
+    max_results: int = 10,
+    mode: str = "and",
+    year_from: int = settings.arxiv_year_from,
+    sort_by: str = "relevance",
+) -> dict:
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute(
+        "arxiv_search",
+        {
+            "query": query,
+            "max_results": max_results,
+            "mode": mode,
+            "year_from": year_from,
+            "sort_by": sort_by,
+        },
+    )
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/arxiv/recommend")
+def arxiv_recommend(
+    paper: str,
+    limit: int = 5,
+    year_from: int | None = None,
+    refresh: bool = False,
+) -> dict:
+    runtime, _ = get_agent_bundle()
+    arguments = {"paper": paper, "limit": limit, "refresh": refresh}
+    if year_from is not None:
+        arguments["year_from"] = year_from
+    result = runtime.registry.execute("recommend_papers", arguments)
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/arxiv/future")
+def arxiv_future(limit: int = 12, exclude_resolved: bool = True) -> dict:
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute(
+        "future_work",
+        {"limit": limit, "exclude_resolved": exclude_resolved, "semantic_dedup": True},
+    )
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.get("/api/arxiv/status")
+def arxiv_status() -> dict:
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute("arxiv_status", {})
+    if not result.ok:
+        raise HTTPException(status_code=400, detail=result.error)
+    return result.data
+
+
+@app.post("/api/arxiv/download")
+def arxiv_download(request: ArxivDownloadRequest) -> dict:
+    runtime, _ = get_agent_bundle()
+    result = runtime.registry.execute(
+        "download_arxiv", {"arxiv_id": request.arxiv_id, "force": request.force}
+    )
     if not result.ok:
         raise HTTPException(status_code=400, detail=result.error)
     return result.data

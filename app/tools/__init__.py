@@ -1,4 +1,5 @@
 from .base import ToolError, ToolRegistry, ToolResult, ToolSpec, object_schema
+from .arxiv import register_arxiv_tools
 from .corpus import CorpusIndex, CorpusHit, build_corpus_registry, resolve_paper_name
 from .data_viz import register_data_viz_tools
 from .insights import register_insight_tools
@@ -19,6 +20,7 @@ __all__ = [
     "register_version_tools",
     "register_repo_tools",
     "register_data_viz_tools",
+    "register_arxiv_tools",
     "register_table_tools",
     "object_schema",
 ]

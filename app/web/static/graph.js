@@ -560,6 +560,13 @@ function renderFuture() {
     .map((item, index) => {
       const nearest = item.nearest_later;
       const resolved = item.resolved_by || [];
+      const external = item.external_latest || [];
+      const externalNote = external.length
+        ? "arXiv 最新：" + external
+            .slice(0, 2)
+            .map((row) => `${escapeHtml(row.title)} (${row.year || "?"}, sim=${Number(row.similarity || 0).toFixed(2)})`)
+            .join("；")
+        : "";
       const note = resolved.length
         ? `疑似已被更晚论文解决：${resolved
             .slice(0, 2)
@@ -574,6 +581,7 @@ function renderFuture() {
           <span>同簇 ${item.cluster_size ?? 1} 条${item.cross_paper_duplicate ? ` · 跨论文 ${item.paper_count ?? 0} 篇` : ""}</span></div>
         <div class="f-text">${escapeHtml(item.text || "")}</div>
         <div class="f-note${resolved.length ? " warn" : ""}">${note}</div>
+        ${externalNote ? `<div class="f-note">${externalNote}</div>` : ""}
       </button>`;
     })
     .join("");

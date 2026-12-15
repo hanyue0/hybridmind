@@ -5,7 +5,7 @@
 
 **一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
 
-> **国赛版开发中（2026-12-15，D1–D6）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**14 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **国赛版开发中（2026-12-15，D1–D7）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**18 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -13,11 +13,11 @@
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 在线演示 | <https://hanyue0-hybridmind.ms.show/paper> | **仍是省赛版**（D6 起未重新部署，等作品完成后再更新） |
+| 在线演示 | <https://hanyue0-hybridmind.ms.show/paper> | **仍是省赛版**（D7 起未重新部署，等作品完成后再更新） |
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，省赛版；国赛需重录 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页，省赛版；D11 按国赛要求重写 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，省赛版；D11 按国赛七项重做并生成在线链接 |
-| 代码仓库 | 本仓库 | 129 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22） |
+| 代码仓库 | 本仓库 | 143 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14） |
 
 ## 实测结果
 
@@ -38,6 +38,15 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - 71 条引用边中 **67 条**在正文里定位到了引用句，共 **167 个上下文**；**9 条**被判为应付式引用（4 条只在参考文献列表出现，5 条只在引言/相关工作被顺带提一句）。含金量标签：实质引用 38 条、背景引用 29 条、仅参考文献 4 条，平均 67.2 分；PageRank 前五仍为 Attention / BERT / RoBERTa / T5 / RAG。
 - Future Work：从 19 篇独立工作抽到 **38 条候选**，语义聚类（阈值 0.72）得到 **34 组**，合并了 4 组同义方向（LoRA 内部 2 条、Lost-in-the-Middle↔ReAct 的解码方向、RAG↔RAG Survey 的未来方向、RoBERTa↔T5 的多任务微调方向）。与更晚论文比对的「已解决」阈值为 0.62，当前 20 篇语料中 **0 组**达到高置信度；每组都保留最近后续论文与相似度（最高 0.549，GPT-3↔LoRA），不会把「低置信度相似」硬说成已解决。
 - 新页面 `/graph` 可视化 19 节点 / 71 边，支持节点/边点击、含金量滑杆、隐藏应付式引用、PageRank/度中心性/介数排行榜，以及 Future Work 时间线面板。Agent 新增 `citation_context`、`graph_rank` 两个工具，共 14 个。
+
+**D7（arXiv 自动检索 / 推荐 / 最新进展 / 下钻下载）**：同样没有改 chunk、检索与判分，115 题数字继续有效。本轮新增：
+
+- `app/tools/arxiv.py`：arXiv Atom API 检索（无需 API Key，约 3 秒限速）、按论文标题+摘要的 IDF 检索词与向量重排推荐、PDF 下载与解析入上传库。
+- `scripts/build_arxiv_tracking.py` 生成 `data/papers/arxiv_tracking.json`：**19 篇独立工作各 3 条推荐（57 条）**；**34 组 Future Work 各取 2024 年后候选**，按「源论文短主题短语 + 方向词 + 具体词命中 + arXiv 类别白名单」过滤后保留 **85 条**；F1/F2/F28 没有达到门槛的候选，因此如实留空。
+- 检索词：用户查询用轻量分词 + 同义扩展（RAG→retrieval-augmented/generation，LoRA→low-rank/adaptation，joint→jointly/end-to-end 等），默认 AND 精确检索、空结果自动退回 OR。实测「RAG joint training」能命中 2025 年 *Improving End-to-End Training of Retrieval-Augmented Generation Models via Joint Stochastic Approximation*。
+- Agent 新增 4 个工具：`arxiv_search`、`recommend_papers`、`download_arxiv`、`arxiv_status`，共 **18 个**；`future_work` 工具会给每组 Future Work 附加 `external_latest`（只作候选，不宣称已解决）。
+- 新页面 `/tracking`：实时检索、按论文推荐、Future Work 最新进展、下载并解析（进入上传库，不修改 20 篇 manifest）。API：`/api/arxiv/search`、`/api/arxiv/recommend`、`/api/arxiv/future`、`/api/arxiv/status`、`/api/arxiv/download`。
+- 下载实测：`2607.11940` 下载并解析为 15 页 / 86 块，出现在上传库；测试后已清理该演示文件。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。
 
@@ -97,6 +106,7 @@ python scripts/build_paper_structure.py              # References 结构化进�
 python scripts/audit_corpus.py --require-zh
 python scripts/build_citation_graph.py              # 71 条引用边 + 被引上下文/含金量
 python scripts/build_future_work.py                 # D6：Future Work 语义聚类与时间线缓存
+python scripts/build_arxiv_tracking.py              # D7：arXiv 推荐与 Future Work 最新进展（需外网）
 python scripts/build_embedding_cache.py             # 预建 Dense 向量缓存（首次需下载模型）
 python scripts/fetch_official_fixtures.py            # 可选：OCR/541 页长书替代件
 
@@ -105,9 +115,11 @@ python scripts/fetch_official_fixtures.py            # 可选：OCR/541 页长�
 # 论文精读：http://127.0.0.1:8000/paper
 # Agent 工作台：http://127.0.0.1:8000/agent
 # 引用图谱与 Future Work：http://127.0.0.1:8000/graph
+# arXiv 检索/推荐/最新进展：http://127.0.0.1:8000/tracking
 # 旧版问答：http://127.0.0.1:8000/
 # Agent API：GET /api/agent/health · POST /api/agent/ask · POST /api/agent/stream
 # D6 API：GET /api/graph · GET /api/graph/rank · GET /api/citation/context · GET /api/future-work
+# D7 API：GET /api/arxiv/search · GET /api/arxiv/recommend · GET /api/arxiv/future · GET /api/arxiv/status · POST /api/arxiv/download
 ```
 
 没有独立显卡也能跑：本作品在 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成开发与全部评测，本地推理走 CPU（约 3–4 token/s）。
@@ -123,9 +135,10 @@ python -m app.eval.run_eval_rag --mode gated --router rule    # 证据门控（�
 python scripts/bench_retrieval.py    # BM25 / Dense / RRF 检索消融
 python scripts/build_citation_graph.py   # 引用边 + 被引上下文/含金量
 python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
+python scripts/build_arxiv_tracking.py   # arXiv 推荐 + Future Work 最新进展（需外网）
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 129 项测试
+python -m unittest discover -s tests -t .   # 143 项测试
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
@@ -148,17 +161,18 @@ app/
     anchor.py            确定性对齐 + 三条一致性校验
     qa.py                端到端：检索 → 门控 → 生成 → 锚点（含流式版本）
   agent/                 Function Calling、规则回退、Guardrails、证据合成、SSE 协议
-  tools/                 注册表 + 语料/图谱/引用上下文/Future Work/版本/GitHub/CSV 图表/表格工具
+  tools/                 注册表 + 语料/图谱/引用上下文/Future Work/版本/GitHub/CSV 图表/表格/arXiv 工具
   graph/                 引用图、References 边抽取、被引上下文/含金量、PageRank/Centrality
   router/                特征、策略、学习型分类器（14/18 维）
   eval/                  判分口径、论文评测、证据指标
-  web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html / agent.html / graph.html）
+  web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html / agent.html / graph.html / tracking.html）
 scripts/
   fetch_papers.py        下载 20 份语料（PDF 不进 git，见 data/papers/README.md）
   build_paper_index.py   解析 + 并发逐块翻译，建离线双语索引
   audit_corpus.py        核对 20 篇的下载/解析/中文索引覆盖率
   build_citation_graph.py 从 References 抽边 + 被引上下文/含金量 + PageRank
   build_future_work.py  Future Work 语义聚类与时间线缓存
+  build_arxiv_tracking.py arXiv 推荐 + Future Work 最新进展缓存（需外网）
   build_paper_structure.py 把结构化 References 补进已有解析缓存（不改 chunk）
   build_embedding_cache.py 预建 Dense 向量缓存（首次需下载模型）
   bench_retrieval.py     BM25 / Dense / RRF 检索消融
@@ -170,9 +184,9 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 22 项
+tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 22 项 + D7 14 项
 docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
-data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 git）
+data/papers/             语料清单、PDF 与索引、citation_edges.json、future_work.json、arxiv_tracking.json（PDF/译文/缓存不进 git）
 ```
 
 ## 配置项
@@ -192,6 +206,7 @@ data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 
 | `DENSE_VECTOR_CACHE` | `data/papers/.cache/embeddings` | 向量缓存目录（按文本 SHA1 去重） |
 | `FUTURE_SIMILARITY_THRESHOLD` | `0.72` | Future Work 同方向合并阈值（距离 0.72 来自 38 条候选的成对相似度） |
 | `FUTURE_RESOLVED_THRESHOLD` | `0.62` | 与更晚论文标题/摘要相似度超过该值时标记「疑似已解决」 |
+| `ARXIV_YEAR_FROM` | `2024` | arXiv 推荐/追踪默认只取该年及以后，避免把早期同主题论文当「最新进展」 |
 
 ## 已知局限
 
@@ -200,8 +215,10 @@ data/papers/             语料清单、PDF 与索引（PDF/译文/缓存不进 
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」；表格结构仍需更强的结构化解析；
 - 本地推理约 13.9 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
 - 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立独立评测集；
-- Agent 已有 Function Calling 多轮工具循环、14 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重与 `/graph` 图谱可视化已接入；中英联动、CSV→Matplotlib 图注与 arXiv 追踪尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- Agent 已有 Function Calling 多轮工具循环、18 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重、arXiv 自动检索/推荐/下钻下载与 `/graph`、`/tracking` 已接入；中英联动与 CSV→Matplotlib 图注尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- arXiv 追踪是 **2026-12-15 的快照**（2024 年起、19 篇推荐 + 34 组 Future Work latest），外部结果必须联网刷新；F1/F2/F28 三组没有通过「具体词命中 + 类别白名单」门槛，因此 latest 留空，这比硬凑弱相关论文更诚实；
 - 引用含金量是确定性启发式：位置权重、正文提及次数、上下文长度与目标 PageRank 四项相加；「应付式引用」的判定规则写在 `app/graph/citation_context.py`，改阈值会影响标签分布，需同步重跑 `scripts/build_citation_graph.py`；
+- 当前「自动排除已解决旧 idea」仍只依据 D6 的语料内 `resolved_by`；D7 的 arXiv 候选只作为 `external_latest` 展示（带相似度），不会仅凭标题/摘要相似度就判为已解决；`download_arxiv` 写入 `data/papers/uploads/`，不改 20 篇 manifest，默认 `with_ocr=False`，中文索引需在 `/paper` 再点「建中文索引」；
 - Future Work 语义去重阈值 0.72、时间线「已解决」阈值 0.62 均在当前 20 篇语料上校准；当前 38 条候选里 0 组达到 0.62，最高相似度 0.549，因此时间线过滤目前更多是「防误判」而不是「大量剔除」。换语料或换 embedding 模型后需复核阈值；
 - Dense 检索对 101 道可答题的 chunk 级 hit@5 为 0.762，低于双语 BM25 的 0.941；混合检索 RRF 把 chunk hit@5 提到 0.950、page hit@5 提到 98.0%，但 top-1 0.752 与 MRR 0.832 仍低于纯 BM25（0.782 / 0.852）。Dense 对语义/改述问题有帮助，但对本评测里大量数字定位题并非全能；
 - References 解析与标题树都是确定性启发式：References 共 1403 条（编号/标签/悬挂缩进），个别 PDF 的断词、双栏或跨页排版仍需人工抽检；DPR/Longformer/Lost 等无书签论文的标题树仍较稀疏；

@@ -113,6 +113,33 @@ class RuleBasedPlanner:
                 "PageRank/中心性排名与库内被引次数",
             )
             reasoning = "用户询问领域核心文献；调用 graph_rank 用图算法排序并给出理由。"
+        elif (
+            intent == "discovery"
+            and self._has("arxiv_search")
+            and any(
+                hint in question.lower()
+                for hint in ("arxiv", "最新", "追踪", "推荐", "下载", "抓取", "外部", "关注")
+            )
+        ):
+            arxiv_match = re.search(r"\b(\d{4}\.\d{4,5}(?:v\d+)?)\b", question)
+            if arxiv_match and self._has("download_arxiv") and any(
+                hint in question for hint in ("下载", "抓取", "入库", "导入")
+            ):
+                add_tool(
+                    "下载 arXiv 论文并解析",
+                    "download_arxiv",
+                    {"arxiv_id": arxiv_match.group(1)},
+                    "下载到上传库并返回页数/片段数",
+                )
+                reasoning = "用户给出 arXiv id 并要求下载；调用 download_arxiv 入上传库。"
+            else:
+                add_tool(
+                    "检索 arXiv 最新论文",
+                    "arxiv_search",
+                    {"query": question, "max_results": 8, "year_from": 2024},
+                    "近年 arXiv 候选论文、作者、年份与链接",
+                )
+                reasoning = "用户询问最新论文/自动检索；调用 arxiv_search 获取外部候选。"
         elif self._has("search_corpus"):
             queries = comparison_queries(question) if intent == "compare" else [question]
             for i, query in enumerate(queries, start=1):

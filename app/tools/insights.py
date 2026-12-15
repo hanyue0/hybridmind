@@ -13,6 +13,7 @@ from typing import List, Optional
 from pathlib import Path
 
 from ..graph import CitationGraph
+from .arxiv import DEFAULT_TRACKING_CACHE, attach_external_latest, load_tracking_cache
 from .base import ToolError, ToolRegistry, ToolSpec, object_schema
 from .corpus import CorpusIndex, resolve_paper_name
 from .future import (
@@ -94,14 +95,21 @@ def register_insight_tools(
     index: CorpusIndex,
     graph: CitationGraph,
     future_cache_path: Optional[str | Path] = None,
+    arxiv_cache_path: Optional[str | Path] = None,
 ) -> None:
     cache_path = Path(future_cache_path or DEFAULT_FUTURE_CACHE)
+    tracking_path = Path(arxiv_cache_path or DEFAULT_TRACKING_CACHE)
     cache_holder: dict = {}
 
     def _future_cache() -> Optional[dict]:
         if "data" not in cache_holder:
             cache_holder["data"] = load_future_work(cache_path)
         return cache_holder["data"]
+
+    def _tracking_cache() -> Optional[dict]:
+        if "tracking" not in cache_holder:
+            cache_holder["tracking"] = load_tracking_cache(tracking_path)
+        return cache_holder["tracking"]
 
     def graph_neighbors(args: dict) -> dict:
         raw = str(args["paper"])
@@ -189,6 +197,7 @@ def register_insight_tools(
                     limit=limit,
                     exclude_resolved=exclude_resolved,
                 )
+                attach_external_latest(payload["items"], _tracking_cache())
                 return {
                     "paper": paper,
                     "count": len(payload["items"]),

@@ -1,6 +1,6 @@
 # Plan R 国赛版进展
 
-> 更新时间：2026-12-15（D1–D6）
+> 更新时间：2026-12-15（D1–D7）
 > 参赛者：张云迪（商洛学院） · 作品：HybridMind
 
 ## 0. 当前硬约束
@@ -72,7 +72,11 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 | `graph_neighbors` | 查询本地引用图谱的施引/被引关系 | D6：71 条边，可按含金量/应付式过滤、带正文上下文 |
 | `citation_context` | 查询「谁在什么章节、哪句话里引用了谁」 | D6：正文上下文 + 含金量 + 应付式标记，可指定 target |
 | `graph_rank` | 图算法挖核心基石论文 | D6：PageRank / degree / in_degree / out_degree / betweenness，带排序理由 |
-| `future_work` | 抽取 Future Work / Limitations 句子 | D6：默认读语义聚类缓存，合并同义方向并按时间线排除疑似已解决方向 |
+| `future_work` | 抽取 Future Work / Limitations 句子 | D6：默认读语义聚类缓存，合并同义方向并按时间线排除疑似已解决方向；D7：附 arXiv 最新候选 |
+| `arxiv_search` | 实时检索 arXiv | D7：Atom API、关键词 AND/OR、同义扩展、2024+ 日期过滤，返回摘要与链接 |
+| `recommend_papers` | 按论文推荐近年相关论文 | D7：优先读缓存，标题+摘要 IDF 检索 + 向量相似度重排，可 refresh 实时 |
+| `download_arxiv` | 下载 arXiv PDF 并解析入上传库 | D7：合法 id 校验、PDF 最大 80 MB、`with_ocr=False`，不改 20 篇 manifest |
+| `arxiv_status` | 查看 arXiv 缓存状态 | D7：生成时间、推荐论文数、Future Work 聚类与候选数 |
 | `compare_versions` | 对比摘要/章节/长度，判断版本新旧 | v1↔v7 摘要相似度 0.9662，输出可复算 |
 | `check_repo` | 查 GitHub stars/license/更新/README/tests/CI | 论文中自动找链接，结果进程内缓存 |
 | `csv_to_tikz` | CSV → pgfplots TikZ 代码 | 自动识别标签列/数值列，bar/line |
@@ -82,7 +86,7 @@ Agent 事件协议：`plan → tool_call → tool_result → plan_update → syn
 Agent API：
 
 - `GET /agent`：前端 Agent 工作台（Task Plan / 工具调用 / Guardrails / 流式答案 / 证据卡片）；
-- `GET /api/agent/health`：论文数、工具名（D6 起 14 个）、规划器模式、合成模型；
+- `GET /api/agent/health`：论文数、工具名（D7 起 18 个）、规划器模式、合成模型；
 - `GET /api/agent/tools`：工具 JSON Schema（可直接用于 Function Calling）；
 - `POST /api/agent/ask`：一次返回 plan/trace/终稿；
 - `POST /api/agent/stream`：SSE 流式事件。
@@ -131,7 +135,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 - 新增 `app/rag/references.py`：定位最后一个 References/Bibliography 标题，截到下一个章节标题；支持 `[n]` 编号、`[ADG+16]` 字符标签、无编号悬挂缩进；按 PDF block 合并同一视觉行并处理双栏；每条保存 index/label/page/bbox/raw/year/arxiv_id/url。
 - `Paper` 新增 `references`；`parse_pdf` 解析时写入；`scripts/build_paper_structure.py` 只刷新缓存中的 references，不重切 chunk、不重译文。20 篇语料共 **1403 条 References**，chunk 仍 **2670**，中文索引仍 **2670/2670**。
-- 章节树沿用 `Paper.outline`；新增 `read_outline`、`read_references` 两个 Agent 工具（D5 结束时共 12 个，D6 起 14 个）和 `/api/paper/{name}/outline`、`/api/paper/{name}/references`；`/api/paper/{name}/meta` 增加 `references_count`；证据合成支持这两类工具结果。
+- 章节树沿用 `Paper.outline`；新增 `read_outline`、`read_references` 两个 Agent 工具（D5 结束时共 12 个，D6 起 14 个，D7 起 18 个）和 `/api/paper/{name}/outline`、`/api/paper/{name}/references`；`/api/paper/{name}/meta` 增加 `references_count`；证据合成支持这两类工具结果。
 - 引用图改为按结构化条目逐条匹配：**71 条边 / 19 节点**（D4 为整段文本匹配的 66 条）；新增 5 条真实引用、无删除；边中记录 mentions / reference_indices / reference_pages / reference_labels。
 
 **Dense+RRF**
@@ -160,7 +164,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项。技术文档 PDF、作品介绍页与演示视频仍是省赛版，D11/D12 重做；线上 ModelScope 未重新部署。
 
 ### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
 
@@ -183,17 +187,39 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 
 **验证与评测口径**
 
-- 单测 **129 项全绿**（D6 新增 22 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物。
+- D6 结束时单测 **129 项全绿**（D6 新增 22 项）：年份子串、数字/字符/作者-年份/双作者引用、断词、应付式判定、图谱过滤、排序工具、证据合成、语义聚类、时间线、缓存、版本去重、D6 数据产物；D7 后为 143 项。
 - `/graph` 已在 Edge 中验证：节点点击（BERT）、边点击（RAG→BERT 显示 3 个 Methods/Introduction 上下文与 94.0 分）、Future Work 面板与筛选均正常。
 - Agent 真实 Function Calling 验证（DeepSeek）：RoBERTa→BERT 问题调用 `citation_context`/`graph_neighbors` 等，回答含金量 91.2、substantive、4 处上下文；Future Work 重复方向问题调用 `future_work`，正确给出 F22（Lost-in-the-Middle↔ReAct）与 F23（RAG↔RAG Survey）为跨论文重复、F12 为 LoRA 单篇内部重复；两次 `citation_valid=true`、`grounded=true`。证据合成已修复「search 同 chunk 去重掉 Future Work 证据」的问题，并按同簇多条优先保留。
 - **D6 未改 chunk、检索、判分与 115 题评测链路**，因此 115 题三组数字继续沿用 D5 重跑结果（本地 71.3% / 云端 89.6% / 门控 85.2%）；后续若 D7+ 触及检索/判分，再按约定重跑三组。
 
-## 3. 当前缺口（D6 起继续）
+### 2.9 D7：arXiv 自动检索、推荐、最新进展与下钻下载
+
+- 新增 `app/tools/arxiv.py`：
+  - arXiv Atom API 检索（无需 API Key，约 3 秒限速、超时重试），解析标题/作者/年份/摘要/分类/abs/pdf 链接；
+  - 用户检索用轻量分词 + 领域同义扩展（`RAG→retrieval-augmented/generation`、`LoRA→low-rank/adaptation`、`joint→jointly/end-to-end` 等），默认 AND 精确检索，空结果自动回退 OR；
+  - 论文推荐：标题+摘要的 IDF 检索词 → arXiv 2024+ → 向量相似度重排 → 排除已在语料中的工作；
+  - PDF 下载/解析：只接受合法 arXiv id，最大 80 MB，`with_ocr=False`，解析进 `data/papers/uploads/`，不修改 20 篇 manifest；
+  - Agent 新增 4 个工具 `arxiv_search`、`recommend_papers`、`download_arxiv`、`arxiv_status`（共 18 个）。
+- `scripts/build_arxiv_tracking.py` 生成 `data/papers/arxiv_tracking.json`（2026-12-15 快照）：
+  - 19 篇独立工作各 3 条推荐，共 **57 条**；34 组 Future Work 各取 2024+ 候选，最终 **85 条**；
+  - Future Work 最新进展的过滤链：源论文短主题短语（≤3 词）优先限定方向 → Future Work 方向词 + 同义扩展 → 具体词命中门槛（有主题短语 1 个、无短语 2 个）→ arXiv 主类别白名单（cs.CL/LG/AI/IR/AR/DC/NE/stat.ML）→ 向量相似度排序；
+  - F1/F2/F28 三组未达到门槛，**latest 留空**；这是为了避免把视频/指静脉/物理等跨领域弱相关论文凑成「最新进展」。
+- `future_work` 工具与 `/api/arxiv/future` 会给每组附 `external_latest`（最多 3 条，带相似度/年份/链接）；`/graph` 与 `/tracking` 两个页面都展示这份候选。外部候选只作最新进展，不参与 D6 的 `resolved_by` 自动排除——避免仅凭摘要相似度就断言「已解决」。
+- 新页面 `/tracking`：实时检索、按论文推荐、Future Work 最新进展、下载并解析（进入上传库，可跳 `/paper` 精读）；API：`/api/arxiv/search`、`/api/arxiv/recommend`、`/api/arxiv/future`、`/api/arxiv/status`、`/api/arxiv/download`。
+- 验证：
+  - 单测 **143 项全绿**（D7 新增 14 项）：Atom 解析、id 校验、词面/同义分组检索、日期过滤、推荐排除语料与排序、缓存优先、下载工具、证据合成、规则规划、缓存产物。
+  - 真实 API 冒烟：`RAG joint training` 返回 2508.18168（2025，Improving End-to-End Training of RAG Models via Joint Stochastic Approximation）等；`/api/arxiv/recommend?paper=lora_2106.09685` 返回缓存 3 条（相似度 0.86/0.77/0.73）。
+  - Agent 真实 Function Calling：`arxiv_search` 能给出 2024+ RAG joint training 外部候选并标注「外部候选/最新进展」；`recommend_papers` 能为 LoRA 推荐近年论文；两次 `citation_valid=true`、`grounded=true`。
+  - 下载实测：`2607.11940` 下载并解析 15 页 / 86 块，出现在上传库；测试后已清理该演示文件。
+  - **D7 未改 chunk、检索、判分与 115 题链路**，115 题三组数字继续沿用 D5 重跑结果。
+
+## 3. 当前缺口（D7 起继续）
 
 - 公式 LaTeX/KaTeX 渲染仍未接入；OCR/表格/标题树已有基础实现，但 DPR/Longformer/Lost 等无书签论文的标题树仍主要靠字号启发式；
 - 引用含金量/被引上下文已在 D6 接入，但仍是确定性规则：跨 chunk 被切断的引用句、表格内引用、跨页引用未专门处理；FiD 的 References 仍被合并成 1 条（D5 旧问题），其 6 条边的上下文主要靠作者-年份兜底，当前有 4 条 reference_only；
-- Future Work 语义聚类已在 D6 接入，但当前 20 篇语料只合并了 4 组、时间线高置信度已解决 0 组；换更大更新语料（D8 arXiv 追踪）或换 embedding 模型后需重校 0.72 / 0.62 两个阈值；
-- CSV→Matplotlib + Caption、arXiv 追踪/推荐、论文框架生成、学术翻译尚未实现（D8/D10）；
+- Future Work 语义聚类已在 D6 接入，但当前 20 篇语料只合并了 4 组、时间线高置信度已解决 0 组；D7 的 arXiv 候选只是 latest，不会自动改 `resolved_by`。换更大更新语料或换 embedding 模型后需重校 0.72 / 0.62 阈值；
+- arXiv 追踪是 2026-12-15 快照，需重跑 `scripts/build_arxiv_tracking.py` 刷新；F1/F2/F28 三组 latest 为空；外部检索依赖网络，演示时优先用缓存；
+- CSV→Matplotlib + Caption、论文框架生成、学术翻译、标题树侧栏/中英联动等尚未实现（D9/D10）；D7 已完成 arXiv 检索/推荐/下载与 Future Work 最新进展；
 - 中英联动、标题树侧栏尚未实现（D9）；前端图谱可视化已在 D6 完成；
 - References 解析是确定性启发式：编号/标签与悬挂缩进已覆盖 1403 条，个别断词、双栏/跨页排版仍需人工抽检（D5 已记录）；
 - 最终提交表单已确认：作品网盘链接、作品介绍在线链接（7 项要求）、B 站/抖音公开视频链接；提交前不得漏项（D11/D12）。
@@ -207,10 +233,11 @@ python scripts/build_paper_structure.py     # D5：References 结构化进缓存
 python scripts/audit_corpus.py --require-zh
 python scripts/build_citation_graph.py      # D6：71 条边 + 被引上下文/含金量
 python scripts/build_future_work.py         # D6：Future Work 语义聚类与时间线
+python scripts/build_arxiv_tracking.py      # D7：arXiv 推荐 + Future Work 最新进展（需外网）
 python scripts/build_embedding_cache.py     # D5：预建 Dense 向量缓存（首次需下载模型）
 python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消融
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
-python -m unittest discover -s tests -t .   # 129 项
+python -m unittest discover -s tests -t .   # 143 项
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，
@@ -237,4 +264,12 @@ curl "http://127.0.0.1:8000/api/graph?rank_method=pagerank"
 curl "http://127.0.0.1:8000/api/graph/rank?method=pagerank&top_k=5"
 curl "http://127.0.0.1:8000/api/citation/context?paper=roberta_1907.11692&target=bert_1810.04805"
 curl "http://127.0.0.1:8000/api/future-work?limit=5"
+# D7
+curl "http://127.0.0.1:8000/api/arxiv/status"
+curl "http://127.0.0.1:8000/api/arxiv/search?query=RAG%20joint%20training&max_results=5"
+curl "http://127.0.0.1:8000/api/arxiv/recommend?paper=lora_2106.09685&limit=3"
+curl "http://127.0.0.1:8000/api/arxiv/future?limit=5"
+curl -X POST http://127.0.0.1:8000/api/arxiv/download \
+  -H "Content-Type: application/json" \
+  -d "{\"arxiv_id\":\"2607.11940\"}"
 ```

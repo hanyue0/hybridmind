@@ -95,6 +95,9 @@ class Settings:
     future_similarity_threshold: float = float(os.getenv("FUTURE_SIMILARITY_THRESHOLD", "0.72"))
     future_resolved_threshold: float = float(os.getenv("FUTURE_RESOLVED_THRESHOLD", "0.62"))
 
+    # D7 arXiv 自动检索/推荐：默认只追 2024 年及以后，避免把早期同主题论文当「最新进展」
+    arxiv_year_from: int = int(os.getenv("ARXIV_YEAR_FROM", "2024"))
+
     # 生成参数
     # 默认 256：本地 CPU 推理约 4 tok/s，上限过高只会让单次请求拖到一分钟
     max_tokens: int = int(os.getenv("MAX_TOKENS", "256"))
