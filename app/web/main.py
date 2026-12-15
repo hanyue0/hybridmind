@@ -38,6 +38,8 @@ from ..rag.indexer import build_zh_index, load_chunks, load_zh
 from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
 from ..rag.qa import PaperQA, PaperStore
+from ..rag.reading import build_reading_data
+from ..rag.translate import clean_translation_text, translate_text
 from ..schemas import ChatRequest, ChatResponse
 from ..tools import (
     CorpusIndex,
@@ -61,6 +63,8 @@ PAPER_META = manifest_by_name()
 # 建索引是一项分钟级任务，不能占着一次 HTTP 请求（托管平台的网关通常 60 秒就断）。
 # 这里用一个进程内字典记录进度，前端轮询 —— 单实例部署，够用且无需引入任务队列。
 INDEX_JOBS: dict = {}
+TRANSLATION_CACHE: dict = {}
+TRANSLATION_LOCK = threading.Lock()
 
 app = FastAPI(title="HybridMind", version=__version__)
 ledger = Ledger()
@@ -118,6 +122,12 @@ class SurveyRequest(BaseModel):
     top_k: int = Field(5, ge=1, le=10)
     max_future: int = Field(5, ge=1, le=10)
     max_external: int = Field(5, ge=1, le=10)
+
+
+class TranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1600)
+    direction: str = "en-zh"
+    paper: str = ""
 
 
 AGENT_LOCK = threading.Lock()
@@ -180,7 +190,13 @@ def _pdf_path(name: str) -> Path:
 
 
 @app.get("/")
-def index() -> FileResponse:
+def home_page() -> FileResponse:
+    """D9：科研产品首页；旧版算术问答保留在 /legacy。"""
+    return FileResponse(STATIC_DIR / "home.html")
+
+
+@app.get("/legacy")
+def legacy_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
 
 
@@ -648,6 +664,53 @@ def paper_meta(name: str) -> dict:
             for c in paper.chunks
         ],
     }
+
+
+@app.get("/api/paper/{name}/reading")
+def paper_reading(name: str) -> dict:
+    """D9：双语段落、标题树与正文引用↔References 映射。"""
+    name = _safe_paper(name)
+    paper = store.load(name)
+    meta = PAPER_META.get(name, {})
+    return build_reading_data(paper, store.zh_map(name), meta)
+
+
+@app.post("/api/translate")
+def translate_selection(request: TranslateRequest) -> dict:
+    """D9：划词翻译；云端可用优先，否则使用本地模型，并做进程内缓存。"""
+    direction = str(request.direction or "en-zh")
+    if direction not in ("en-zh", "zh-en"):
+        raise HTTPException(status_code=400, detail="direction 只能是 en-zh 或 zh-en")
+    try:
+        source = clean_translation_text(request.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    key = (direction, source, request.paper)
+    with TRANSLATION_LOCK:
+        cached = TRANSLATION_CACHE.get(key)
+    if cached:
+        return {**cached, "cached": True}
+
+    use_cloud = bool(settings.cloud_ready)
+    provider = paper_pipeline.cloud if use_cloud else paper_pipeline.local
+    title = PAPER_META.get(request.paper, {}).get("title", "") if request.paper else ""
+    try:
+        result = translate_text(provider, source, direction=direction, paper_title=title)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"翻译失败：{exc}") from exc
+    result.update(
+        {
+            "cached": False,
+            "provider": "cloud" if use_cloud else "local",
+            "paper": request.paper,
+        }
+    )
+    with TRANSLATION_LOCK:
+        if len(TRANSLATION_CACHE) >= 256:
+            TRANSLATION_CACHE.clear()
+        TRANSLATION_CACHE[key] = dict(result)
+    return result
 
 
 @app.get("/api/paper/{name}/outline")

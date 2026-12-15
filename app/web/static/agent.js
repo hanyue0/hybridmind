@@ -109,6 +109,23 @@ function toolSummary(evt) {
     }
     case "future_work":
       return `${data.count || 0} 条未来工作候选`;
+    case "survey":
+      return `${(data.sections || []).length} 节 · ${(data.evidence || []).length} 条来源 · ${data.stats?.future?.clusters || 0} 组 Future Work`;
+    case "read_outline":
+      return `标题树 ${(data.outline || []).length} 项 · 章节 ${(data.sections || []).length} 段`;
+    case "read_references":
+      return `References ${data.total || 0} 条 · 当前 ${(data.references || []).length} 条`;
+    case "citation_context":
+      return `${data.count || 0} 条引用边 · ${(data.edges || []).slice(0, 2).map((row) => `${row.quality_score || 0}`).join(" / ")}`;
+    case "graph_rank":
+      return `${(data.rows || []).length} 篇核心论文 · ${data.method || "pagerank"}`;
+    case "read_tables":
+      return `${(data.tables || []).length} 个表格`;
+    case "arxiv_search":
+    case "recommend_papers":
+      return `${data.count || 0} 条外部候选${data.mode ? ` · ${data.mode}` : ""}`;
+    case "arxiv_status":
+      return `缓存 ${data.cache_exists ? data.generated_at || "已有" : "未生成"} · ${data.paper_candidates || 0} 条推荐候选`;
     case "compare_versions": {
       const a = data.abstract || {};
       return `摘要相似度 ${a.similarity} · 新增 ${a.added_total || 0} 句 / 删减 ${a.removed_total || 0} 句`;
@@ -231,19 +248,74 @@ function appendInline(target, text) {
   if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)));
 }
 
+function renderMarkdownText(target, text) {
+  const lines = String(text || "").split(/\r?\n/);
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const block = el("div", "md-paragraph");
+    appendInline(block, paragraph.join("\n"));
+    target.appendChild(block);
+    paragraph = [];
+  };
+  const closeList = () => {
+    list = null;
+    listType = "";
+  };
+  let paragraph = [];
+  let list = null;
+  let listType = "";
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushParagraph();
+      closeList();
+      return;
+    }
+    const heading = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const level = Math.min(4, heading[1].length);
+      const node = el(`h${Math.min(5, level + 2)}`, "md-heading");
+      appendInline(node, heading[2]);
+      target.appendChild(node);
+      return;
+    }
+    const unordered = trimmed.match(/^[-*]\s+(.+)$/);
+    const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      flushParagraph();
+      const type = unordered ? "ul" : "ol";
+      if (!list || listType !== type) {
+        list = el(type, "md-list");
+        listType = type;
+        target.appendChild(list);
+      }
+      const item = el("li");
+      appendInline(item, (unordered || ordered)[1]);
+      list.appendChild(item);
+      return;
+    }
+    closeList();
+    paragraph.push(line);
+  });
+  flushParagraph();
+}
+
 function renderAnswer(bubble, text) {
   bubble.replaceChildren();
+  const source = String(text || "");
   const fence = /```[^\n]*\n?([\s\S]*?)```/g;
   let last = 0;
   let match;
-  while ((match = fence.exec(text || ""))) {
-    if (match.index > last) appendInline(bubble, text.slice(last, match.index));
+  while ((match = fence.exec(source))) {
+    if (match.index > last) renderMarkdownText(bubble, source.slice(last, match.index));
     const pre = el("pre", "code-block");
     pre.appendChild(el("code", "", match[1].replace(/\s+$/, "")));
     bubble.appendChild(pre);
     last = fence.lastIndex;
   }
-  if (last < (text || "").length) appendInline(bubble, text.slice(last));
+  if (last < source.length) renderMarkdownText(bubble, source.slice(last));
   if (!bubble.childNodes.length) bubble.appendChild(el("span", "caret"));
 }
 

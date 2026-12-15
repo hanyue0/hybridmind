@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>HybridMind · Agent 工作台</title>
   <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
-  <link rel="stylesheet" href="/static/paper.css?v=4" />
-  <link rel="stylesheet" href="/static/agent.css?v=1" />
+  <link rel="stylesheet" href="/static/paper.css?v=5" />
+  <link rel="stylesheet" href="/static/agent.css?v=2" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="/" title="返回 HybridMind 首页">
       <span class="logo">◈</span>
       <div>
         <h1>HybridMind<span class="tag">Agent 工作台</span></h1>
         <p class="subtitle">Function Calling · 多轮工具 · 原文证据 [E#] 溯源</p>
       </div>
-    </div>
+    </a>
 
     <div class="controls">
       <span class="chip" id="planner-chip">规划器：加载中</span>
@@ -75,6 +75,7 @@
           <button class="example" data-q="帮我找 2024 年以来关于 RAG joint training 的最新论文">arXiv 最新检索</button>
           <button class="example" data-q="根据 LoRA 这篇论文推荐几篇近年相关论文">按论文推荐</button>
           <button class="example" data-q="把 arXiv 2302.13971 下载下来">下载 arXiv 论文</button>
+          <button class="example" data-q="请基于引用图谱生成一篇领域自动综述">生成引用图谱综述</button>
           <button class="example" data-q="把这段 CSV 转成 TikZ 图表：model,bleu&#10;Transformer,28.4&#10;BERT,31.0&#10;GPT-3,175.0">CSV → TikZ</button>
         </div>
       </div>
@@ -95,6 +96,7 @@
     <span id="conn">就绪</span>
   </footer>
 
-  <script src="/static/agent.js?v=1"></script>
+  <script src="/static/common.js?v=1"></script>
+  <script src="/static/agent.js?v=2"></script>
 </body>
 </html>

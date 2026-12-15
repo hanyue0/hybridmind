@@ -1,9 +1,7 @@
-/* 论文精读前端：原文预览 + 锚点高亮 + 路由决策。
+/* 论文精读前端：页图 / 双语对照 + 标题树 + 引用↔References + 划词翻译。
  *
- * 三个约束驱动的写法：
- * 1. 零依赖、单文件——录屏时构建链越短越不容易翻车；
- * 2. 高亮用「服务端渲染页图 + 绝对定位框」，不引 pdf.js；
- * 3. 流式用 fetch + 手写 SSE 解析（EventSource 不支持 POST）。
+ * 约束：
+ * 1. 零依赖；2. 页图用服务端渲染 + bbox 高亮；3. 所有模型/工具文本都先转义。
  */
 
 const state = {
@@ -15,9 +13,35 @@ const state = {
   busy: false,
   stats: { requests: 0, cloud: 0, cost: 0 },
   papers: {},
+  meta: null,
+  reading: null,
+  readingPromise: null,
+  readerMode: "page",
+  railTab: "outline",
+  outline: [],
+  refFilter: "",
+  selection: null,
+  translation: null,
 };
 
 const $ = (id) => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function toast(message) {
+  if (window.HybridMind && window.HybridMind.toast) {
+    window.HybridMind.toast(message);
+  } else {
+    $("conn").textContent = String(message || "页面发生错误");
+  }
+}
 
 /* ---------------- 论文与页面 ---------------- */
 
@@ -32,7 +56,6 @@ async function loadPapers() {
     state.papers[p.name] = p;
     const opt = document.createElement("option");
     opt.value = p.name;
-    // 20 篇语料后 name 不再是可读标题；优先用清单里的论文标题，过长再截断。
     const title = p.title || prettyName(p.name);
     const label = title.length > 58 ? `${title.slice(0, 55)}…` : title;
     opt.textContent = `${label}${p.pages ? ` · ${p.pages} 页` : ""}`;
@@ -70,6 +93,7 @@ async function uploadPaper(file) {
     await loadPapers();
     state.paper = data.name;
     $("paper-select").value = data.name;
+    resetPaperView();
     await loadMeta();
     $("conn").textContent = `已上传《${data.name}》：${data.pages} 页 / ${data.chunks} 个片段`;
     updateIndexButton();
@@ -94,7 +118,6 @@ async function buildIndex() {
       await loadPapers();
       return;
     }
-    // 后台任务：每 2 秒查一次进度，直到 done / error
     let status = data;
     while (status.status === "running" || status.status === "started") {
       await new Promise((r) => setTimeout(r, 2000));
@@ -117,14 +140,151 @@ async function buildIndex() {
   }
 }
 
+function resetPaperView() {
+  state.reading = null;
+  state.readingPromise = null;
+  state.readerMode = "page";
+  state.railTab = "outline";
+  state.page = 1;
+  state.refFilter = "";
+  state.selection = null;
+  hideSelectionPopup();
+  closeTranslation();
+  $("ref-filter").value = "";
+  $("ref-list").innerHTML = '<p class="ref-empty">切换到 References 时加载结构化条目。</p>';
+  $("ref-count").textContent = "尚未加载";
+  $("bilingual-scroll").innerHTML = '<div class="bi-loading">正在加载双语段落…</div>';
+  $("bilingual-count").textContent = "";
+  setRailView("outline");
+  setReaderMode("page", { quiet: true });
+}
+
+function buildOutline(meta) {
+  const raw = (meta.outline || [])
+    .filter((row) => row && String(row.title || "").trim())
+    .map((row) => ({
+      level: Number(row.level || 1),
+      title: String(row.title || "").trim(),
+      page: Number(row.page || 1),
+      source: String(row.source || "pdf_outline"),
+    }));
+  if (raw.length >= 3) return raw;
+  const seen = new Set();
+  const rows = [];
+  (meta.chunks || []).forEach((chunk) => {
+    const section = String(chunk.section || "").trim();
+    if (!section || seen.has(section)) return;
+    seen.add(section);
+    rows.push({ level: 1, title: section, page: Number(chunk.page || 1), source: "chunk_sections" });
+  });
+  if (!rows.length) rows.push({ level: 1, title: "全文", page: 1, source: "fallback" });
+  return rows;
+}
+
+function renderOutline(rows) {
+  state.outline = Array.isArray(rows) ? rows : [];
+  const list = $("outline-list");
+  list.innerHTML = "";
+  if (!state.outline.length) {
+    list.innerHTML = '<li class="rail-empty">这篇论文的解析缓存里没有标题或章节信息。</li>';
+    $("rail-hint").textContent = "标题树";
+    return;
+  }
+  state.outline.forEach((row, index) => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `outline-row level-${Math.min(3, Math.max(1, row.level || 1))}`;
+    const level = Math.min(3, Math.max(1, row.level || 1));
+    button.style.paddingLeft = `${9 + (level - 1) * 14}px`;
+    button.dataset.index = String(index);
+    button.innerHTML = `<span class="outline-title"></span><span class="outline-page">p.${row.page}</span>`;
+    button.querySelector(".outline-title").textContent = row.title || "（无标题）";
+    button.addEventListener("click", () => jumpToOutline(index));
+    li.appendChild(button);
+    list.appendChild(li);
+  });
+  $("rail-hint").textContent = `标题树 ${state.outline.length} 项`;
+  syncOutlineActiveForPage(state.page);
+}
+
+function syncOutlineActiveForPage(page) {
+  if (!state.outline.length) return;
+  let active = 0;
+  state.outline.forEach((row, index) => {
+    if (Number(row.page || 1) <= page) active = index;
+  });
+  document.querySelectorAll(".outline-row").forEach((button, index) => {
+    button.classList.toggle("active", index === active);
+  });
+}
+
+function jumpToOutline(index) {
+  const row = state.outline[index];
+  if (!row) return;
+  document.querySelectorAll(".outline-row").forEach((button, i) => {
+    button.classList.toggle("active", i === index);
+  });
+  if (state.readerMode === "bilingual") {
+    ensureReading()
+      .then(() => scrollToSection(row))
+      .catch(() => {});
+  } else {
+    renderPage(Number(row.page || 1));
+  }
+}
+
+function scrollToSection(row) {
+  const needle = String(row.title || "").trim().toLowerCase();
+  const rows = Array.from(document.querySelectorAll(".bi-row"));
+  let target = rows.find((el) => String(el.dataset.section || "").toLowerCase() === needle);
+  if (!target) target = rows.find((el) => Number(el.dataset.page || 0) === Number(row.page || 1));
+  if (target) focusBilingualRow(target);
+}
+
+function setRailView(tab) {
+  state.railTab = tab;
+  document.querySelectorAll(".rail-tab").forEach((button) => {
+    const active = button.dataset.rail === tab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  $("rail-outline-view").hidden = tab !== "outline";
+  $("rail-refs-view").hidden = tab !== "references";
+  $("rail-hint").textContent = tab === "references"
+    ? `References${state.reading ? ` ${state.reading.references.length} 条` : ""}`
+    : `标题树 ${state.outline.length} 项`;
+}
+
+async function setRailTab(tab) {
+  if (tab === "references") {
+    try {
+      await ensureReading();
+    } catch (err) {
+      $("conn").textContent = `References 加载失败：${err.message}`;
+      toast(`References 加载失败：${err.message}`);
+      return;
+    }
+  }
+  setRailView(tab);
+  if (tab === "references" && state.reading) renderReferences();
+}
+
+/* ---------------- 阅读与双语 ---------------- */
+
 async function loadMeta() {
   const res = await fetch(`/api/paper/${encodeURIComponent(state.paper)}/meta`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const meta = await res.json();
+  state.meta = meta;
   state.pages = meta.pages;
   state.sizes = meta.page_sizes || [];
-  state.page = 1;
+  state.reading = null;
+  state.readingPromise = null;
+  renderOutline(buildOutline(meta));
   $("page-indicator").textContent = `1 / ${state.pages}`;
   renderPage(1);
+  updateIndexButton();
 }
 
 function renderPage(n) {
@@ -134,31 +294,262 @@ function renderPage(n) {
   const url = `/api/paper/${encodeURIComponent(state.paper)}/page/${n}.png`;
   img.src = url;
   img.onload = () => {
-    fitPage();
+    if (state.readerMode === "page") fitPage();
     clearHighlights();
-    drawHighlights(lastAnchors.filter((a) => a.page === state.page));
+    if (state.readerMode === "page") drawHighlights(lastAnchors.filter((a) => a.page === state.page));
   };
+  img.onerror = () => toast(`第 ${n} 页渲染失败，请确认 PDF 与缓存文件存在。`);
   $("page-indicator").textContent = `${n} / ${state.pages}`;
+  syncOutlineActiveForPage(n);
 }
 
 function fitPage() {
+  if (state.readerMode !== "page") return;
   const img = $("page-img");
   const holder = $("page-holder");
   const viewer = $("viewer");
+  if (!img.clientWidth || !img.naturalWidth || !img.naturalHeight) return;
   const maxW = viewer.clientWidth - 34;
   const maxH = viewer.clientHeight - 34;
   const ratio = img.naturalWidth / img.naturalHeight;
-  let w = Math.min(maxW, maxH * ratio, img.naturalWidth);
+  const w = Math.min(maxW, maxH * ratio, img.naturalWidth);
   img.style.width = `${w}px`;
   img.style.height = "auto";
   holder.style.width = `${w}px`;
 }
 
 window.addEventListener("resize", () => {
+  if (state.readerMode !== "page") return;
   fitPage();
   clearHighlights();
   drawHighlights(lastAnchors.filter((a) => a.page === state.page));
 });
+
+function ensureReading() {
+  if (state.reading) return Promise.resolve(state.reading);
+  if (state.readingPromise) return state.readingPromise;
+  const paper = state.paper;
+  state.readingPromise = fetch(`/api/paper/${encodeURIComponent(paper)}/reading`)
+    .then(async (res) => {
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    })
+    .then((data) => {
+      if (state.paper !== paper) return null;
+      state.reading = data;
+      renderReferences();
+      renderBilingual();
+      if (state.readerMode === "bilingual") scrollToPageInBilingual(state.page);
+      return data;
+    })
+    .catch((err) => {
+      $("conn").textContent = `双语/References 数据加载失败：${err.message}`;
+      throw err;
+    })
+    .finally(() => {
+      if (state.paper === paper) state.readingPromise = null;
+    });
+  return state.readingPromise;
+}
+
+function setReaderMode(mode, options = {}) {
+  if (mode !== "page" && mode !== "bilingual") return Promise.resolve();
+  const apply = () => {
+    state.readerMode = mode;
+    document.querySelectorAll(".reader-mode").forEach((button) => {
+      const active = button.dataset.reader === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    $("viewer").hidden = mode !== "page";
+    $("bilingual-view").hidden = mode !== "bilingual";
+    $("pager").hidden = mode === "bilingual";
+    if (mode === "page") {
+      fitPage();
+      clearHighlights();
+      drawHighlights(lastAnchors.filter((a) => a.page === state.page));
+    } else if (!state.reading) {
+      $("bilingual-scroll").innerHTML = '<div class="bi-loading">正在加载双语段落…</div>';
+    }
+  };
+  if (mode === "page") {
+    apply();
+    return Promise.resolve();
+  }
+  return ensureReading()
+    .then(() => {
+      apply();
+      if (!options.quiet) scrollToPageInBilingual(state.page);
+    })
+    .catch(() => {});
+}
+
+function scrollToPageInBilingual(page) {
+  const row = document.querySelector(`.bi-row[data-page="${Number(page || 1)}"]`);
+  if (row) row.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+
+function renderChunkWithCitations(chunk) {
+  const text = String(chunk.text || "");
+  const citations = (chunk.citations || []).slice().sort((a, b) => Number(a.start) - Number(b.start));
+  let html = "";
+  let cursor = 0;
+  citations.forEach((citation) => {
+    const start = Number(citation.start);
+    const end = Math.min(text.length, Number(citation.end));
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < cursor || end <= start) return;
+    html += escapeHtml(text.slice(cursor, start));
+    const refs = (citation.reference_indices || []).join(" ");
+    html += `<button type="button" class="inline-cite" data-chunk="${escapeHtml(chunk.id)}" data-refs="${escapeHtml(refs)}" data-marker="${escapeHtml(citation.marker)}" title="查看 References">${escapeHtml(citation.marker)}</button>`;
+    cursor = end;
+  });
+  html += escapeHtml(text.slice(cursor));
+  return html;
+}
+
+function renderBilingual() {
+  const container = $("bilingual-scroll");
+  if (!state.reading) {
+    container.innerHTML = '<div class="bi-loading">尚未加载双语数据。</div>';
+    return;
+  }
+  const { chunks = [], stats = {} } = state.reading;
+  container.innerHTML = "";
+  let currentPage = 0;
+  let pageBlock = null;
+  chunks.forEach((chunk) => {
+    const chunkPage = Number(chunk.page || 0);
+    if (chunkPage !== currentPage) {
+      currentPage = chunkPage;
+      pageBlock = document.createElement("div");
+      pageBlock.className = "bi-page-block";
+      const head = document.createElement("div");
+      head.className = "bi-page-head";
+      head.textContent = `第 ${chunkPage} 页`;
+      pageBlock.appendChild(head);
+      container.appendChild(pageBlock);
+    }
+    if (!pageBlock) return;
+    const article = document.createElement("article");
+    article.className = "bi-row";
+    article.id = `chunk-${chunk.id}`;
+    article.dataset.chunk = chunk.id;
+    article.dataset.page = String(chunkPage);
+    article.dataset.section = String(chunk.section || "");
+    article.innerHTML = `<div class="bi-meta">第 ${chunkPage} 页 · ${escapeHtml(chunk.section || "（无章节标题）")}</div>
+      <div class="bi-cols">
+        <div class="bi-en">${renderChunkWithCitations(chunk)}</div>
+        <div class="bi-zh${chunk.zh ? "" : " empty"}">${escapeHtml(chunk.zh || "（该块暂无中文译文）")}</div>
+      </div>`;
+    pageBlock.appendChild(article);
+  });
+  const translated = Number(stats.translated || 0);
+  const total = Number(stats.chunks || chunks.length);
+  const refsWith = Number(stats.references_with_citations || 0);
+  const refs = Number(stats.references || 0);
+  $("bilingual-count").textContent = `${translated}/${total} 段已译 · ${refsWith}/${refs} 条 References 有正文引用`;
+}
+
+function focusBilingualRow(row) {
+  if (!row) return;
+  document.querySelectorAll(".bi-row.active").forEach((node) => node.classList.remove("active"));
+  row.classList.add("active");
+  row.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function focusInlineCitation(chunkId, refIndex) {
+  const row = document.querySelector(`.bi-row[data-chunk="${CSS.escape(String(chunkId))}"]`);
+  if (!row) return;
+  focusBilingualRow(row);
+  const button = Array.from(row.querySelectorAll(".inline-cite")).find((node) =>
+    (node.dataset.refs || "").split(/\s+/).includes(String(refIndex))
+  );
+  if (!button) return;
+  document.querySelectorAll(".inline-cite.active").forEach((node) => node.classList.remove("active"));
+  button.classList.add("active");
+  button.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+/* ---------------- References ---------------- */
+
+function renderReferences() {
+  const list = $("ref-list");
+  if (!state.reading) return;
+  const refs = state.reading.references || [];
+  const needle = state.refFilter.trim().toLowerCase();
+  const rows = needle
+    ? refs.filter((row) =>
+        [row.label, row.raw, row.year, row.arxiv_id].some((value) => String(value ?? "").toLowerCase().includes(needle))
+      )
+    : refs;
+  $("ref-count").textContent = `${rows.length} / ${refs.length} 条`;
+  if (!rows.length) {
+    list.innerHTML = '<p class="ref-empty">没有匹配的参考文献。</p>';
+    return;
+  }
+  list.innerHTML = rows
+    .map((row) => {
+      const index = row.index;
+      const count = Number(row.intext_count || 0);
+      const label = row.label ? `[${row.label}]` : `#${index}`;
+      const year = row.year ? String(row.year) : "";
+      const jump = count
+        ? `<button type="button" class="ref-jump" data-ref-jump="${escapeHtml(index)}">定位</button>`
+        : "";
+      return `<article class="ref-card" id="ref-${escapeHtml(index)}" data-ref-index="${escapeHtml(index)}">
+        <div class="ref-head">
+          <span class="ref-label">${escapeHtml(label)}</span>
+          <span class="ref-year">${escapeHtml(year)}</span>
+          <span class="ref-citecount">${count ? `正文引用 ${count} 次` : "正文未定位"}</span>
+          ${jump}
+        </div>
+        <div class="ref-raw">${escapeHtml(row.raw || "")}</div>
+      </article>`;
+    })
+    .join("");
+}
+
+function openReferences(indices) {
+  const ids = (indices || []).map((value) => Number(value)).filter((value) => Number.isFinite(value));
+  if (!ids.length) return;
+  ensureReading()
+    .then(() => {
+      state.refFilter = "";
+      $("ref-filter").value = "";
+      setRailView("references");
+      renderReferences();
+      document.querySelectorAll(".ref-card.active").forEach((node) => node.classList.remove("active"));
+      let first = null;
+      ids.forEach((id) => {
+        const card = document.getElementById(`ref-${id}`);
+        if (!card) return;
+        card.classList.add("active");
+        if (!first) first = card;
+      });
+      if (first) {
+        first.scrollIntoView({ block: "center", behavior: "smooth" });
+        $("rail-hint").textContent = `正文引用 → ${ids.map((id) => `[${id}]`).join(" ")}`;
+      }
+    })
+    .catch((err) => toast(`References 定位失败：${err.message}`));
+}
+
+function jumpToReference(index) {
+  ensureReading()
+    .then(() => {
+      const ref = (state.reading.references || []).find((row) => Number(row.index) === Number(index));
+      const first = ref && (ref.citation_chunks || [])[0];
+      if (!first) {
+        toast("该 References 条目没有在正文里定位到引用标记。");
+        return;
+      }
+      return setReaderMode("bilingual", { quiet: true }).then(() => {
+        window.setTimeout(() => focusInlineCitation(first.chunk_id, index), 40);
+      });
+    })
+    .catch((err) => toast(`引用定位失败：${err.message}`));
+}
 
 /* ---------------- 高亮 ---------------- */
 
@@ -195,8 +586,10 @@ function drawHighlights(anchors) {
 function focusAnchor(chunkId) {
   const a = lastAnchors.find((x) => x.chunk_id === chunkId);
   if (!a) return;
+  if (state.readerMode !== "page") setReaderMode("page");
   if (a.page !== state.page) renderPage(a.page);
   setTimeout(() => {
+    if (state.readerMode !== "page") return;
     drawHighlights([a]);
     const el = document.querySelector(`.hl[data-chunk="${chunkId}"]`);
     if (el) {
@@ -204,6 +597,99 @@ function focusAnchor(chunkId) {
       el.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   }, 160);
+}
+
+/* ---------------- 划词翻译 ---------------- */
+
+function hideSelectionPopup() {
+  $("selection-popup").hidden = true;
+}
+
+function showSelectionPopup(rect) {
+  const popup = $("selection-popup");
+  popup.hidden = false;
+  const width = popup.offsetWidth || 96;
+  const left = Math.min(window.innerWidth - width - 10, Math.max(10, rect.left + rect.width / 2 - width / 2));
+  const top = Math.min(window.innerHeight - 48, Math.max(8, rect.bottom + 8));
+  popup.style.left = `${left}px`;
+  popup.style.top = `${top}px`;
+}
+
+function handleSelection() {
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) {
+    hideSelectionPopup();
+    return;
+  }
+  const text = String(selection.toString() || "").trim();
+  if (text.length < 2 || text.length > 1200) {
+    hideSelectionPopup();
+    return;
+  }
+  const range = selection.getRangeAt(0);
+  const ancestor = range.commonAncestorContainer;
+  const bilingual = $("bilingual-view");
+  if (!(ancestor === bilingual || bilingual.contains(ancestor))) {
+    hideSelectionPopup();
+    return;
+  }
+  const cjk = (text.match(/[\u3400-\u9fff]/g) || []).length;
+  const latin = (text.match(/[A-Za-z]/g) || []).length;
+  state.selection = {
+    text,
+    direction: cjk > latin * 0.5 ? "zh-en" : "en-zh",
+    paper: state.paper,
+  };
+  showSelectionPopup(range.getBoundingClientRect());
+}
+
+async function translateSelection() {
+  if (!state.selection) return;
+  const { text, direction, paper } = state.selection;
+  hideSelectionPopup();
+  $("translation-modal").hidden = false;
+  $("translation-direction").textContent = direction === "zh-en" ? "中译英" : "英译中";
+  $("translation-source").textContent = text;
+  $("translation-result").className = "translation-result";
+  $("translation-result").textContent = "正在翻译…";
+  $("translation-meta").textContent = "正在调用模型…";
+  try {
+    const res = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, direction, paper }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    state.translation = data.translation || "";
+    $("translation-result").textContent = state.translation || "（模型没有返回译文）";
+    const usage = data.usage || {};
+    $("translation-meta").textContent =
+      `${data.provider || "model"} · ${data.model || "未知模型"} · ` +
+      `${data.cached ? "缓存命中" : `${usage.prompt_tokens || 0}+${usage.completion_tokens || 0} tokens`}` +
+      `${Number(usage.latency_ms || 0) ? ` · ${Math.round(usage.latency_ms)} ms` : ""}`;
+  } catch (err) {
+    state.translation = "";
+    $("translation-result").className = "translation-result error";
+    $("translation-result").textContent = `翻译失败：${err.message}`;
+    $("translation-meta").textContent = "请检查云端模型或本地 Ollama 是否可用后重试。";
+    toast(`翻译失败：${err.message}`);
+  }
+}
+
+function closeTranslation() {
+  $("translation-modal").hidden = true;
+  state.translation = "";
+}
+
+async function copyTranslation() {
+  if (!state.translation) return;
+  try {
+    await navigator.clipboard.writeText(state.translation);
+    $("translation-meta").textContent = "译文已复制";
+  } catch (err) {
+    $("translation-meta").textContent = `复制失败：${err.message}`;
+  }
 }
 
 /* ---------------- 问答 ---------------- */
@@ -257,8 +743,7 @@ function appendBot() {
 }
 
 function renderAnswer(bubble, text) {
-  // 把 [S3] 变成可点击的引用角标
-  const html = text
+  const html = String(text || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/\[(S\d+(?:\s*[,，]\s*S\d+)*)\]/g, (_, ids) =>
@@ -288,9 +773,7 @@ function setEvidence(anchors, report) {
       : "本轮没有可对齐的锚点";
     return;
   }
-  const badChunks = new Set([
-    ...(report?.invalid_refs || []),
-  ]);
+  const badChunks = new Set([...(report?.invalid_refs || [])]);
   lastAnchors.forEach((a) => {
     const li = document.createElement("li");
     const ok = !badChunks.has(a.chunk_id) && report?.number_ok !== false;
@@ -370,6 +853,7 @@ async function ask(question) {
     }
   } catch (err) {
     meta.textContent = `请求失败：${err.message}`;
+    toast(`论文问答失败：${err.message}`);
   } finally {
     state.busy = false;
     $("send").disabled = false;
@@ -418,6 +902,7 @@ function handleEvent(evt, bubble, meta) {
     }
     case "error":
       meta.textContent = `出错：${evt.detail}`;
+      toast(`论文问答失败：${evt.detail || "未知错误"}`);
       break;
     default:
       break;
@@ -459,14 +944,70 @@ document.querySelectorAll(".mode").forEach((btn) => {
   });
 });
 
+document.querySelectorAll(".rail-tab").forEach((btn) => {
+  btn.addEventListener("click", () => setRailTab(btn.dataset.rail));
+});
+
+document.querySelectorAll(".reader-mode").forEach((btn) => {
+  btn.addEventListener("click", () => setReaderMode(btn.dataset.reader));
+});
+
+$("ref-filter").addEventListener("input", (e) => {
+  state.refFilter = e.target.value || "";
+  renderReferences();
+});
+
+$("ref-list").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-ref-jump]");
+  if (!button) return;
+  jumpToReference(button.dataset.refJump);
+});
+
+$("bilingual-view").addEventListener("click", (e) => {
+  const button = e.target.closest(".inline-cite");
+  if (!button) return;
+  openReferences((button.dataset.refs || "").split(/\s+/).filter(Boolean));
+});
+
+$("bilingual-view").addEventListener("mouseup", () => {
+  window.setTimeout(handleSelection, 0);
+});
+
+$("translate-selection-btn").addEventListener("click", () => {
+  if (state.selection) translateSelection();
+});
+
+document.addEventListener("mousedown", (e) => {
+  if (!e.target.closest("#selection-popup")) hideSelectionPopup();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    hideSelectionPopup();
+    closeTranslation();
+  }
+});
+
+$("translation-close").addEventListener("click", closeTranslation);
+$("translation-done").addEventListener("click", closeTranslation);
+$("translation-modal").addEventListener("click", (e) => {
+  if (e.target === $("translation-modal")) closeTranslation();
+});
+$("translation-copy").addEventListener("click", copyTranslation);
+
 $("paper-select").addEventListener("change", async (e) => {
   state.paper = e.target.value;
   lastAnchors = [];
   $("anchors").innerHTML = "";
   $("thread").innerHTML = "";
   $("evidence-hint").textContent = "回答后显示，点击可跳转到原文";
+  resetPaperView();
   updateIndexButton();
-  await loadMeta();
+  try {
+    await loadMeta();
+  } catch (err) {
+    toast(`论文加载失败：${err.message}`);
+  }
 });
 
 $("upload-input").addEventListener("change", (e) => {
@@ -476,18 +1017,21 @@ $("upload-input").addEventListener("change", (e) => {
 });
 
 $("index-btn").addEventListener("click", () => buildIndex());
-
-$("prev-page").addEventListener("click", () => renderPage(state.page - 1));
-$("next-page").addEventListener("click", () => renderPage(state.page + 1));
+$("prev-page").addEventListener("click", () => {
+  if (state.readerMode === "page") renderPage(state.page - 1);
+});
+$("next-page").addEventListener("click", () => {
+  if (state.readerMode === "page") renderPage(state.page + 1);
+});
 
 document.addEventListener("keydown", (e) => {
+  if (state.readerMode !== "page") return;
   if (e.key === "PageDown") renderPage(state.page + 1);
   if (e.key === "PageUp") renderPage(state.page - 1);
 });
 
 loadPapers()
   .then(async () => {
-    // 演示/截图用：/paper?paper=xxx&ask=问题 会自动选论文并提问
     const params = new URLSearchParams(location.search);
     const wantPaper = params.get("paper");
     const about = params.get("ask");
@@ -501,4 +1045,5 @@ loadPapers()
   })
   .catch((err) => {
     $("conn").textContent = `初始化失败：${err.message}`;
+    toast(`初始化失败：${err.message}`);
   });

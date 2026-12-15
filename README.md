@@ -5,7 +5,7 @@
 
 **一句话**：上传一篇英文论文，用中文提问；系统先让本地 1.5B 小模型作答，再用「答案能不能被原文背书」来校验——站得住就留在本地（零 API 费用、数据不出机），站不住才升级云端；每一条结论都挂着可点击的锚点，点了就跳到原文那一页、高亮那一行。
 
-> **国赛版开发中（2026-12-15，D1–D8）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**19 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **国赛版开发中（2026-12-15，D1–D9）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**19 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -17,7 +17,7 @@
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 5 分 05 秒，1920×1080，省赛版；国赛需重录 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | 25 页，省赛版；D11 按国赛要求重写 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) | 11 页，省赛版；D11 按国赛七项重做并生成在线链接 |
-| 代码仓库 | 本仓库 | 153 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10） |
+| 代码仓库 | 本仓库 | 166 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13） |
 
 ## 实测结果
 
@@ -55,8 +55,18 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - 综述事实：34 组 Future Work 中 0 组达到 0.62 的自动解决阈值；F1/F2/F28 仍没有达到门槛的 2024+ 候选；外部候选仅作最新进展，不进入 `resolved_by`。
 - Agent 新增 `survey` 工具（共 **19 个**），规则规划器新增 `survey` 意图；证据合成支持综述来源，AI 综述稿会把重排后的 `[E#]` 映射回综述来源卡片。
 - 新页面 `/survey`：结构化综述正文、右侧 10 条来源卡片、`复制 Markdown`、`AI 综述稿`（调用云端模型并做引用校验）。API：`GET /api/survey`、`POST /api/survey/ai`。
-- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、153 项测试、19 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
+- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、166 项测试、19 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
 - 真实浏览器验证：`/survey` 加载正常；点击 `AI 综述稿` 后用 DeepSeek 生成成功，Guardrails `citation_valid=true`，AI 引用可映射回右侧来源卡片。
+
+**D9（版式阅读与科研入口）**：不改 chunk、检索与判分，115 题数字继续有效。本轮新增：
+
+- 根路径 `/` 改为科研产品首页，展示 20 篇语料、19 个工具、引用图谱与六大模块入口；旧算术路由实验移到 `/legacy`。首页统计从 `/api/survey` 与 `/api/agent/health` 读取，失败时保留静态兜底。
+- `/paper` 三栏布局新增**阅读导航**：标题树优先用 PDF 书签，书签过少时回退到 chunk 章节；点击标题切换页图或定位双语段落。
+- 新增 `GET /api/paper/{name}/reading`：返回全部 chunk 的英文/中文、标题树、结构化 References，以及带 UTF-16 字符偏移的引用标记（数字编号、数字范围/列表、字符标签、作者-年份）。
+- **引用↔References 双向跳转**：双语正文中的 `[8]`/`[1, 2]`/`[DCLT18]` 可点开 References 并高亮；References 卡片的「定位」可跳回对应 chunk 与引用标记。
+- **中英对照与划词翻译**：双语视图共享滚动容器；选中英文或中文后出现“翻译所选”，调用 `POST /api/translate`（云端可用时优先云端，否则本地 Ollama；进程内缓存）并做输出清理。
+- 新增 `common.js` 全局错误边界；Agent 答案渲染支持标题与列表，补充 survey/read_outline/read_references 等工具摘要；各科研页面 logo 均可回首页。
+- 验证：D9 新增 13 项测试，合计 **166 项全绿**；浏览器验证标题树、双语切换、References 定位、划词翻译弹窗与科研首页。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。
 
@@ -122,16 +132,18 @@ python scripts/fetch_official_fixtures.py            # 可选：OCR/541 页长�
 
 # 4. 启动
 .venv\Scripts\python -m uvicorn app.web.main:app --port 8000
+# 科研首页：http://127.0.0.1:8000/
 # 论文精读：http://127.0.0.1:8000/paper
 # Agent 工作台：http://127.0.0.1:8000/agent
 # 引用图谱与 Future Work：http://127.0.0.1:8000/graph
 # arXiv 检索/推荐/最新进展：http://127.0.0.1:8000/tracking
 # 自动综述：http://127.0.0.1:8000/survey
-# 旧版问答：http://127.0.0.1:8000/
+# 旧版算术路由实验（存档）：http://127.0.0.1:8000/legacy
 # Agent API：GET /api/agent/health · POST /api/agent/ask · POST /api/agent/stream
 # D6 API：GET /api/graph · GET /api/graph/rank · GET /api/citation/context · GET /api/future-work
 # D7 API：GET /api/arxiv/search · GET /api/arxiv/recommend · GET /api/arxiv/future · GET /api/arxiv/status · POST /api/arxiv/download
 # D8 API：GET /api/survey · POST /api/survey/ai
+# D9 API：GET /api/paper/{name}/reading · POST /api/translate
 ```
 
 没有独立显卡也能跑：本作品在 i5-13420H / 16 GB 单通道 / 无独显的笔记本上完成开发与全部评测，本地推理走 CPU（约 3–4 token/s）。
@@ -150,7 +162,7 @@ python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
 python scripts/build_arxiv_tracking.py   # arXiv 推荐 + Future Work 最新进展（需外网）
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 153 项测试
+python -m unittest discover -s tests -t .   # 166 项测试
 python scripts/check_delivery.py --strict --run-tests --report   # 交付前检查并写国赛/11_交付前检查报告.md
 ```
 
@@ -173,12 +185,14 @@ app/
     prompt.py            受约束 prompt
     anchor.py            确定性对齐 + 三条一致性校验
     qa.py                端到端：检索 → 门控 → 生成 → 锚点（含流式版本）
+    reading.py           D9：双语段落、标题树回退、正文引用↔References
+    translate.py         D9：划词翻译的受限 prompt 与输出清理
   agent/                 Function Calling、规则回退、Guardrails、证据合成、SSE 协议
   tools/                 注册表 + 语料/图谱/引用上下文/Future Work/版本/GitHub/CSV 图表/表格/arXiv/自动综述工具
   graph/                 引用图、References 边抽取、被引上下文/含金量、PageRank/Centrality
   router/                特征、策略、学习型分类器（14/18 维）
   eval/                  判分口径、论文评测、证据指标
-  web/                   FastAPI + 零依赖前端（index.html 旧 / paper.html / agent.html / graph.html / tracking.html / survey.html）
+  web/                   FastAPI + 零依赖前端（home.html 科研首页 / paper.html / agent.html / graph.html / tracking.html / survey.html / index.html 存档）
 scripts/
   fetch_papers.py        下载 20 份语料（PDF 不进 git，见 data/papers/README.md）
   build_paper_index.py   解析 + 并发逐块翻译，建离线双语索引
@@ -198,7 +212,7 @@ scripts/
   record_demo_v2.py      CDP 录屏（演示视频的真实交互片段）
   make_voiceover.py      机器配音兜底（edge-tts）
   assemble_v2.py         按配音时长合成视频
-tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 22 项 + D7 14 项 + D8 10 项
+tests/                   旧 22 项 + 论文 26 项 + D1 14 项 + D2 9 项 + D3 18 项 + D4 7 项 + D5 11 项 + D6 22 项 + D7 14 项 + D8 10 项 + D9 13 项
 docs/                    技术文档、作品介绍、图、AI 协作记录、视频脚本、Plan R 进展
 data/papers/             语料清单、PDF 与索引、citation_edges.json、future_work.json、arxiv_tracking.json（PDF/译文/缓存不进 git）
 ```
@@ -229,8 +243,10 @@ data/papers/             语料清单、PDF 与索引、citation_edges.json、fu
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」；表格结构仍需更强的结构化解析；
 - 本地推理约 13.9 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
 - 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立独立评测集；
-- Agent 已有 Function Calling 多轮工具循环、19 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重、arXiv 自动检索/推荐/下钻下载、引用图自动综述与 `/graph`、`/tracking`、`/survey` 已接入；中英联动与 CSV→Matplotlib 图注尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
+- Agent 已有 Function Calling 多轮工具循环、19 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重、arXiv 自动检索/推荐/下钻下载、引用图自动综述、双语阅读/引用双向跳转与 `/graph`、`/tracking`、`/survey` 已接入；CSV→Matplotlib 图注、论文框架与学术翻译尚未接入（见 `docs/PlanR_进展.md` 第 3 节）；
 - D8 综述是基于本地引用图 + D6/D7 缓存的**结构化领域综述草稿**，不是系统综述：主题名称来自语料 group 标签启发式，引用边只覆盖语料内部；AI 综述稿还需要云端模型，且做了 [E#] 引用校验，但外部候选仍未做全文核验；
+- D9 阅读数据为**块级**双语对齐，不是句级翻译对齐；引用标记是确定性匹配（数字/标签/作者-年份），跨 chunk、表格内和特殊排版可能漏检；无云端模型时划词翻译降级到本地 1.5B，质量与时延都不如云端；
+- `/agent` 的 Markdown 渲染新增标题与列表，但仍不是完整 Markdown（表格、链接等有限）；
 - arXiv 追踪仍是 **2026-12-15 的快照**（2024 年起、19 篇推荐 + 34 组 Future Work latest），D8 未新增定时刷新/关注列表；外部结果必须联网刷新；F1/F2/F28 三组没有通过「具体词命中 + 类别白名单」门槛，因此 latest 留空，这比硬凑弱相关论文更诚实；
 - 引用含金量是确定性启发式：位置权重、正文提及次数、上下文长度与目标 PageRank 四项相加；「应付式引用」的判定规则写在 `app/graph/citation_context.py`，改阈值会影响标签分布，需同步重跑 `scripts/build_citation_graph.py`；
 - 当前「自动排除已解决旧 idea」仍只依据 D6 的语料内 `resolved_by`；D7 的 arXiv 候选只作为 `external_latest` 展示（带相似度），不会仅凭标题/摘要相似度就判为已解决；`download_arxiv` 写入 `data/papers/uploads/`，不改 20 篇 manifest，默认 `with_ocr=False`，中文索引需在 `/paper` 再点「建中文索引」；

@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>HybridMind · 论文精读问答</title>
   <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
-  <link rel="stylesheet" href="/static/paper.css?v=4" />
+  <link rel="stylesheet" href="/static/paper.css?v=5" />
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" href="/" title="返回 HybridMind 首页">
       <span class="logo">◈</span>
       <div>
         <h1>HybridMind<span class="tag">论文精读</span></h1>
-        <p class="subtitle">中文提问 · 答案回指原文句子 · 本地/云端自动分流</p>
+        <p class="subtitle">标题树 · 双语对照 · 引用双向跳转 · 答案锚定原文</p>
       </div>
-    </div>
+    </a>
 
     <div class="controls">
       <a class="upload-btn" href="/agent" title="打开科研 Agent 工作台">Agent 工作台</a>
@@ -39,20 +39,63 @@
   </header>
 
   <main class="layout">
-    <!-- 左：原文 -->
+    <!-- 左：标题树 / References -->
+    <aside class="panel rail-panel">
+      <div class="panel-head">
+        <h2>阅读导航</h2>
+        <span class="hint" id="rail-hint">标题树</span>
+      </div>
+      <div class="rail-tabs" role="tablist" aria-label="阅读导航">
+        <button class="rail-tab active" type="button" role="tab" data-rail="outline" aria-selected="true">标题树</button>
+        <button class="rail-tab" type="button" role="tab" data-rail="references" aria-selected="false">References</button>
+      </div>
+      <div class="rail-body">
+        <div id="rail-outline-view">
+          <ol class="outline-list" id="outline-list">
+            <li class="rail-empty">正在加载标题树…</li>
+          </ol>
+        </div>
+        <div id="rail-refs-view" hidden>
+          <div class="ref-toolbar">
+            <input id="ref-filter" type="search" placeholder="筛选作者 / 标题 / 年份 / arXiv id" />
+            <span class="hint" id="ref-count">尚未加载</span>
+          </div>
+          <div class="ref-list" id="ref-list">
+            <p class="ref-empty">切换到 References 时加载结构化条目。</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中：页图 / 双语对照 -->
     <section class="panel viewer-panel">
       <div class="panel-head">
         <h2>原文</h2>
-        <div class="pager">
-          <button id="prev-page" title="上一页">‹</button>
-          <span id="page-indicator">— / —</span>
-          <button id="next-page" title="下一页">›</button>
+        <div class="reader-head-actions">
+          <div class="reader-modes" role="tablist" aria-label="阅读模式">
+            <button class="reader-mode active" type="button" data-reader="page" aria-selected="true">页图</button>
+            <button class="reader-mode" type="button" data-reader="bilingual" aria-selected="false">双语对照</button>
+          </div>
+          <div class="pager" id="pager">
+            <button id="prev-page" title="上一页">‹</button>
+            <span id="page-indicator">— / —</span>
+            <button id="next-page" title="下一页">›</button>
+          </div>
         </div>
       </div>
       <div class="viewer" id="viewer">
         <div class="page-holder" id="page-holder">
           <img id="page-img" alt="论文页面" />
           <div class="highlights" id="highlights"></div>
+        </div>
+      </div>
+      <div class="bilingual-view" id="bilingual-view" hidden>
+        <div class="bilingual-toolbar">
+          <span>点击引用标记查看 References；选中英文或中文后点“翻译所选”</span>
+          <span class="hint" id="bilingual-count"></span>
+        </div>
+        <div class="bilingual-scroll" id="bilingual-scroll">
+          <div class="bi-loading">正在加载双语段落…</div>
         </div>
       </div>
     </section>
@@ -99,6 +142,31 @@
     <span id="conn">就绪</span>
   </footer>
 
-  <script src="/static/paper.js?v=3"></script>
+  <div class="selection-popup" id="selection-popup" hidden>
+    <button type="button" id="translate-selection-btn">翻译所选</button>
+  </div>
+
+  <div class="translation-modal" id="translation-modal" hidden>
+    <div class="translation-card" role="dialog" aria-modal="true" aria-labelledby="translation-title">
+      <div class="translation-head">
+        <h2 id="translation-title">划词翻译</h2>
+        <button type="button" class="translation-close" id="translation-close" aria-label="关闭">×</button>
+      </div>
+      <div class="translation-body">
+        <div class="translation-label" id="translation-direction">英译中</div>
+        <div class="translation-source" id="translation-source"></div>
+        <div class="translation-label">译文</div>
+        <div class="translation-result" id="translation-result">正在翻译…</div>
+        <div class="translation-meta" id="translation-meta"></div>
+      </div>
+      <div class="translation-footer">
+        <button type="button" id="translation-copy">复制译文</button>
+        <button type="button" class="primary" id="translation-done">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/common.js?v=1"></script>
+  <script src="/static/paper.js?v=6"></script>
 </body>
 </html>

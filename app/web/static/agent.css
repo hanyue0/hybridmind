@@ -170,6 +170,25 @@ pre.code-block {
   padding: 0;
   font-size: inherit;
 }
+.msg .bubble .md-heading {
+  margin: 12px 0 6px;
+  color: #e6edf3;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.msg .bubble .md-heading:first-child { margin-top: 0; }
+.msg .bubble .md-paragraph {
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+  line-height: 1.8;
+}
+.msg .bubble .md-paragraph:last-child { margin-bottom: 0; }
+.msg .bubble .md-list {
+  margin: 4px 0 9px;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+.msg .bubble .md-list li { margin: 3px 0; }
 
 .agent-layout .thread { scroll-behavior: smooth; }
 
