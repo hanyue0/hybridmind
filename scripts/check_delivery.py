@@ -610,7 +610,11 @@ def _security_and_repo_checks() -> None:
     else:
         add("最终提交（D12）", "技术文档 PDF", "PENDING", "未找到技术文档 PDF。")
 
-    video = ROOT / "docs" / "HybridMind_演示视频_最终版.mp4"
+    video_dir = COMP_DIR / "视频"
+    final_candidates = sorted(video_dir.glob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True)
+    old_video = ROOT / "docs" / "HybridMind_演示视频_最终版.mp4"
+    video = final_candidates[0] if final_candidates else old_video
+    from_final_folder = bool(final_candidates)
     if video.exists():
         info = ffprobe(video)
         summary = "存在"
@@ -622,6 +626,8 @@ def _security_and_repo_checks() -> None:
                 add("最终提交（D12）", "演示视频", "FAIL", f"{summary}，不在 5–8 分钟。")
             elif int(stream.get("height") or 0) < 1080:
                 add("最终提交（D12）", "演示视频", "FAIL", f"{summary}，低于 1080p。")
+            elif from_final_folder:
+                add("最终提交（D12）", "演示视频", "PASS", f"{summary}；国赛视频位于 国赛\\视频\\{video.name}。")
             else:
                 add("最终提交（D12）", "演示视频", "PENDING", f"{summary}；仍是省赛版，D12 需重录。")
         else:
@@ -635,12 +641,36 @@ def _security_and_repo_checks() -> None:
     else:
         add("最终提交（D12）", "国赛视频脚本", "PENDING", "未找到国赛视频脚本。")
 
-    add(
-        "最终提交（D12）",
-        "线上演示",
-        "PENDING",
-        "按用户要求，D11 前不部署 ModelScope；当前线上仍是省赛版，D12 前更新。",
-    )
+    deploy_evidence = COMP_DIR / "部署验证" / "deployment_verification.json"
+    deploy_record = COMP_DIR / "部署验证记录.md"
+    if deploy_evidence.exists() and deploy_record.exists():
+        try:
+            evidence = json.loads(deploy_evidence.read_text(encoding="utf-8"))
+            checks = evidence.get("checks") or {}
+            verified = (
+                evidence.get("verification") == "passed"
+                and evidence.get("url") == "https://hanyue0-hybridmind.ms.show"
+                and checks.get("health_http") == 200
+                and checks.get("health_status") == "ok"
+                and checks.get("papers", 0) >= 20
+                and checks.get("agent_tools", 0) >= 22
+                and checks.get("graph_nodes", 0) >= 19
+                and checks.get("graph_edges", 0) >= 71
+            )
+        except Exception:
+            verified = False
+        if verified:
+            add(
+                "最终提交（D12）",
+                "线上演示",
+                "PASS",
+                f"ModelScope 国赛版已覆盖部署并验证；commit={str(evidence.get('verified_deploy_commit', ''))[:7]}，"
+                f"验证时间 {evidence.get('verified_at', '')}。",
+            )
+        else:
+            add("最终提交（D12）", "线上演示", "PENDING", "部署验证记录存在，但内容未达到通过条件。")
+    else:
+        add("最终提交（D12）", "线上演示", "PENDING", "未找到 部署验证记录.md / deployment_verification.json。")
     add(
         "最终提交（D12）",
         "官方精确测试件",

@@ -168,7 +168,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 **187 项**。D11 技术文档与作品介绍已重写；演示视频仍为 5:04 留档，D12 重录；线上 ModelScope 未重新部署。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 **187 项**。D11 技术文档与作品介绍已重写；演示视频仍为 5:04 留档，D12 重录；D12（2026-12-16）已覆盖部署 ModelScope 国赛版。
 
 ### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
 
@@ -267,6 +267,16 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - **Docker 重测**：本机 Docker Desktop 服务未启动，`docker info` 失败，本轮未能重建镜像；已在技术文档/D11 记录中如实标注，最终部署前需重测。
 - **交付前审计**：D11 收尾 strict 检查为 **PASS=60 / WARN=0 / FAIL=0 / PENDING=6**；保留 M1 公式、M4 关注列表/定时刷新、官方精确测试件、在线演示、演示视频与 D12 提交记录等待补项。
 - **未部署**：按用户要求，本轮未部署 ModelScope；在线演示更新留给用户确认后的 D12。
+
+### 2.14 D12：ModelScope 国赛版覆盖部署（2026-12-16）
+
+- 将部署快照推到原省赛 Space 的 `master` 分支（此前 `git push` 看似成功但页面不更新，根因是 Space 用 `master`、曾推 `main`）；保留原有 Space 地址与密文变量，没有上传 `.env`。
+- 第一次构建 `f016c44` 后，`/api/papers` 20 篇、`/api/agent/health` 22 工具、主要页面 200；但 `/api/graph` 500，Space 运行日志为 `ModuleNotFoundError: No module named 'scipy'`（`networkx.pagerank` 依赖 scipy）。
+- `requirements.txt` 增加 `scipy>=1.13,<2.0`，以 `058a6ef` 再次部署；第二次构建后 `/api/graph` 200（19 节点 / 71 边）、`/api/graph/rank` 200、`/api/survey` 6 节。
+- 真实 Function Calling 测试（BERT 引用含金量问题）：200，`planner=function_calling`、`deepseek-chat`、8 条 citations、0 errors、约 51 秒。`/api/visualize/csv` 生成 line 图，`/api/writing/outline` 7 节。
+- 浏览器打开 <https://modelscope.cn/studios/hanyue0/hybridmind> 显示国赛首页；<https://hanyue0-hybridmind.ms.show/graph> 显示 19/71 引用图谱。
+- 本轮仍不包含 fastembed 模型；Dense 不可用时回退 BM25。详细记录见 `国赛\部署验证记录.md`。
+- 演示视频仍待用户录制到 `国赛\视频\`；D12 执行记录、网盘与最终提交回执尚未生成。
 
 ## 3. 当前缺口（D11 起继续）
 

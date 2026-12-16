@@ -1,14 +1,14 @@
 # 公网部署指南
 
 > 目标：交付物要求的「可公网访问的在线演示地址」。
-> 现状：**省赛版已部署到 ModelScope 创空间**（Docker SDK，免费 CPU 2 vCPU / 8 GB）；国赛版按用户要求尚未重新部署（D11 未部署，D12 前确认）。
+> 现状：**国赛版已覆盖部署到 ModelScope 创空间**（Docker SDK，免费 CPU 2 vCPU / 8 GB）；2026-12-16 覆盖，原 URL 不变。
 > 空间：https://modelscope.cn/studios/hanyue0/hybridmind
 
 ## 零、实际部署记录（踩过的坑，按发生顺序）
 
 | # | 现象 | 原因 | 解法 |
 | --- | --- | --- | --- |
-| 1 | `git push` 报成功，但空间仍显示「未部署任何内容」 | 创空间对 Git 推送的识别有延迟/条件限制 | 改用网页「拖拽上传」文件夹 |
+| 1 | `git push` 报成功，但空间仍显示「未部署任何内容」 | 创空间页面显示用的是 `master` 分支，曾推到 `main` | 2026-12-16 改为 `git push modelscope HEAD:master` 后成功；以 Space 页面当前分支为准 |
 | 2 | 构建失败：`ResolutionImpossible` | `gradio 6.30` 要求 `starlette>=1.0.1`，而 `fastapi 0.115` 要求 `starlette<0.42` | 从依赖里删掉 gradio（Docker 模式跑的是 FastAPI，用不到它） |
 | 3 | 端口探测不通 | Docker 模式端口**固定 7860**，不可配置 | `start.sh` 与健康检查统一改 7860 |
 | 4 | 本地构不了镜像 | 本机未装 WSL2，Docker 守护进程起不来 | 直接在平台侧构建，本机不需要 Docker |
@@ -104,4 +104,11 @@ cloudflared tunnel --url http://127.0.0.1:8000
   缓存位于 `data/papers/.cache/embeddings/`（不进 git，可由仓库脚本重建）。
 - Dense 不可用时应用会自动回退 BM25；`GET /api/health` 返回请求的
   `retrieval_mode` 与 `dense_model`，评测 summary 记录实际模式与回退次数。
-- 本次（D11）**未重新部署** ModelScope；线上仍是省赛版。按用户要求，D12 前确认后再部署。
+- **D12（2026-12-16）已覆盖部署国赛版**：推送 `f016c44`（D11 快照）到 `master` 后经 Space「重新部署」生效；随后补 `scipy` 依赖的 commit `058a6ef` 并再次部署。线上 `/api/graph` 第一次构建因缺 scipy 返回 500，补齐后 19 节点 / 71 边、22 工具、20 篇语料均验证通过。
+
+## 八、D12 覆盖部署与依赖修正（2026-12-16）
+
+- 部署方式：`git push modelscope HEAD:master` → ModelScope「空间文件」提示文件有更新 →「重新部署」→「确认部署」。原有 Space 地址与密文变量不变。
+- 第一次部署 `f016c44` 后，`/api/graph` 500：space 运行日志报 `ModuleNotFoundError: No module named 'scipy'`（`networkx.pagerank` 需要 scipy，本机 venv 有所以本地未暴露）。
+- `requirements.txt` 增补 `scipy>=1.13,<2.0` 后以 `058a6ef` 再次部署；`/api/graph` 返回 200（19 节点 / 71 边），`/api/agent/health` 22 工具、`/api/papers` 20 篇、`/api/survey` 6 节。
+- 详细验证记录：`D:\桌面\桌面文件\AMC-传智\国赛\部署验证记录.md`。
