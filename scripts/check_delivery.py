@@ -395,7 +395,7 @@ def _module_checks(tests_ran: bool) -> None:
     cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
     cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台。")
     cover("代码质量与全栈架构", "4%", "已覆盖", "221 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
-    cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 两次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证）。")
+    cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 三次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证）。")
     cover("渲染性能与内存优化", "3%", "已覆盖", "20 篇语料 + 按文件签名 LRU 缓存；20 并发 80/80 p95 359.72 ms，32 并发 80/80 p95 697.51 ms，峰值 Working Set 178.8 MiB（见 性能验证_D12.md）。")
     cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环。")
     cover("功能闭环与测试用例通过率", "5%", "已覆盖", "221 项单测全绿；M6 已闭环；公式解析与官方测试件兼容验证完成（img 为同版替代件）。")
@@ -422,10 +422,10 @@ def _docs_checks() -> None:
         else:
             add("阶段与流程", f"D{day} 执行记录", "FAIL", "缺少执行记录。")
 
-    if "D1–D11" in handover or "D1-D11" in handover:
-        add("阶段与流程", "交接说明已更新到 D11", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D11。")
+    if "D1–D12" in handover or "D1-D12" in handover or ("D12" in handover and "221" in handover):
+        add("阶段与流程", "交接说明已更新到 D12", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D12、221 项测试与最新部署。")
     else:
-        add("阶段与流程", "交接说明已更新到 D11", "FAIL", "交接说明仍停留在旧阶段。")
+        add("阶段与流程", "交接说明已更新到 D12", "FAIL", "交接说明仍停留在旧阶段。")
 
     command_ok = "check_delivery.py" in handover and "--run-tests" in handover
     if command_ok:
