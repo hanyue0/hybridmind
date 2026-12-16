@@ -6,7 +6,7 @@
   <title>HybridMind · arXiv 追踪与推荐</title>
   <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
   <link rel="stylesheet" href="/static/paper.css?v=5" />
-  <link rel="stylesheet" href="/static/tracking.css?v=1" />
+  <link rel="stylesheet" href="/static/tracking.css?v=2" />
 </head>
 <body class="tracking-body">
   <header class="topbar">
@@ -28,6 +28,25 @@
 
   <main class="tracking-layout">
     <section class="panel tracking-main">
+      <div class="panel-head">
+        <h2>关注列表 <span class="watchlist-count" id="watchlist-count">0</span></h2>
+        <span class="hint" id="watchlist-status">按间隔到期自动刷新 · 也可手动刷新</span>
+      </div>
+      <form class="watchlist-form" id="watchlist-form">
+        <input id="watchlist-topic" type="text" placeholder="添加关注主题，例如：test-time scaling / retrieval augmented generation" />
+        <select id="watchlist-interval" aria-label="刷新间隔">
+          <option value="6">每 6 小时</option>
+          <option value="24" selected>每 24 小时</option>
+          <option value="72">每 3 天</option>
+        </select>
+        <button type="submit" id="watchlist-add-btn">添加关注</button>
+        <button type="button" id="watchlist-refresh-btn">刷新到期</button>
+      </form>
+      <div class="watchlist-list" id="watchlist-list">
+        <p class="muted-line">正在加载关注列表…</p>
+      </div>
+      <div class="divider"></div>
+
       <div class="panel-head">
         <h2>arXiv 实时检索</h2>
         <span class="hint" id="search-status">arXiv Atom API · 无需 API Key</span>
@@ -87,6 +106,6 @@
   </footer>
 
   <script src="/static/common.js?v=1"></script>
-  <script src="/static/tracking.js?v=1"></script>
+  <script src="/static/tracking.js?v=2"></script>
 </body>
 </html>

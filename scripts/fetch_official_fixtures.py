@@ -1,10 +1,13 @@
-"""准备官方测试集的「可复现替代件」（不是组委会原文件）。
+"""准备官方测试集的测试件（扫面件为可复现替代件，非组委会原文件）。
 
-2026-12-14 与报名群/官网核对后，官方 `pdf/` 目录仍不可得：
-- `1706.03762v1.pdf` / `v7.pdf` 已由 `fetch_papers.py` 从 arXiv 下载；
-- `1706.03762v1_img.pdf` 未找到公开原文件 → 用 v1 逐页栅格化成图像型 PDF；
-- `UnderstandingDeepLearning_02_09_26_C.pdf` 未找到原文件 → 下载作者开源仓库的
-  2024-02-15 版（同一本书的早期可公开版本）作为 500+ 页长文档替代。
+2026-12-14 与报名群/官网核对后，组委会 `pdf/` 目录仍不可得。D12 (2026-12-16)
+从作者 udlbook 官方 release v5.0.3 取得与官方命名一致的 541 页
+`UnderstandingDeepLearning_02_09_26_C.pdf`（2026-02-09 版，24 MB）：
+- `1706.03762v1.pdf` / `v7.pdf` 已由 `fetch_papers.py` 从 arXiv 下载（原版）；
+- `1706.03762v1_img.pdf` 未找到公开原文件 → 用 v1 逐页栅格化成图像型 PDF
+  `1706.03762v1_img_surrogate.pdf`（15 页，无文本层）；
+- `UnderstandingDeepLearning_02_09_26_C.pdf` 从 udlbook release 直接下载，541 页；
+  本地解析验证 2410 块 / 181 个大纲项 / 22 秒。
 
 所有文件只落本地 `data/official_fixtures/`，不进 git；不上传公开仓库。
 """
@@ -22,10 +25,10 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "official_fixtures"
 SOURCE_V1 = ROOT / "data" / "papers" / "attention_1706.03762v1.pdf"
 BOOK_URL = (
-    "https://raw.githubusercontent.com/Thanmay47/Deep-Learning-textbook/main/"
-    "UnderstandingDeepLearning_02_15_24_C.pdf"
+    "https://github.com/udlbook/udlbook/releases/download/v5.0.3/"
+    "UnderstandingDeepLearning_02_09_26_C.pdf"
 )
-BOOK_NAME = "UnderstandingDeepLearning_02_15_24_C.pdf"
+BOOK_NAME = "UnderstandingDeepLearning_02_09_26_C.pdf"
 SCAN_NAME = "1706.03762v1_img_surrogate.pdf"
 MIN_PDF_BYTES = 100_000
 
@@ -101,8 +104,9 @@ def main() -> int:
                 print(f"[fail] 扫描件替代生成失败：{exc}", file=sys.stderr)
                 ok = False
 
-    print(f"\n替代件目录：{OUT}")
-    print("注意：这是可复现的近似测试件，不是组委会原文件；官方文件到手后直接放入本目录即可。")
+    print(f"\n测试件目录：{OUT}")
+    print("注意：v1/v7 来自 arXiv 原版，541 页长书来自 udlbook 官方 release v5.0.3；")
+    print("1706.03762v1_img_surrogate.pdf 仍是由 v1 栅格化的替代件（无官方 img 原文件）。")
     return 0 if ok else 1
 
 

@@ -16,7 +16,8 @@ ENV PYTHONUNBUFFERED=1 \
     LOCAL_BACKEND=openai \
     LOCAL_BASE_URL=http://127.0.0.1:8080/v1 \
     LOCAL_SERVED_MODEL=qwen2.5-1.5b \
-    ROUTER_MODE=learned
+    ROUTER_MODE=learned \
+    WATCHLIST_AUTO_REFRESH=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl ca-certificates fonts-wqy-zenhei \

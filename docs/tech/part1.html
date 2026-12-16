@@ -23,7 +23,7 @@
   <div class="foot">
     在线演示：https://hanyue0-hybridmind.ms.show<br>
     代码仓库：https://github.com/hanyue0/hybridmind<br>
-    文档版本：国赛版 v1.1（D1–D12 部署验证）
+    文档版本：国赛版 v1.2（D1–D12）
   </div>
 </section>
 
@@ -35,9 +35,9 @@
 
 <p class="lead">系统以 20 份 arXiv 论文（19 篇独立工作、518 页、2670 个片段、中文索引 2670/2670）为本地语料，形成六层架构：解析层保留页码、行级坐标、章节、表格与 References；检索层以双语 BM25 与多语言 ONNX 向量做 RRF 融合；推理层让本地 1.5B 先答，再以证据校验决定是否升级云端；Agent 层提供 DeepSeek Function Calling 多轮工具循环、规则回退、Guardrails 与 <code>[E#]</code> 证据合成；图谱层计算 71 条引用边的含金量、被引上下文与 Future Work 语义聚类；应用层以零依赖前端呈现 7 个科研页面与 22 个工具。</p>
 
-<p class="lead">在保留 115 道中文学术题同一判分口径的前提下，全本地、全云端与证据门控三种策略的准确率分别为 71.3%、89.6% 与 85.2%；证据门控只使用 28.7% 的云端调用，把误拒率压到 1.0%，千次成本从 ¥1.65 降到 ¥0.43。引用图得到 19 节点 / 71 条边，其中 67 条在正文定位到引用句、共 167 个上下文；67 条边的平均含金量为 67.17，9 条被判为应付式引用。Future Work 从 38 条候选聚成 34 组，当前语料中 0 组达到 0.62 的“疑似已解决”阈值，系统保守地保留开放状态。D10 进一步加入无幻觉论文框架、整段学术翻译与 CSV→Matplotlib + Figure Caption，形成从“读”到“写”的闭环。</p>
+<p class="lead">在保留 115 道中文学术题同一判分口径的前提下，全本地、全云端与证据门控三种策略的准确率分别为 71.3%、89.6% 与 85.2%；证据门控只使用 28.7% 的云端调用，把误拒率压到 1.0%，千次成本从 ¥1.65 降到 ¥0.43。引用图得到 19 节点 / 71 条边，其中 67 条在正文定位到引用句、共 167 个上下文；67 条边的平均含金量为 67.17，9 条被判为应付式引用。Future Work 从 38 条候选聚成 34 组，当前语料中 0 组达到 0.62 的“疑似已解决”阈值，系统保守地保留开放状态。D10 进一步加入无幻觉论文框架、整段学术翻译与 CSV→Matplotlib + Figure Caption，形成从“读”到“写”的闭环；D12 再补公式候选/KaTeX、arXiv 关注列表/到期刷新与软件缓存。</p>
 
-<p class="lead">项目有 187 项单元测试，六模块与 18 个考察点均有对应实现和自检。本文同时报告局限：公式 LaTeX/KaTeX 仍未接入，官方精确测试件未取得，arXiv 关注列表/定时刷新与并发压测尚未完成，论文框架的证据密度依赖章节解析。对这些限制，系统在界面与文档中明确标注，不把弱相关证据写成确定结论。</p>
+<p class="lead">项目有 221 项单元测试，六模块与 18 个考察点均有对应实现和自检。本文同时报告局限：官方 img 扫描件原文件未公开（用同版 150dpi 无文本层替代件验证）；公式是确定性候选而非 OCR 重排，复杂排版仍需对照原文；论文框架的证据密度依赖章节解析。对这些限制，系统在界面与文档中明确标注，不把弱相关证据写成确定结论。</p>
 
 <div class="keywords"><b>关键词：</b>AI4S；科研 Agent；检索增强生成；证据锚点；Function Calling；引用图谱；Future Work；学术写作</div>
 </section>
@@ -60,7 +60,7 @@
 
 <p class="lead">六模块与系统能力一一对应：模块一由 PyMuPDF、pdfplumber、RapidOCR、标题树与 References 解析承担；模块二由双语 BM25 + Dense RRF、证据锚点、自评门控与 <code>[E#]</code> 校验承担；模块三由 <code>/paper</code> 标题树、双语对照、引用↔References 跳转与划词翻译承担；模块四由 arXiv Atom API、推荐、下钻下载、引用含金量与 GitHub 复现检查承担；模块五由 19 节点引用图、PageRank/中心性、Future Work 聚类与 <code>/survey</code> 自动综述承担；模块六由论文框架、TikZ/Mermaid/Matplotlib、CSV→图注与学术翻译承担。</p>
 
-<h2>1.2　从省赛到国赛：D1–D10 的演进</h2>
+<h2>1.2　从省赛到国赛：D1–D12 的演进</h2>
 
 <p class="lead">省赛版在 3 篇论文、115 道题上验证了“本地先答 + 证据对齐 + 云端升级”的可行性，并获得陕西省二等奖。国赛版本没有推翻这条主线，而是在同一证据口径上逐层扩展：</p>
 
@@ -76,6 +76,8 @@
 <tr><td>D8</td><td>图谱驱动的 6 节自动综述、AI 综述稿</td><td>10 条 <code>[E#]</code> 来源</td></tr>
 <tr><td>D9</td><td>科研首页、标题树侧栏、双语、引用双向跳转、划词翻译</td><td>阅读联动</td></tr>
 <tr><td>D10</td><td>CSV→Matplotlib + Caption、论文框架、整段学术翻译、<code>/writing</code></td><td>22 个工具 / 187 项测试</td></tr>
+<tr><td>D11</td><td>国赛 README、技术文档 v1.x、作品介绍、视频脚本与交付前审计</td><td>23 → 27 页技术文档 / 12 页作品介绍</td></tr>
+<tr><td>D12</td><td>模型空间覆盖部署、公式 KaTeX、arXiv 关注列表/到期刷新、LRU 缓存、并发压测、官方原书取得</td><td>221 项测试 / 19 节点 71 边 / 32 并发 0 错误</td></tr>
 </table>
 
 <h2>1.3　主要贡献与创新点</h2>
@@ -98,7 +100,7 @@
 <tr><td class="num">19 / 71</td><td>图谱节点 / 引用边</td><td>67 条有正文上下文，167 个上下文句</td></tr>
 <tr><td class="num">34 / 0</td><td>Future Work 聚类 / 自动解决</td><td>0 组达到 0.62 阈值；最高 0.549</td></tr>
 <tr><td class="num">22</td><td>Agent 工具</td><td>D10 新增 Matplotlib、论文框架、学术翻译</td></tr>
-<tr><td class="num">187</td><td>单元测试</td><td>D10 新增 21 项，全部通过</td></tr>
+<tr><td class="num">221</td><td>单元测试</td><td>D12 新增 34 项（公式 11 + 关注列表 23），全部通过</td></tr>
 <tr><td class="num">71.3 / 89.6 / 85.2</td><td>115 题准确率（%）</td><td>本地 / 云端 / 证据门控</td></tr>
 </table>
 
@@ -154,7 +156,7 @@
 
 <p class="lead">解析层需要同时解决版式、扫描件、长文档与结构化引用。PyMuPDF 负责页图渲染、文本行与坐标、书签与 <code>bbox</code>；pdfplumber 负责表格抽取并转换为 Markdown；RapidOCR（onnxruntime CPU）处理文本层不足 20 字符且含图像的扫描页；标题树优先使用 PDF 书签，无书签时回退字号/编号/常见章节名启发式。References 由确定性解析器识别编号、字符标签与无编号悬挂缩进，保留页码、年份、arXiv id 与 URL。</p>
 
-<p class="lead">这些选择的共同理由是<b>可复算、离线优先、可替换</b>。解析结果全部缓存为带 chunk id 的 JSON，检索、Agent、图谱与前端共享同一份 chunk；重建 References 时不重切 chunk，避免改变评测口径。公式 LaTeX/KaTeX 仍未接入，系统以页图保留公式原版式，并在 README/技术文档中明确这一边界。</p>
+<p class="lead">这些选择的共同理由是<b>可复算、离线优先、可替换</b>。解析结果全部缓存为带 chunk id 的 JSON，检索、Agent、图谱与前端共享同一份 chunk；重建 References 时不重切 chunk，避免改变评测口径。D12 已接入公式候选与离线 KaTeX：规则从 chunk 文本抽候选并归一化为 LaTeX；复杂公式的原始双栏/上下标版式仍以页图为准。</p>
 
 <h2>2.5　Agent 工具协议与安全</h2>
 

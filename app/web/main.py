@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import base64
 import json
+import mimetypes
 import re
 import threading
+from collections import OrderedDict
 from dataclasses import replace
 from pathlib import Path
 
@@ -35,6 +37,7 @@ from ..graph import CitationGraph
 from ..pipeline import HybridPipeline, Ledger
 from ..providers import OpenAICompatProvider, ProviderError, build_local_provider
 from ..rag.anchor import extract_anchors, verify_anchors
+from ..rag.formulas import extract_formulas, formula_stats
 from ..rag.indexer import build_zh_index, load_chunks, load_zh
 from ..rag.parser import parse_pdf, render_page_png
 from ..rag.prompt import build_messages
@@ -64,6 +67,7 @@ from ..tools import (
 from ..tools.data_viz import make_matplotlib, parse_csv, render_chart_png
 from ..tools.survey import citation_source_map
 from ..tools.writing import build_paper_framework
+from .watchlist_routes import attach_watchlist_routes
 
 STATIC_DIR = Path(__file__).parent / "static"
 PAPER_DIR = ROOT / "data" / "papers"
@@ -79,6 +83,7 @@ ACADEMIC_TRANSLATION_CACHE: dict = {}
 TRANSLATION_LOCK = threading.Lock()
 
 app = FastAPI(title="HybridMind", version=__version__)
+attach_watchlist_routes(app)
 ledger = Ledger()
 
 pipeline = HybridPipeline(
@@ -110,6 +115,48 @@ paper_pipeline = HybridPipeline(
     ledger=ledger,
 )
 qa = PaperQA(paper_pipeline, store, top_k=5)
+
+# D12：论文精读数据（双语 + 引用 + 公式候选）按文件签名缓存，避免并发/重复
+# 打开同一篇论文时反复扫描 chunk。签名包含 chunks/zh 的 mtime+size，
+# 上传或重新翻译后缓存自动失效。
+_READING_CACHE: "OrderedDict[str, tuple[tuple, dict]]" = OrderedDict()
+_READING_CACHE_LOCK = threading.Lock()
+_READING_CACHE_MAX = 32
+
+
+def _reading_cache_signature(name: str) -> tuple:
+    stamps = []
+    for suffix in (".chunks.json", ".zh.json"):
+        try:
+            path = store.resolve(name, suffix)
+            stat = path.stat()
+            stamps.extend([stat.st_mtime_ns, stat.st_size])
+        except OSError:
+            stamps.extend([0, 0])
+    return (name, *stamps)
+
+
+def _reading_payload(name: str) -> dict:
+    """缓存 /reading 的构建结果；返回 dict 直接用于 JSON 序列化（只读）。"""
+    signature = _reading_cache_signature(name)
+    with _READING_CACHE_LOCK:
+        hit = _READING_CACHE.get(name)
+        if hit is not None and hit[0] == signature:
+            _READING_CACHE.move_to_end(name)
+            return hit[1]
+    paper = store.load(name)
+    meta = PAPER_META.get(name, {})
+    payload = build_reading_data(paper, store.zh_map(name), meta)
+    with _READING_CACHE_LOCK:
+        _READING_CACHE[name] = (signature, payload)
+        _READING_CACHE.move_to_end(name)
+        while len(_READING_CACHE) > _READING_CACHE_MAX:
+            _READING_CACHE.popitem(last=False)
+    return payload
+
+# 离线 KaTeX 字体的 MIME（Windows 的 mimetypes 默认不认 woff2/woff/ttf）。
+for _font_ext, _font_mime in ((".woff2", "font/woff2"), (".woff", "font/woff"), (".ttf", "font/ttf")):
+    mimetypes.add_type(_font_mime, _font_ext)
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -719,9 +766,28 @@ def paper_meta(name: str) -> dict:
 def paper_reading(name: str) -> dict:
     """D9：双语段落、标题树与正文引用↔References 映射。"""
     name = _safe_paper(name)
+    return _reading_payload(name)
+
+
+@app.get("/api/paper/{name}/formulas")
+def paper_formulas(name: str) -> dict:
+    """D12：从 chunk 文本确定性抽取公式候选；只读，不改 chunk/检索/判分。"""
+    name = _safe_paper(name)
     paper = store.load(name)
     meta = PAPER_META.get(name, {})
-    return build_reading_data(paper, store.zh_map(name), meta)
+    formulas = extract_formulas(paper.chunks)
+    return {
+        "name": name,
+        "title": meta.get("title", name),
+        "pages": paper.n_pages,
+        "count": len(formulas),
+        "formulas": formulas,
+        "stats": formula_stats(formulas, paper.chunks),
+        "notes": [
+            "公式候选由确定性规则从 chunk 文本抽取，不修改 chunk、不改检索/判分。",
+            "PDF 文本流可能丢失分式或上下标；latex 为归一化结果，请以原文页图与 source_text 核对。",
+        ],
+    }
 
 
 @app.post("/api/translate")

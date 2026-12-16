@@ -23,7 +23,7 @@
   <div class="foot">
     在线演示：https://hanyue0-hybridmind.ms.show<br>
     代码仓库：https://github.com/hanyue0/hybridmind<br>
-    文档版本：国赛版 v1.1（D1–D12 部署验证）
+    文档版本：国赛版 v1.2（D1–D12）
   </div>
 </section>
 
@@ -35,9 +35,9 @@
 
 <p class="lead">系统以 20 份 arXiv 论文（19 篇独立工作、518 页、2670 个片段、中文索引 2670/2670）为本地语料，形成六层架构：解析层保留页码、行级坐标、章节、表格与 References；检索层以双语 BM25 与多语言 ONNX 向量做 RRF 融合；推理层让本地 1.5B 先答，再以证据校验决定是否升级云端；Agent 层提供 DeepSeek Function Calling 多轮工具循环、规则回退、Guardrails 与 <code>[E#]</code> 证据合成；图谱层计算 71 条引用边的含金量、被引上下文与 Future Work 语义聚类；应用层以零依赖前端呈现 7 个科研页面与 22 个工具。</p>
 
-<p class="lead">在保留 115 道中文学术题同一判分口径的前提下，全本地、全云端与证据门控三种策略的准确率分别为 71.3%、89.6% 与 85.2%；证据门控只使用 28.7% 的云端调用，把误拒率压到 1.0%，千次成本从 ¥1.65 降到 ¥0.43。引用图得到 19 节点 / 71 条边，其中 67 条在正文定位到引用句、共 167 个上下文；67 条边的平均含金量为 67.17，9 条被判为应付式引用。Future Work 从 38 条候选聚成 34 组，当前语料中 0 组达到 0.62 的“疑似已解决”阈值，系统保守地保留开放状态。D10 进一步加入无幻觉论文框架、整段学术翻译与 CSV→Matplotlib + Figure Caption，形成从“读”到“写”的闭环。</p>
+<p class="lead">在保留 115 道中文学术题同一判分口径的前提下，全本地、全云端与证据门控三种策略的准确率分别为 71.3%、89.6% 与 85.2%；证据门控只使用 28.7% 的云端调用，把误拒率压到 1.0%，千次成本从 ¥1.65 降到 ¥0.43。引用图得到 19 节点 / 71 条边，其中 67 条在正文定位到引用句、共 167 个上下文；67 条边的平均含金量为 67.17，9 条被判为应付式引用。Future Work 从 38 条候选聚成 34 组，当前语料中 0 组达到 0.62 的“疑似已解决”阈值，系统保守地保留开放状态。D10 进一步加入无幻觉论文框架、整段学术翻译与 CSV→Matplotlib + Figure Caption，形成从“读”到“写”的闭环；D12 再补公式候选/KaTeX、arXiv 关注列表/到期刷新与软件缓存。</p>
 
-<p class="lead">项目有 187 项单元测试，六模块与 18 个考察点均有对应实现和自检。本文同时报告局限：公式 LaTeX/KaTeX 仍未接入，官方精确测试件未取得，arXiv 关注列表/定时刷新与并发压测尚未完成，论文框架的证据密度依赖章节解析。对这些限制，系统在界面与文档中明确标注，不把弱相关证据写成确定结论。</p>
+<p class="lead">项目有 221 项单元测试，六模块与 18 个考察点均有对应实现和自检。本文同时报告局限：官方 img 扫描件原文件未公开（用同版 150dpi 无文本层替代件验证）；公式是确定性候选而非 OCR 重排，复杂排版仍需对照原文；论文框架的证据密度依赖章节解析。对这些限制，系统在界面与文档中明确标注，不把弱相关证据写成确定结论。</p>
 
 <div class="keywords"><b>关键词：</b>AI4S；科研 Agent；检索增强生成；证据锚点；Function Calling；引用图谱；Future Work；学术写作</div>
 </section>
@@ -48,47 +48,48 @@
 <div class="toc">
 <div class="toc-row toc-l1"><span class="toc-title">1　项目概述</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
 <div class="toc-row toc-l2"><span class="toc-title">1.1　问题与定位</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">1.2　从省赛到国赛：D1–D10 的演进</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">1.2　从省赛到国赛：D1–D12 的演进</span><span class="toc-dots"></span><span class="toc-page">5</span></div>
 <div class="toc-row toc-l2"><span class="toc-title">1.3　主要贡献与创新点</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">1.4　关键数字</span><span class="toc-dots"></span><span class="toc-page">6</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">2　总体架构与技术选型</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.1　六层架构</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.2　模型选型与端云协同</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.3　检索与嵌入选型</span><span class="toc-dots"></span><span class="toc-page">8</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.4　文档解析技术栈</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.5　Agent 工具协议与安全</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">2.6　前端与部署形态</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">3　六大模块实现</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.1　文献管理、版本对比与细粒度解析</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.2　抗幻觉问答与证据门控</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.3　版式阅读与双向联动翻译</span><span class="toc-dots"></span><span class="toc-page">11</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.4　arXiv 自动检索、追踪与推荐</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.5　引用图谱、Future Work 与自动综述</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">3.6　学术写作与数据可视化 Copilot</span><span class="toc-dots"></span><span class="toc-page">14</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">4　实验与验证</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.1　115 题设置与判分</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.2　检索消融</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.3　三种策略结果</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.4　图谱、Future Work 与综述验证</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.5　D10 写作与图表验证</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">4.6　失败分析与否定结果</span><span class="toc-dots"></span><span class="toc-page">16</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">5　AI 协同与 Prompt 调优</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">5.1　AI 做了什么、人做了什么</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">5.2　Prompt 与协议迭代</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">5.3　可复现的人机分工</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">6　工程实现、测试与复现</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.1　代码组织</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.2　API 与页面</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.3　测试与交付前检查</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.4　运行与部署</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.5　复现命令</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">6.6　合规与许可</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">7　已知限制与后续计划</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">7.1　已知限制</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">7.2　后续计划</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">8　结论</span><span class="toc-dots"></span><span class="toc-page">22</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">附录 A　18 个考察点自检</span><span class="toc-dots"></span><span class="toc-page">23</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">参考文献</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">1.4　关键数字</span><span class="toc-dots"></span><span class="toc-page">7</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">2　总体架构与技术选型</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.1　六层架构</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.2　模型选型与端云协同</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.3　检索与嵌入选型</span><span class="toc-dots"></span><span class="toc-page">9</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.4　文档解析技术栈</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.5　Agent 工具协议与安全</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">2.6　前端与部署形态</span><span class="toc-dots"></span><span class="toc-page">10</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">3　六大模块实现</span><span class="toc-dots"></span><span class="toc-page">11</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.1　文献管理、版本对比与细粒度解析</span><span class="toc-dots"></span><span class="toc-page">11</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.2　抗幻觉问答与证据门控</span><span class="toc-dots"></span><span class="toc-page">11</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.3　版式阅读与双向联动翻译</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.4　arXiv 自动检索、追踪与推荐</span><span class="toc-dots"></span><span class="toc-page">13</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.5　引用图谱、Future Work 与自动综述</span><span class="toc-dots"></span><span class="toc-page">13</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">3.6　学术写作与数据可视化 Copilot</span><span class="toc-dots"></span><span class="toc-page">15</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">4　实验与验证</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.1　115 题设置与判分</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.2　检索消融</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.3　三种策略结果</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.4　图谱、Future Work 与综述验证</span><span class="toc-dots"></span><span class="toc-page">17</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.5　D10 写作与图表验证</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.6　D12 公式、关注列表与并发验证</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">4.7　失败分析与否定结果</span><span class="toc-dots"></span><span class="toc-page">18</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">5　AI 协同与 Prompt 调优</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">5.1　AI 做了什么、人做了什么</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">5.2　Prompt 与协议迭代</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">5.3　可复现的人机分工</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">6　工程实现、测试与复现</span><span class="toc-dots"></span><span class="toc-page">20</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.1　代码组织</span><span class="toc-dots"></span><span class="toc-page">20</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.2　API 与页面</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.3　测试与交付前检查</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.4　运行与部署</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.5　复现命令</span><span class="toc-dots"></span><span class="toc-page">22</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">6.6　合规与许可</span><span class="toc-dots"></span><span class="toc-page">22</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">7　已知限制与后续计划</span><span class="toc-dots"></span><span class="toc-page">23</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">7.1　已知限制</span><span class="toc-dots"></span><span class="toc-page">23</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">7.2　后续计划</span><span class="toc-dots"></span><span class="toc-page">23</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">8　结论</span><span class="toc-dots"></span><span class="toc-page">24</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">附录 A　18 个考察点自检</span><span class="toc-dots"></span><span class="toc-page">25</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">参考文献</span><span class="toc-dots"></span><span class="toc-page">13</span></div>
 </div>
 </section>
 
@@ -102,7 +103,7 @@
 
 <p class="lead">六模块与系统能力一一对应：模块一由 PyMuPDF、pdfplumber、RapidOCR、标题树与 References 解析承担；模块二由双语 BM25 + Dense RRF、证据锚点、自评门控与 <code>[E#]</code> 校验承担；模块三由 <code>/paper</code> 标题树、双语对照、引用↔References 跳转与划词翻译承担；模块四由 arXiv Atom API、推荐、下钻下载、引用含金量与 GitHub 复现检查承担；模块五由 19 节点引用图、PageRank/中心性、Future Work 聚类与 <code>/survey</code> 自动综述承担；模块六由论文框架、TikZ/Mermaid/Matplotlib、CSV→图注与学术翻译承担。</p>
 
-<h2>1.2　从省赛到国赛：D1–D10 的演进</h2>
+<h2>1.2　从省赛到国赛：D1–D12 的演进</h2>
 
 <p class="lead">省赛版在 3 篇论文、115 道题上验证了“本地先答 + 证据对齐 + 云端升级”的可行性，并获得陕西省二等奖。国赛版本没有推翻这条主线，而是在同一证据口径上逐层扩展：</p>
 
@@ -118,6 +119,8 @@
 <tr><td>D8</td><td>图谱驱动的 6 节自动综述、AI 综述稿</td><td>10 条 <code>[E#]</code> 来源</td></tr>
 <tr><td>D9</td><td>科研首页、标题树侧栏、双语、引用双向跳转、划词翻译</td><td>阅读联动</td></tr>
 <tr><td>D10</td><td>CSV→Matplotlib + Caption、论文框架、整段学术翻译、<code>/writing</code></td><td>22 个工具 / 187 项测试</td></tr>
+<tr><td>D11</td><td>国赛 README、技术文档 v1.x、作品介绍、视频脚本与交付前审计</td><td>23 → 27 页技术文档 / 12 页作品介绍</td></tr>
+<tr><td>D12</td><td>模型空间覆盖部署、公式 KaTeX、arXiv 关注列表/到期刷新、LRU 缓存、并发压测、官方原书取得</td><td>221 项测试 / 19 节点 71 边 / 32 并发 0 错误</td></tr>
 </table>
 
 <h2>1.3　主要贡献与创新点</h2>
@@ -140,7 +143,7 @@
 <tr><td class="num">19 / 71</td><td>图谱节点 / 引用边</td><td>67 条有正文上下文，167 个上下文句</td></tr>
 <tr><td class="num">34 / 0</td><td>Future Work 聚类 / 自动解决</td><td>0 组达到 0.62 阈值；最高 0.549</td></tr>
 <tr><td class="num">22</td><td>Agent 工具</td><td>D10 新增 Matplotlib、论文框架、学术翻译</td></tr>
-<tr><td class="num">187</td><td>单元测试</td><td>D10 新增 21 项，全部通过</td></tr>
+<tr><td class="num">221</td><td>单元测试</td><td>D12 新增 34 项（公式 11 + 关注列表 23），全部通过</td></tr>
 <tr><td class="num">71.3 / 89.6 / 85.2</td><td>115 题准确率（%）</td><td>本地 / 云端 / 证据门控</td></tr>
 </table>
 
@@ -196,7 +199,7 @@
 
 <p class="lead">解析层需要同时解决版式、扫描件、长文档与结构化引用。PyMuPDF 负责页图渲染、文本行与坐标、书签与 <code>bbox</code>；pdfplumber 负责表格抽取并转换为 Markdown；RapidOCR（onnxruntime CPU）处理文本层不足 20 字符且含图像的扫描页；标题树优先使用 PDF 书签，无书签时回退字号/编号/常见章节名启发式。References 由确定性解析器识别编号、字符标签与无编号悬挂缩进，保留页码、年份、arXiv id 与 URL。</p>
 
-<p class="lead">这些选择的共同理由是<b>可复算、离线优先、可替换</b>。解析结果全部缓存为带 chunk id 的 JSON，检索、Agent、图谱与前端共享同一份 chunk；重建 References 时不重切 chunk，避免改变评测口径。公式 LaTeX/KaTeX 仍未接入，系统以页图保留公式原版式，并在 README/技术文档中明确这一边界。</p>
+<p class="lead">这些选择的共同理由是<b>可复算、离线优先、可替换</b>。解析结果全部缓存为带 chunk id 的 JSON，检索、Agent、图谱与前端共享同一份 chunk；重建 References 时不重切 chunk，避免改变评测口径。D12 已接入公式候选与离线 KaTeX：规则从 chunk 文本抽候选并归一化为 LaTeX；复杂公式的原始双栏/上下标版式仍以页图为准。</p>
 
 <h2>2.5　Agent 工具协议与安全</h2>
 
@@ -220,9 +223,9 @@
 
 <p class="lead"><b>版本对比</b>由 <code>compare_versions</code> 工具提供：从两篇论文抽取 Abstract，做句子级差异与章节相似度比对，并结合版本号给出“建议保留更新版本”的结论。Attention v1↔v7 的摘要相似度为 0.9662，但章节长度与若干表述发生变化，工具不会仅凭高相似度断言“没有实质变化”。</p>
 
-<p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；541 页长书得到 2406 个块。</p>
+<p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；D12 取得 udlbook 官方 release v5.0.3 的 541 页原书，解析得到 2410 个块 / 181 条大纲项。</p>
 
-<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构与 LaTeX 公式尚未形成独立结构化字段，公式以页图保留原版式。官方精确测试件也未取得。</p>
+<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构尚未形成独立结构化字段。公式 D12 已接入确定性候选/KaTeX，但不是完整数学 OCR，丢失的上下标与分式仍需对照页图。官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR。</p>
 
 <h2>3.2　抗幻觉问答与证据门控</h2>
 
@@ -242,6 +245,8 @@
 
 <p class="lead">引用↔References 双向跳转由 <code>app/rag/reading.py</code> 承担：正文中识别数字组（<code>[1, 2]</code>）、范围（<code>[1-3]</code>）、字符标签（<code>[DCLT18]</code>）与作者-年份形式，返回浏览器安全的 UTF-16 偏移；点击正文标记跳到 References 并高亮，Reference 卡片的“定位”跳回对应 chunk。D9 的浏览器验证中，Attention v7 的 <code>[1]</code> 能定位到 <code>S17</code> 第 3 页并高亮。</p>
 
+<p class="lead">D12 在左侧阅读导航新增「公式」页签：<code>app/rag/formulas.py</code> 从 chunk 文本用确定性规则找公式候选并做 Unicode→LaTeX 归一化（如 √、希腊字母、上下标、常见运算符）；Attention v7 得到 15 条候选，主公式在第 4 页 S22。前端用 vendored KaTeX 0.16.47 离线排版，卡片保留页码、chunk、章节、原片段与「定位原文」；KaTeX 加载或解析失败时退化为 LaTeX 源码。PDF 文本流丢失的上下标/分式不会全部还原，因此公式是候选而非 OCR 重排，仍需以页图对照。</p>
+
 <figure>
 <img src="../figures/ui_paper_reading.png" alt="HybridMind 论文精读页：标题树、页图与问答三栏">
 <figcaption class="caption">图 3-1　论文精读页：22 项标题树、页图与问答三栏（本地运行截图）</figcaption>
@@ -255,7 +260,9 @@
 
 <p class="lead">D6 之后，检索/推荐不再只返回“最新”，还输出引用含金量与正文上下文：<code>citation_context</code> 可按施引/被引方向查询并指定目标，<code>graph_rank</code> 用 PageRank、度、介数与入度/出度排序。D7 把 Future Work 与 2024+ arXiv 候选关联，缓存中保留 19 篇论文各 3 条推荐（57 条）与 34 组 Future Work 的 85 条候选。</p>
 
-<p class="lead">GitHub 复现检查由 <code>check_repo</code> 独立提供：从论文中发现链接或直接查仓库，返回 stars、license、最近推送、README、tests 与 CI 信号。当前版本没有把 GitHub 代码可得性自动并入推荐排序，也没有多用户点赞/踩或关注列表；这是与“个性化推荐”要求之间尚存的差距。</p>
+<p class="lead">GitHub 复现检查由 <code>check_repo</code> 独立提供：从论文中发现链接或直接查仓库，返回 stars、license、最近推送、README、tests 与 CI 信号。当前版本没有把 GitHub 代码可得性自动并入推荐排序，也没有多用户点赞/踩；关注列表已在 D12 接入（见下）。</p>
+
+<p class="lead">D12 新增 arXiv 关注列表：<code>app/tracking/watchlist.py</code> 持久化 topic、间隔、上次/下次刷新时间与最新候选；到期判定 <code>next_refresh_at ≤ now</code>，失败保留旧候选并记录 <code>last_error</code>。后台守护线程可由 <code>WATCHLIST_AUTO_REFRESH=1</code> 启用，亦可用 <code>scripts/refresh_watchlist.py --due-only</code> 由系统定时任务拉取；<code>/tracking</code> 提供添加/删除/刷新。当前预置 2 个主题、12 条缓存候选；实时 arXiv 拉取在本机被限流（HTTP 429），首次刷新失败如实显示为 <code>last_error</code>，随后到期的关注项可再次重试。</p>
 
 <p class="warn"><b>保守策略：</b>F1/F2/F28 三组 Future Work 没有达到“具体词命中 + 类别白名单”的门槛，latest 留空；外部候选只进入 <code>external_latest</code>，不改变 D6 的 <code>resolved_by</code>。宁可少推，也不把跨领域弱相关论文凑成“最新进展”。</p>
 
@@ -333,11 +340,15 @@
 
 <p class="lead">D10 新增 21 项测试：图注只陈述可复算统计、折线首尾变化、Matplotlib 脚本与 PNG、图注进入证据、规划器从消息抽取 CSV、框架章节映射与缺口、无关主题/参考文献列表过滤、聚焦论文、写作/翻译规划器、学术翻译清洗与假模型、生成型证据 Guardrail、<code>/writing</code> 路由与 API 参数校验。真实浏览器验证中，聚焦 RAG 原始论文的框架返回 8 条来源、1 项待补充（结论章节）；CSV 示例生成柱状图、图注与可运行代码；学术翻译保留 RAG 与术语。</p>
 
-<h2>4.6　失败分析与否定结果</h2>
+<h2>4.6　D12 公式、关注列表与并发验证</h2>
+
+<p class="lead">D12 新增 34 项测试（公式 11 + 关注列表 23），全量 221 项通过。公式 API 对 Attention v7 返回 15 条候选，主公式 page 4 / S22；离线 KaTeX 对 15 条 LaTeX 逐条 <code>renderToString(throwOnError:true)</code> 全部成功。关注列表覆盖添加、去重、删除、到期、成功/失败刷新与 API；后台线程/CLI 的调度均有测试，测试不联网。并发验证：<code>_READING_CACHE</code> 按 chunks/zh 文件签名做 32 项 LRU 缓存；冷缓存 20 篇 22.296 s；暖缓存 20/32 并发各 80 请求、错误 0，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（20 ms 采样），详见 <code>docs/性能验证_D12.md</code>。</p>
+
+<h2>4.7　失败分析与否定结果</h2>
 
 <p class="lead"><b>学习型路由失效。</b>把在算术场景有效的 14+4 维学习型路由器原样搬到论文场景，5 折交叉验证 AUC 仅 0.66；阈值化后 89% 的请求都被判给云端，路由等于失效。原因不是实现错误，而是错误形态变化：算术题里本地错在“多步推理保持不住”，与题目写法强相关；论文题里它错在“在上下文里挑错了数”，与题目写法无关。系统因此改为验证证据门控。</p>
 
-<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2406 块，内存/并发压测尚未做；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
+<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2410 块；并发压测为单进程、暖缓存、CPU-only 范围（20/32 并发 0 错误），不能外推到多 worker 或 GPU；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
 
 </section>
 
@@ -346,7 +357,7 @@
 
 <h2>5.1　AI 做了什么、人做了什么</h2>
 
-<p class="lead">本作品允许并鼓励 AI 辅助编程，但所有关键架构决策由参赛者确认。AI 主要负责：代码骨架、测试用例草稿、CSS/可视化页面、文档初稿、Prompt 变体与失败案例分析；参赛者负责：选题与六模块拆解、评测口径、数据获取与核验、阈值选择、对 AI 结论的质疑与实测推翻、最终文档与演示表述。仓库保留了 D0–D10 决策记录和提交历史，可逐条回查。</p>
+<p class="lead">本作品允许并鼓励 AI 辅助编程，但所有关键架构决策由参赛者确认。AI 主要负责：代码骨架、测试用例草稿、CSS/可视化页面、文档初稿、Prompt 变体与失败案例分析；参赛者负责：选题与六模块拆解、评测口径、数据获取与核验、阈值选择、对 AI 结论的质疑与实测推翻、最终文档与演示表述。仓库保留了 D0–D12 决策记录和提交历史，可逐条回查。</p>
 
 <p class="lead">一个具体的“AI 建议被否决”案例：AI 早期建议做 React + Vite 前端和 7B 本地模型；实测无 GPU、单通道内存下 7B 会换页，React 构建链会增加演示风险，因此改为原生 JS 与 1.5B Q4。AI 曾推测本地吞吐可达 20–30 token/s，实测只有 3.2–5.1 token/s；这个数字反过来改变了演示设计（必须用 SSE 流式输出）。</p>
 
@@ -377,14 +388,15 @@
 
 <table>
 <tr><th style="width:24%">目录 / 模块</th><th>职责</th></tr>
-<tr><td><code>app/rag/</code></td><td>解析、OCR、表格、References、检索、Dense、锚点、问答、阅读、翻译</td></tr>
+<tr><td><code>app/rag/</code></td><td>解析、OCR、表格、References、检索、Dense、锚点、问答、阅读、翻译、公式候选</td></tr>
+<tr><td><code>app/tracking/</code></td><td>arXiv 关注列表、到期刷新、失败保留旧候选与可选后台调度</td></tr>
 <tr><td><code>app/agent/</code></td><td>规则规划、Function Calling、工具执行、Guardrails、证据合成、SSE</td></tr>
 <tr><td><code>app/tools/</code></td><td>语料、图谱、引用上下文、Future Work、版本、GitHub、CSV/Matplotlib、表格、arXiv、综述、写作</td></tr>
 <tr><td><code>app/graph/</code></td><td>引用图、被引上下文、含金量、PageRank/Centrality</td></tr>
 <tr><td><code>app/web/</code></td><td>FastAPI 路由、零依赖前端 7 个页面与静态资源</td></tr>
-<tr><td><code>scripts/</code></td><td>语料下载/索引、引用图、Future Work、arXiv 缓存、检索消融、交付前检查、文档构建</td></tr>
-<tr><td><code>tests/</code></td><td>187 项单元测试（含 D10 的 21 项）</td></tr>
-<tr><td><code>docs/</code></td><td>技术文档、作品介绍、PlanR、AI 协同记录、图与视频脚本</td></tr>
+<tr><td><code>scripts/</code></td><td>语料下载/索引、引用图、Future Work、arXiv 缓存、关注列表刷新、并发压测、检索消融、交付前检查、文档构建</td></tr>
+<tr><td><code>tests/</code></td><td>221 项单元测试（D12：公式 11 + 关注列表 23）</td></tr>
+<tr><td><code>docs/</code></td><td>技术文档、作品介绍、PlanR、AI 协同记录、性能验证、官方测试件记录、图与视频脚本</td></tr>
 </table>
 
 <h2>6.2　API 与页面</h2>
@@ -399,14 +411,16 @@
 <tr><td><code>GET /api/arxiv/*</code> / <code>POST /api/arxiv/download</code></td><td>arXiv 检索、推荐、最新进展、状态、下载</td></tr>
 <tr><td><code>GET /api/survey</code> / <code>POST /api/survey/ai</code></td><td>结构化综述与 AI 综述稿</td></tr>
 <tr><td><code>GET /api/paper/{name}/reading</code> / <code>POST /api/translate</code></td><td>阅读数据、划词翻译</td></tr>
+<tr><td><code>GET /api/paper/{name}/formulas</code></td><td>公式候选（15 条，LaTeX + 页码/chunk/source_text）</td></tr>
+<tr><td><code>GET/POST/DELETE /api/arxiv/watchlist</code> / <code>POST /api/arxiv/watchlist/refresh</code></td><td>关注列表、添加/删除、到期或强制刷新</td></tr>
 <tr><td><code>POST /api/writing/outline</code> / <code>/translate</code> / <code>/api/visualize/csv</code></td><td>论文框架、整段学术翻译、图表与图注</td></tr>
 </table>
 
 <h2>6.3　测试与交付前检查</h2>
 
-<p class="lead">项目共有 <b>187</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D10 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 187 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
+<p class="lead">项目共有 <b>221</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D12 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表、公式候选、关注列表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 221 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
 
-<p class="lead">2026-12-16 完成 ModelScope 覆盖部署后，strict 检查为 PASS=61 / WARN=0 / FAIL=0 / PENDING=5；仍未关闭的 PENDING 是 M1 公式、M4 关注列表/定时刷新、官方精确测试件、演示视频与 D12 提交记录。最终门禁（<code>--final</code>）仍为 PASS=61 / FAIL=6（5 个 PENDING 与 18 个考察点全覆盖门禁）；最终提交前需如实记录边界。</p>
+<p class="lead">2026-12-16 D12 功能与部署验证后，公式 11 项与关注列表 23 项测试并入全量，221 项通过；长期运行状态以 <code>国赛/11_交付前检查报告.md</code> 的最新报告为准。官方测试件兼容性保留一条 WARN：541 页原书与 v1/v7 为原版，官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，使用同版 150dpi 无文本层替代件。</p>
 
 <h2>6.4　运行与部署</h2>
 
@@ -422,7 +436,7 @@ python scripts/build_citation_graph.py
 python scripts/build_future_work.py
 python scripts/build_arxiv_tracking.py
 python scripts/build_embedding_cache.py
-python -m unittest discover -s tests -t .        # 187
+python -m unittest discover -s tests -t .        # 221
 python scripts/check_delivery.py --strict --run-tests --report</pre>
 
 <p class="lead">115 题复现需显式固定路由：</p>
@@ -443,21 +457,21 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <h2>7.1　已知限制</h2>
 
 <ul>
-<li><b>官方测试件：</b>未取得组委会 <code>pdf/</code> 原目录；已用 arXiv v1/v7、15 页扫描替代件与 541 页长书替代件做验证，但官方精确文件仍需用户确认或最终说明。</li>
-<li><b>模块一：</b>上传入口的自动版本去重提示、批量上传、作者/机构结构化与 LaTeX 公式抽取尚未完成；标题树在无书签 PDF 上偏稀疏。</li>
+<li><b>官方测试件：</b>已取得 arXiv v1/v7 原版与 udlbook 官方 release 的 541 页 <code>UnderstandingDeepLearning_02_09_26_C.pdf</code>（2410 块）；官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 v1 的 150dpi 无文本层替代件验证 OCR。</li>
+<li><b>模块一：</b>上传入口的自动版本去重提示、批量上传与作者/机构结构化尚未完成；公式候选为确定性文本抽取，复杂分式/上下标仍需对照页图；标题树在无书签 PDF 上偏稀疏。</li>
 <li><b>模块二：</b>115 题仅覆盖 3 篇旧语料，未覆盖新增 17 份 PDF 的跨论文问答；门控准确率比全云端低 4.3pp，95% CI 覆盖 0。</li>
-<li><b>模块三：</b>双语为 chunk 级而非句级；引用标记匹配可能漏跨 chunk、表格与特殊排版；公式以页图保留，未做 LaTeX 结构化渲染。</li>
-<li><b>模块四：</b>arXiv 追踪为操作触发/缓存快照，未实现关注列表、定时刷新、多用户反馈与 GitHub 代码优先级推荐；F1/F2/F28 latest 为空。</li>
+<li><b>模块三：</b>双语为 chunk 级而非句级；引用标记匹配可能漏跨 chunk、表格与特殊排版；公式候选/KaTeX 已接入，但 OCR 文本丢失的上下标与分式不能全部还原。</li>
+<li><b>模块四：</b>关注列表与到期刷新已接入（后台线程或 CLI）；尚未实现多用户反馈、GitHub 代码优先级推荐；F1/F2/F28 latest 为空；本机实时 arXiv 刷新遇到 429，已保留缓存的候选。</li>
 <li><b>模块五：</b>引用图只覆盖 20 篇语料内部；Future Work 0 组达到自动解决阈值；主题社区名称是 group 启发式，不是人工主题标注。</li>
 <li><b>模块六：</b>论文框架依赖章节名，证据不足处保留“待补充”；图表只支持单数值列 bar/line，不支持 Graphviz、三维雷达、多系列误差棒或 CSV 文件上传；学术翻译最长 6000 字符，需人工核对术语。</li>
-<li><b>工程：</b>OCR 约 69 秒/页；表格合并/跨页结构会丢失；20+ 论文并发/内存压测未做；Docker 本机未重测；在线演示已于 2026-12-16 覆盖部署国赛版并验证（首次 <code>/api/graph</code> 的 scipy 依赖问题已修复）。</li>
+<li><b>工程：</b>OCR 约 69 秒/页；表格合并/跨页结构会丢失；并发压测限于单进程、暖缓存、CPU-only 的 20/32 并发（0 错误，峰值 178.8 MiB），不能外推到多 worker/GPU；Docker 本机未重测，但线上已通过 ModelScope Docker 构建并验证（首次 <code>/api/graph</code> 的 scipy 依赖问题已修复）。</li>
 </ul>
 
 <h2>7.2　后续计划</h2>
 
 <ul>
-<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示；余下：重录 5–8 分钟 ≥1080p 视频、完成网盘与公开视频链接、最终提交记录。</li>
-<li><b>可选代码补强：</b>公式 LaTeX/KaTeX、上传自动去重与批量上传、arXiv 关注列表/定时刷新、Graphviz/雷达图/多系列图表、并发与内存压测。</li>
+<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示，并完成公式/关注列表/缓存/压测；余下：5–8 分钟 ≥1080p 视频、网盘与公开视频链接、最终提交记录。</li>
+<li><b>可选代码补强：</b>上传自动去重与批量上传、Graphviz/雷达图/多系列图表、多 worker 并发；官方 img 扫描原文件公开后可替换当前替代件。</li>
 <li><b>最终门禁：</b>关闭检查报告中的 PENDING，运行 <code>check_delivery.py --final --run-tests --report</code>，确认仓库、文档、视频与提交表单四项一致。</li>
 </ul>
 
@@ -468,7 +482,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 
 <p class="lead">HybridMind 的核心不是“让模型说得多”，而是让每一条科研结论都能回到可验证的证据。它把 20 篇论文、2670 个片段、71 条引用边、34 组 Future Work 与 22 个 Agent 工具组织成一条从解析、问答、阅读、追踪、图谱、综述到写作的工作流；在 115 题同口径评测中，用 28.7% 的云端调用换取 85.2% 的准确率、1.0% 的误拒率与 74% 的成本下降。</p>
 
-<p class="lead">项目也诚实地保留了失败与边界：学习型路由 AUC 0.66 被放弃，门控准确率与全云端的差异未被掩盖，Future Work 0 组达到阈值时保持开放，官方精确测试件、公式渲染、关注列表与并发压测仍未完成。我们相信，在科研场景里“可复算、可追溯、可质疑”比“看起来无所不能”更有价值。</p>
+<p class="lead">项目也诚实地保留了失败与边界：学习型路由 AUC 0.66 被放弃，门控准确率与全云端的差异未被掩盖，Future Work 0 组达到阈值时保持开放；官方 img 原文件未公开（用替代件验证）、公式是候选而非完整 OCR 重排、并发压测只覆盖单进程暖缓存。我们相信，在科研场景里“可复算、可追溯、可质疑”比“看起来无所不能”更有价值。</p>
 
 </section>
 
@@ -481,19 +495,19 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <tr><th style="width:30%">考察点</th><th style="width:10%">权重</th><th style="width:14%">自检</th><th>依据 / 缺口</th></tr>
 <tr><td>Agent / 工作流编排</td><td class="num">9%</td><td>已覆盖</td><td>Function Calling 多轮、规则回退、22 个工具、Task Plan 可视化</td></tr>
 <tr><td>抗幻觉 RAG 与源头溯源</td><td class="num">8%</td><td>已覆盖</td><td>行级 bbox / 页码锚点、证据校验、115 题评测、Dense+RRF</td></tr>
-<tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>部分</td><td>OCR、表格、标题树、References、541 页长书；公式 LaTeX 与官方精确件未完成</td></tr>
+<tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>已覆盖</td><td>OCR、表格、标题树、References、公式候选/KaTeX、541 页原书（2410 块）与 v1/v7 原版；官方 img 原文件未公开，用 150dpi 替代件</td></tr>
 <tr><td>Function Calling 与工具集成</td><td class="num">6%</td><td>已覆盖</td><td>22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer</td></tr>
 <tr><td>Prompt 与 Guardrails</td><td class="num">5%</td><td>已覆盖</td><td>注入/越狱/密钥阻断，<code>[E#]</code> 校验，外部候选边界提示</td></tr>
 <tr><td>图算法与 Future Work 创新</td><td class="num">10%</td><td>已覆盖</td><td>PageRank/中心性、含金量、34 组语义聚类、自动综述、阅读联动</td></tr>
 <tr><td>技术方案与 RAG 创新</td><td class="num">8%</td><td>已覆盖</td><td>版本差异、GitHub 复现检查、混合检索、确定性锚点</td></tr>
 <tr><td>科研交互模式创新</td><td class="num">7%</td><td>已覆盖</td><td>标题树/双语/引用跳转；D10 论文框架、学术翻译、CSV 图表工作台</td></tr>
-<tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>已覆盖</td><td>187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查</td></tr>
-<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>部分</td><td>Docker/.env/完整 Git 历史；在线演示已上线并验证、Docker 本机未重测</td></tr>
-<tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>部分</td><td>541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测未做</td></tr>
+<tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>已覆盖</td><td>221 项单测（公式 11 + 关注列表 23）、模块化工具注册、零依赖前端、编译与 JS 语法检查</td></tr>
+<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>已覆盖</td><td>ModelScope 两次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env/完整 Git 历史；本地 Docker daemon 不可用</td></tr>
+<tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>已覆盖</td><td>20 篇语料 + LRU 缓存；20/32 并发 0 错误，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（性能验证_D12）</td></tr>
 <tr><td>真实科研痛点契合度</td><td class="num">5%</td><td>已覆盖</td><td>精读、图谱、Future Work、综述、论文框架、翻译、图表闭环</td></tr>
-<tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>部分</td><td>187 项单测全绿；M6 已闭环；官方精确件与公式解析仍有缺口</td></tr>
+<tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>已覆盖</td><td>221 项单测全绿；M6 已闭环；公式/关注列表/缓存压测已接入；官方 img 为 150dpi 替代件</td></tr>
 <tr><td>学术界面设计与可视化</td><td class="num">4%</td><td>已覆盖</td><td>首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一界面</td></tr>
-<tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转</td></tr>
+<tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转、公式候选页签</td></tr>
 <tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>已覆盖</td><td>Agent SSE、Task Plan / 工具轨迹 / Guardrails 面板</td></tr>
 <tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>已覆盖</td><td>综述、查询、图谱、Future Work、协作写作服务科研</td></tr>
 <tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分</td><td>公开仓库、README、许可证；在线演示已上线并验证，视频待 D12</td></tr>

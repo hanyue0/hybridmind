@@ -168,7 +168,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - 门控组 85.2%（旧 87.8%），证据召回 89.1%（旧 90.1%），锚定率 87.8%（旧 86.1%），false refusal 1.0%（旧 4.0%），云端占比 28.7%（旧 32.2%），千次成本 ¥0.43（旧 ¥0.51）。
 - 与全云端比：准确率低 4.3 个百分点（5 道题）；对 101 道可答题做 1 万次成对 bootstrap，准确率差 −4.95pp，95% CI [−11.88, +0.99] 覆盖 0。
 - 门控信号仍有效但变弱：用本地模式结果按 gate_pass 分组，101 道可答题中校验通过 79 条（78.2%）、本地实际答对率 **81.0%**；未通过 22 条（21.8%）、本地实际答对率 **18.2%**；两组差 **62.8 个百分点**（旧 74.5）。实际 gated 重跑 escalated 33/115（28.7%）。
-- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 **187 项**。D11 技术文档与作品介绍已重写；演示视频仍为 5:04 留档，D12 重录；D12（2026-12-16）已覆盖部署 ModelScope 国赛版。
+- D5 结束时单测 **107 项全绿**（D5 新增 11 项）；D6 后为 129 项，D7 后为 143 项，D8 后为 153 项，D9 后为 166 项，D10 后为 **187 项**；D12 后为 **221 项**。D11 技术文档与作品介绍已重写；D12（2026-12-16）已覆盖部署 ModelScope 国赛版。
 
 ### 2.8 D6：引用含金量/被引上下文与 Future Work 语义去重
 
@@ -261,7 +261,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 ### 2.13 D11：国赛文档定稿与交付前审计
 
 - **README 定稿**：按国赛要求补充参赛信息、交付物、界面预览、D10 能力、187 项测试、22 个工具、已知局限与复现命令；新增 5 张本地运行截图（`ui_home.png`、`ui_paper_reading.png`、`ui_graph.png`、`ui_survey.png`、`ui_writing.png`）。
-- **技术文档 PDF 重写**：`docs/tech/part1–3.html` 重写为六模块技术文档，含 AI 选型理由/集成/优化、Prompt 调优、技术创新点/应用创新点、115 题/检索/图谱/D10 验证、18 个考察点自检与限制；`build_doc.py` 更新目录与标题；D11 首版 23 页；D12 更新部署状态后 **25 页（≤30 页）**。
+- **技术文档 PDF 重写**：`docs/tech/part1–3.html` 重写为六模块技术文档，含 AI 选型理由/集成/优化、Prompt 调优、技术创新点/应用创新点、115 题/检索/图谱/D10 验证、18 个考察点自检与限制；`build_doc.py` 更新目录与标题；D11 首版 23 页，D12 更新部署状态后 25 页，增补公式/关注列表/并发验证后 **27 页（≤30 页，v1.2）**。
 - **作品介绍**：新增 `docs/国赛作品介绍.md`（7 项要求、GitHub 在线链接源）与 `docs/HybridMind_作品介绍.pdf`（12 页），说明省赛二等奖/全国第 53 名与“基于本人省赛作品优化”。
 - **视频脚本**：新增 `docs/tech/video_script_v3.md`（约 7 分钟，六模块全流程 + 诚实边界），供 D12 重录。
 - **Docker 重测**：本机 Docker Desktop 服务未启动，`docker info` 失败，本轮未能重建镜像；已在技术文档/D11 记录中如实标注，最终部署前需重测。
@@ -275,9 +275,17 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - `requirements.txt` 增加 `scipy>=1.13,<2.0`，以 `058a6ef` 再次部署；第二次构建后 `/api/graph` 200（19 节点 / 71 边）、`/api/graph/rank` 200、`/api/survey` 6 节。
 - 真实 Function Calling 测试（BERT 引用含金量问题）：200，`planner=function_calling`、`deepseek-chat`、8 条 citations、0 errors、约 51 秒。`/api/visualize/csv` 生成 line 图，`/api/writing/outline` 7 节。
 - 浏览器打开 <https://modelscope.cn/studios/hanyue0/hybridmind> 显示国赛首页；<https://hanyue0-hybridmind.ms.show/graph> 显示 19/71 引用图谱。
-- D12 文档同步：技术文档 v1.1（25 页，含部署状态与 18 点自检）、README/PlanR/提交清单/检查脚本已更新；strict 检查 **PASS=61 / WARN=0 / FAIL=0 / PENDING=5**，最终门禁 **PASS=61 / FAIL=6**（剩余均为已声明边界）。
+- D12 文档同步：技术文档 v1.2（27 页，含公式/关注列表/并发验证与 18 点自检）、README/PlanR/提交清单/检查脚本已更新；D12 公式/关注列表/缓存后全量 221 项测试通过。
 - 本轮仍不包含 fastembed 模型；Dense 不可用时回退 BM25。详细记录见 `国赛\部署验证记录.md`。
 - 演示视频仍待用户录制到 `国赛\视频\`；D12 执行记录、网盘与最终提交回执尚未生成。
+
+### 2.15 D12：公式 KaTeX、arXiv 关注列表、并发缓存（2026-12-16）
+
+- **公式**：新增 `app/rag/formulas.py` 从 chunk 文本抽取公式候选并做 Unicode→LaTeX 归一化；`/paper` 左侧新增「公式」页签，离线 KaTeX 0.16.47 渲染，保留页码、chunk、source_text 与「定位原文」；`/api/paper/{name}/formulas` 与 `/reading` 的 `formulas` 同源。Attention v7 抽取 15 条（主公式 page 4 / S22）；未改 chunk、检索与判分。
+- **关注列表/定时刷新**：新增 `app/tracking/watchlist.py`、`app/web/watchlist_routes.py`，`/api/arxiv/watchlist*` 与 `/tracking` 关注列表；到期判定 `next_refresh_at <= now`、手动/到期刷新、失败保留旧候选与 `last_error`、后台线程或 CLI `scripts/refresh_watchlist.py --due-only`。默认 2 个关注主题、12 条缓存候选；当前 arXiv 实时拉取被限流（429），首次实时刷新作为已知网络限制记录。
+- **并发**：`/api/paper/{name}/reading` 增加 32 项 LRU 缓存（按 `.chunks.json`/`.zh.json` 的 mtime+size 签名失效）；冷访问 20 篇 22.296 s；暖缓存 20/32 并发 p95 359.72/697.51 ms、400/400 成功、全生命周期 Working Set 峰值 178.8 MiB。详见 `docs/性能验证_D12.md`。
+- **官方测试件**：取得 udlbook 官方 release v5.0.3 的 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf`（解析 2410 块 / 181 大纲项 / 22 s）；v1/v7 为 arXiv 原版；`1706.03762v1_img.pdf` 官方原文件仍未公开，使用 150dpi 无文本层替代件，详见 `docs/官方测试件_D12.md`。
+- **测试**：新增 `tests/test_formulas.py` 11 项、`tests/test_watchlist.py` 23 项；全量 **221 项通过**（另有 187 项历史总计）。
 
 ## 3. 当前缺口（D11 起继续）
 
@@ -306,7 +314,7 @@ python scripts/bench_retrieval.py           # D5：BM25 / Dense / RRF 检索消�
 python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替代件
 python scripts/build_doc.py                 # D11：技术文档 PDF（HTML + Edge print）
 python scripts/build_intro.py               # D11：作品介绍 PDF
-python -m unittest discover -s tests -t .   # 187 项
+python -m unittest discover -s tests -t .   # 221 项
 python scripts/check_delivery.py --strict --run-tests --report   # D11 交付前检查
 ```
 

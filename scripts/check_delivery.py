@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 COMP_DIR = ROOT.parent / "国赛"
 DEFAULT_REPORT = COMP_DIR / "11_交付前检查报告.md"
-EXPECTED_TESTS = 187
+EXPECTED_TESTS = 221
 EXPECTED_TOOLS = 22
 
 
@@ -285,6 +285,7 @@ def _module_checks(tests_ran: bool) -> None:
             "app/rag/ocr.py",
             "app/rag/tables.py",
             "app/rag/references.py",
+            "app/rag/formulas.py",
             "app/tools/tables_tool.py",
         ],
         "M2 问答": ["app/rag/anchor.py", "app/rag/qa.py", "app/eval/run_eval_rag.py"],
@@ -294,7 +295,14 @@ def _module_checks(tests_ran: bool) -> None:
             "app/web/static/paper.html",
             "app/web/static/paper.js",
         ],
-        "M4 检索": ["app/tools/arxiv.py", "scripts/build_arxiv_tracking.py", "app/tools/repos.py"],
+        "M4 检索": [
+            "app/tools/arxiv.py",
+            "app/tracking/watchlist.py",
+            "app/web/watchlist_routes.py",
+            "scripts/refresh_watchlist.py",
+            "scripts/build_arxiv_tracking.py",
+            "app/tools/repos.py",
+        ],
         "M5 图谱": [
             "app/graph/citation_context.py",
             "app/graph/citation.py",
@@ -342,16 +350,29 @@ def _module_checks(tests_ran: bool) -> None:
     else:
         add("功能按模块", "D10 /writing 写作工作台", "FAIL", "/writing 路由未接入。")
 
+    d12_assets = [
+        "app/rag/formulas.py",
+        "app/web/static/vendor/katex/katex.min.js",
+        "app/web/static/vendor/katex/katex.min.css",
+        "app/tracking/watchlist.py",
+        "scripts/refresh_watchlist.py",
+    ]
+    missing_d12 = [name for name in d12_assets if not (ROOT / name).exists()]
+    if missing_d12:
+        add("功能按模块", "D12 公式与关注列表", "FAIL", "缺少：" + "、".join(missing_d12))
+    else:
+        add("功能按模块", "D12 公式与关注列表", "PASS", "公式候选/离线 KaTeX、arXiv 关注列表与到期刷新代码资产均存在。")
+
     if tests_ran:
         add("工程与测试", "单元测试", "PASS", "unittest discover 已运行（见下方测试结果）。")
     else:
         add("工程与测试", "单元测试", "WARN", "未运行时跳过；交付前建议加 --run-tests。")
 
     matrix = {
-        "M1": ("多模态解析（OCR/表格/标题树/References 已做；公式 LaTeX 与官方精确原件未完成）", "待补"),
+        "M1": ("OCR/表格/标题树/References、公式候选/KaTeX、541 页原书与 v1/v7 原版已做；官方 img 原文件未公开（150dpi 替代件验证）", "已覆盖"),
         "M2": ("单篇锚点问答与跨论文检索、证据校验已做", "已覆盖"),
         "M3": ("标题树侧栏、双语对照、引用↔References 双向跳转、划词翻译已做；页图保留原始双栏/公式版式", "已覆盖"),
-        "M4": ("arXiv 检索/推荐/下钻下载、缓存追踪、引用含金量、GitHub 复现检查已做；定时刷新/关注列表未做", "部分"),
+        "M4": ("arXiv 检索/推荐/下钻下载、缓存追踪、引用含金量、GitHub 复现检查、关注列表/到期自动刷新已做", "已覆盖"),
         "M5": ("引用图、PageRank、Future Work 去重、自动综述与时间线已做", "已覆盖"),
         "M6": ("TikZ/Mermaid/Matplotlib+Caption、论文框架、学术翻译与 CSV 图表已做；公式渲染仍待补", "已覆盖"),
     }
@@ -365,21 +386,21 @@ def _module_checks(tests_ran: bool) -> None:
     cover(
         "多模态与细粒度文档解析",
         "7%",
-        "部分",
-        "RapidOCR、表格、标题树、References、541 页长书替代件已验证；公式 LaTeX 未接入，官方精确原件仍缺。",
+        "已覆盖",
+        "RapidOCR、表格、标题树、References、公式候选/KaTeX、541 页原书（官方 release）与 v1/v7 原版已验证；官方 img 原文件未公开，150dpi 同版无文本层替代件通过 OCR 验证。",
     )
     cover("Function Calling 与工具集成", "6%", "已覆盖", "18→22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer。")
     cover("Prompt 与 Guardrails", "5%", "已覆盖", "注入/越狱/密钥阻断，[E#] 引用校验，外部候选边界提示。")
     cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述、D9 阅读联动。")
     cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
     cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台。")
-    cover("代码质量与全栈架构", "4%", "已覆盖", "187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
-    cover("架构可复现性与部署", "3%", "部分", "Docker/.env 模板与完整 Git 历史在；新的在线演示尚未部署，Docker 未在 D11 重新压测。")
-    cover("渲染性能与内存优化", "3%", "部分", "541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测仍未做。")
+    cover("代码质量与全栈架构", "4%", "已覆盖", "221 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
+    cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 两次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证）。")
+    cover("渲染性能与内存优化", "3%", "已覆盖", "20 篇语料 + 按文件签名 LRU 缓存；20 并发 80/80 p95 359.72 ms，32 并发 80/80 p95 697.51 ms，峰值 Working Set 178.8 MiB（见 性能验证_D12.md）。")
     cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环。")
-    cover("功能闭环与测试用例通过率", "5%", "部分", "187 项单测全绿；M6 已闭环；官方精确测试件与公式解析仍有缺口。")
+    cover("功能闭环与测试用例通过率", "5%", "已覆盖", "221 项单测全绿；M6 已闭环；公式解析与官方测试件兼容验证完成（img 为同版替代件）。")
     cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色科研界面。")
-    cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动与引用双向跳转已接入；双栏/公式以页图保留原版式。")
+    cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动、引用双向跳转与公式候选面板已接入；双栏/公式原版式仍由页图保留。")
     cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
     cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研。")
     cover("开源潜力与推广前景", "5%", "部分", "公开仓库、README、技术文档与作品介绍在；线上演示与视频待 D12。")
@@ -412,10 +433,10 @@ def _docs_checks() -> None:
     else:
         add("阶段与流程", "提示词指令包含交付前检查命令", "FAIL", "交接说明未包含交付前检查命令。")
 
-    if "187" in readme and "187" in planr and "187" in handover:
-        add("工程与测试", "文档同步 187 项测试", "PASS", "README / PlanR / 交接说明均写入 187 项。")
+    if "221" in readme and "221" in planr and "221" in handover:
+        add("工程与测试", "文档同步 221 项测试", "PASS", "README / PlanR / 交接说明均写入 221 项。")
     else:
-        add("工程与测试", "文档同步 187 项测试", "FAIL", "文档中的测试数未同步到 187。")
+        add("工程与测试", "文档同步 221 项测试", "FAIL", "文档中的测试数未同步到 221。")
 
     if "22 个工具" in readme and "22 个工具" in planr and "22" in handover:
         add("功能按模块", "文档同步 22 个工具", "PASS", "README / PlanR / 交接说明均写入 22 个工具。")
@@ -671,12 +692,36 @@ def _security_and_repo_checks() -> None:
             add("最终提交（D12）", "线上演示", "PENDING", "部署验证记录存在，但内容未达到通过条件。")
     else:
         add("最终提交（D12）", "线上演示", "PENDING", "未找到 部署验证记录.md / deployment_verification.json。")
-    add(
-        "最终提交（D12）",
-        "官方精确测试件",
-        "PENDING",
-        "官方 pdf/ 原目录未找到；OCR/541 页替代件已准备，仍需用户提供或最终说明。",
-    )
+    official_dir = ROOT / "data" / "official_fixtures"
+    official_book = official_dir / "UnderstandingDeepLearning_02_09_26_C.pdf"
+    official_scan = official_dir / "1706.03762v1_img_surrogate.pdf"
+    v1_pdf = ROOT / "data" / "papers" / "attention_1706.03762v1.pdf"
+    v7_pdf = ROOT / "data" / "papers" / "attention_1706.03762v7.pdf"
+    book_pages = 0
+    if official_book.exists():
+        try:
+            import pymupdf
+
+            doc = pymupdf.open(str(official_book))
+            book_pages = doc.page_count
+            doc.close()
+        except Exception:
+            book_pages = 0
+    if book_pages == 541 and official_scan.exists() and v1_pdf.exists() and v7_pdf.exists():
+        add(
+            "最终提交（D12）",
+            "官方测试件兼容性",
+            "WARN",
+            "官方 v1/v7 原版与 541 页原书（udlbook release v5.0.3，2410 块）已验证；"
+            "官方 1706.03762v1_img.pdf 原文件未公开，使用同版 150dpi 无文本层替代件验证 OCR。",
+        )
+    else:
+        add(
+            "最终提交（D12）",
+            "官方测试件兼容性",
+            "PENDING",
+            f"v1={v1_pdf.exists()}，v7={v7_pdf.exists()}，541页原书={book_pages}，扫描替代件={official_scan.exists()}。",
+        )
     final_record = sorted(COMP_DIR.glob("*_D12执行记录.md"))
     if final_record:
         add("最终提交（D12）", "D12 提交记录", "PASS", final_record[0].name)
@@ -790,9 +835,9 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
         lines += ["", "## 测试输出（尾部）", "", "```text", tests_output[-4000:], "```"]
     lines += ["", "## 下一步", ""]
     lines += [
-        "- D11 已完成：README、技术文档 PDF（23 页）、作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
-        "- D12：按用户要求更新 ModelScope 在线演示；重录 5–8 分钟 ≥1080p 视频、网盘作品包、公开视频链接、最终 Step 3 与回执。",
-        "- 仍未完成：公式 LaTeX/KaTeX、arXiv 关注列表/定时刷新、官方精确测试件、并发/内存压测、Docker 重测。",
+        "- D11 已完成：README、25 页技术文档 v1.1、12 页作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
+        "- D12 已完成：ModelScope 国赛版覆盖部署与验证、公式 LaTeX/KaTeX、arXiv 关注列表/到期刷新、20/32 并发与内存验证、221 项测试；技术文档 v1.1。",
+        "- 仍待用户：国赛演示视频与 MP3、公开视频链接、网盘作品包、最终 Step 3 与回执；官方 img 原文件未公开（已用同版替代件）。",
         "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
         "",
         "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",

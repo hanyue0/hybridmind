@@ -8,9 +8,9 @@
 
 <p class="lead"><b>版本对比</b>由 <code>compare_versions</code> 工具提供：从两篇论文抽取 Abstract，做句子级差异与章节相似度比对，并结合版本号给出“建议保留更新版本”的结论。Attention v1↔v7 的摘要相似度为 0.9662，但章节长度与若干表述发生变化，工具不会仅凭高相似度断言“没有实质变化”。</p>
 
-<p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；541 页长书得到 2406 个块。</p>
+<p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；D12 取得 udlbook 官方 release v5.0.3 的 541 页原书，解析得到 2410 个块 / 181 条大纲项。</p>
 
-<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构与 LaTeX 公式尚未形成独立结构化字段，公式以页图保留原版式。官方精确测试件也未取得。</p>
+<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构尚未形成独立结构化字段。公式 D12 已接入确定性候选/KaTeX，但不是完整数学 OCR，丢失的上下标与分式仍需对照页图。官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR。</p>
 
 <h2>3.2　抗幻觉问答与证据门控</h2>
 
@@ -30,6 +30,8 @@
 
 <p class="lead">引用↔References 双向跳转由 <code>app/rag/reading.py</code> 承担：正文中识别数字组（<code>[1, 2]</code>）、范围（<code>[1-3]</code>）、字符标签（<code>[DCLT18]</code>）与作者-年份形式，返回浏览器安全的 UTF-16 偏移；点击正文标记跳到 References 并高亮，Reference 卡片的“定位”跳回对应 chunk。D9 的浏览器验证中，Attention v7 的 <code>[1]</code> 能定位到 <code>S17</code> 第 3 页并高亮。</p>
 
+<p class="lead">D12 在左侧阅读导航新增「公式」页签：<code>app/rag/formulas.py</code> 从 chunk 文本用确定性规则找公式候选并做 Unicode→LaTeX 归一化（如 √、希腊字母、上下标、常见运算符）；Attention v7 得到 15 条候选，主公式在第 4 页 S22。前端用 vendored KaTeX 0.16.47 离线排版，卡片保留页码、chunk、章节、原片段与「定位原文」；KaTeX 加载或解析失败时退化为 LaTeX 源码。PDF 文本流丢失的上下标/分式不会全部还原，因此公式是候选而非 OCR 重排，仍需以页图对照。</p>
+
 <figure>
 <img src="../figures/ui_paper_reading.png" alt="HybridMind 论文精读页：标题树、页图与问答三栏">
 <figcaption class="caption">图 3-1　论文精读页：22 项标题树、页图与问答三栏（本地运行截图）</figcaption>
@@ -43,7 +45,9 @@
 
 <p class="lead">D6 之后，检索/推荐不再只返回“最新”，还输出引用含金量与正文上下文：<code>citation_context</code> 可按施引/被引方向查询并指定目标，<code>graph_rank</code> 用 PageRank、度、介数与入度/出度排序。D7 把 Future Work 与 2024+ arXiv 候选关联，缓存中保留 19 篇论文各 3 条推荐（57 条）与 34 组 Future Work 的 85 条候选。</p>
 
-<p class="lead">GitHub 复现检查由 <code>check_repo</code> 独立提供：从论文中发现链接或直接查仓库，返回 stars、license、最近推送、README、tests 与 CI 信号。当前版本没有把 GitHub 代码可得性自动并入推荐排序，也没有多用户点赞/踩或关注列表；这是与“个性化推荐”要求之间尚存的差距。</p>
+<p class="lead">GitHub 复现检查由 <code>check_repo</code> 独立提供：从论文中发现链接或直接查仓库，返回 stars、license、最近推送、README、tests 与 CI 信号。当前版本没有把 GitHub 代码可得性自动并入推荐排序，也没有多用户点赞/踩；关注列表已在 D12 接入（见下）。</p>
+
+<p class="lead">D12 新增 arXiv 关注列表：<code>app/tracking/watchlist.py</code> 持久化 topic、间隔、上次/下次刷新时间与最新候选；到期判定 <code>next_refresh_at ≤ now</code>，失败保留旧候选并记录 <code>last_error</code>。后台守护线程可由 <code>WATCHLIST_AUTO_REFRESH=1</code> 启用，亦可用 <code>scripts/refresh_watchlist.py --due-only</code> 由系统定时任务拉取；<code>/tracking</code> 提供添加/删除/刷新。当前预置 2 个主题、12 条缓存候选；实时 arXiv 拉取在本机被限流（HTTP 429），首次刷新失败如实显示为 <code>last_error</code>，随后到期的关注项可再次重试。</p>
 
 <p class="warn"><b>保守策略：</b>F1/F2/F28 三组 Future Work 没有达到“具体词命中 + 类别白名单”的门槛，latest 留空；外部候选只进入 <code>external_latest</code>，不改变 D6 的 <code>resolved_by</code>。宁可少推，也不把跨领域弱相关论文凑成“最新进展”。</p>
 
@@ -121,11 +125,15 @@
 
 <p class="lead">D10 新增 21 项测试：图注只陈述可复算统计、折线首尾变化、Matplotlib 脚本与 PNG、图注进入证据、规划器从消息抽取 CSV、框架章节映射与缺口、无关主题/参考文献列表过滤、聚焦论文、写作/翻译规划器、学术翻译清洗与假模型、生成型证据 Guardrail、<code>/writing</code> 路由与 API 参数校验。真实浏览器验证中，聚焦 RAG 原始论文的框架返回 8 条来源、1 项待补充（结论章节）；CSV 示例生成柱状图、图注与可运行代码；学术翻译保留 RAG 与术语。</p>
 
-<h2>4.6　失败分析与否定结果</h2>
+<h2>4.6　D12 公式、关注列表与并发验证</h2>
+
+<p class="lead">D12 新增 34 项测试（公式 11 + 关注列表 23），全量 221 项通过。公式 API 对 Attention v7 返回 15 条候选，主公式 page 4 / S22；离线 KaTeX 对 15 条 LaTeX 逐条 <code>renderToString(throwOnError:true)</code> 全部成功。关注列表覆盖添加、去重、删除、到期、成功/失败刷新与 API；后台线程/CLI 的调度均有测试，测试不联网。并发验证：<code>_READING_CACHE</code> 按 chunks/zh 文件签名做 32 项 LRU 缓存；冷缓存 20 篇 22.296 s；暖缓存 20/32 并发各 80 请求、错误 0，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（20 ms 采样），详见 <code>docs/性能验证_D12.md</code>。</p>
+
+<h2>4.7　失败分析与否定结果</h2>
 
 <p class="lead"><b>学习型路由失效。</b>把在算术场景有效的 14+4 维学习型路由器原样搬到论文场景，5 折交叉验证 AUC 仅 0.66；阈值化后 89% 的请求都被判给云端，路由等于失效。原因不是实现错误，而是错误形态变化：算术题里本地错在“多步推理保持不住”，与题目写法强相关；论文题里它错在“在上下文里挑错了数”，与题目写法无关。系统因此改为验证证据门控。</p>
 
-<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2406 块，内存/并发压测尚未做；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
+<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2410 块；并发压测为单进程、暖缓存、CPU-only 范围（20/32 并发 0 错误），不能外推到多 worker 或 GPU；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
 
 </section>
 
@@ -134,7 +142,7 @@
 
 <h2>5.1　AI 做了什么、人做了什么</h2>
 
-<p class="lead">本作品允许并鼓励 AI 辅助编程，但所有关键架构决策由参赛者确认。AI 主要负责：代码骨架、测试用例草稿、CSS/可视化页面、文档初稿、Prompt 变体与失败案例分析；参赛者负责：选题与六模块拆解、评测口径、数据获取与核验、阈值选择、对 AI 结论的质疑与实测推翻、最终文档与演示表述。仓库保留了 D0–D10 决策记录和提交历史，可逐条回查。</p>
+<p class="lead">本作品允许并鼓励 AI 辅助编程，但所有关键架构决策由参赛者确认。AI 主要负责：代码骨架、测试用例草稿、CSS/可视化页面、文档初稿、Prompt 变体与失败案例分析；参赛者负责：选题与六模块拆解、评测口径、数据获取与核验、阈值选择、对 AI 结论的质疑与实测推翻、最终文档与演示表述。仓库保留了 D0–D12 决策记录和提交历史，可逐条回查。</p>
 
 <p class="lead">一个具体的“AI 建议被否决”案例：AI 早期建议做 React + Vite 前端和 7B 本地模型；实测无 GPU、单通道内存下 7B 会换页，React 构建链会增加演示风险，因此改为原生 JS 与 1.5B Q4。AI 曾推测本地吞吐可达 20–30 token/s，实测只有 3.2–5.1 token/s；这个数字反过来改变了演示设计（必须用 SSE 流式输出）。</p>
 

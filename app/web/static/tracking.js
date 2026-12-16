@@ -238,9 +238,155 @@ async function loadFutureLatest() {
   }
 }
 
+/* D12：arXiv 关注列表 + 到期自动刷新。 */
+function watchTime(value) {
+  if (!value) return "未刷新";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString("zh-CN", {
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+function setWatchlistBusy(busy) {
+  $("watchlist-add-btn").disabled = busy;
+  $("watchlist-refresh-btn").disabled = busy;
+}
+
+function renderWatchlist(data) {
+  const items = data.items || [];
+  const due = Number(data.due_count ?? items.filter((item) => item.due).length);
+  $("watchlist-count").textContent = String(data.count ?? items.length);
+  const scheduler = data.scheduler || {};
+  const scheduleText = scheduler.running
+    ? `后台调度运行中 · 每 ${Math.max(1, Math.round((scheduler.interval_seconds || 300) / 60))} 分钟检查到期项`
+    : "到期自动刷新可由 scripts/refresh_watchlist.py 调度";
+  $("watchlist-status").textContent = `${due} 项到期 · ${scheduleText}`;
+  if (!items.length) {
+    $("watchlist-list").innerHTML = '<p class="watchlist-empty">还没有关注主题；输入一个主题并添加。</p>';
+    return;
+  }
+  $("watchlist-list").innerHTML = items
+    .map((item) => {
+      const latest = Array.isArray(item.latest) ? item.latest : [];
+      const rows = latest.slice(0, 3)
+        .map(
+          (row) =>
+            `<a class="wl-result" href="${escapeHtml(row.url || `https://arxiv.org/abs/${row.arxiv_id || ""}`)}" target="_blank" rel="noopener">${escapeHtml(row.title || row.arxiv_id || "（无标题）")} <span>· ${escapeHtml(row.year || "?")}</span></a>`,
+        )
+        .join("");
+      const error = item.last_error
+        ? `<div class="wl-error">上次刷新失败：${escapeHtml(String(item.last_error).slice(0, 180))}</div>`
+        : "";
+      const latestBlock = rows
+        ? `<div class="wl-results">${rows}${latest.length > 3 ? `<span class="wl-meta">另 ${latest.length - 3} 条候选</span>` : ""}</div>`
+        : '<div class="wl-results"><span class="wl-meta">尚无结果，刷新后保留最新候选。</span></div>';
+      return `<article class="watchlist-item${item.due ? " is-due" : ""}">
+        <div class="wl-top">
+          <span class="wl-label">${escapeHtml(item.label || item.topic)}</span>
+          <span class="wl-topic">${escapeHtml(item.topic)}</span>
+          <span class="wl-badge${item.due ? " due" : " ok"}">${item.due ? "到期" : "已排期"}</span>
+          <button type="button" class="wl-del" data-watch-delete="${escapeHtml(item.id)}" title="删除关注" aria-label="删除关注 ${escapeHtml(item.label || item.topic)}">×</button>
+        </div>
+        <div class="wl-meta">每 ${escapeHtml(item.interval_hours)} 小时 · 上次 ${escapeHtml(watchTime(item.last_refresh_at))} · 下次 ${escapeHtml(watchTime(item.next_refresh_at))} · 候选 ${latest.length} 条</div>
+        ${error}
+        ${latestBlock}
+      </article>`;
+    })
+    .join("");
+  $("watchlist-list").querySelectorAll("[data-watch-delete]").forEach((button) => {
+    button.addEventListener("click", () => deleteWatchlist(button.dataset.watchDelete));
+  });
+}
+
+async function loadWatchlist() {
+  try {
+    const res = await fetch("/api/arxiv/watchlist");
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    renderWatchlist(data);
+  } catch (err) {
+    $("watchlist-status").textContent = `读取失败：${err.message}`;
+    $("watchlist-list").innerHTML = `<p class="watchlist-empty">关注列表加载失败：${escapeHtml(err.message)}</p>`;
+  }
+}
+
+async function refreshWatchlist(force = false, itemId = "") {
+  setWatchlistBusy(true);
+  $("watchlist-status").textContent = force ? "正在强制刷新关注主题…" : "正在刷新到期关注主题…";
+  setConn("正在查询 arXiv 关注列表…");
+  try {
+    const body = { force: Boolean(force) };
+    if (itemId) body.item_id = itemId;
+    const res = await fetch("/api/arxiv/watchlist/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    const message = data.attempted
+      ? `刷新完成：${data.succeeded || 0} 成功 / ${data.failed || 0} 失败`
+      : "当前没有到期关注项";
+    setConn(message);
+    await loadWatchlist();
+    $("watchlist-status").textContent = `${message} · ${(data.succeeded || 0)} 项已更新`;
+  } catch (err) {
+    $("watchlist-status").textContent = `刷新失败：${err.message}`;
+    setConn(`关注列表刷新失败：${err.message}`);
+  } finally {
+    setWatchlistBusy(false);
+  }
+}
+
+async function addWatchlist(event) {
+  event.preventDefault();
+  const topic = $("watchlist-topic").value.trim();
+  if (!topic) return;
+  setWatchlistBusy(true);
+  setConn(`正在添加关注：${topic}`);
+  try {
+    const res = await fetch("/api/arxiv/watchlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic, interval_hours: Number($("watchlist-interval").value) || 24 }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    $("watchlist-topic").value = "";
+    $("watchlist-status").textContent = "已添加关注，正在抓取首批最新候选…";
+    await loadWatchlist();
+    await refreshWatchlist(false, data.item.id);
+  } catch (err) {
+    $("watchlist-status").textContent = `添加失败：${err.message}`;
+    setConn(`添加关注失败：${err.message}`);
+    setWatchlistBusy(false);
+  }
+}
+
+async function deleteWatchlist(itemId) {
+  if (!window.confirm("删除这个关注主题？")) return;
+  try {
+    const res = await fetch(`/api/arxiv/watchlist/${encodeURIComponent(itemId)}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    await loadWatchlist();
+    setConn("已删除关注主题");
+  } catch (err) {
+    setConn(`删除关注失败：${err.message}`);
+  }
+}
+
 $("search-form").addEventListener("submit", runSearch);
 $("recommend-form").addEventListener("submit", runRecommend);
+$("watchlist-form").addEventListener("submit", addWatchlist);
+$("watchlist-refresh-btn").addEventListener("click", () => refreshWatchlist(false));
 
 loadPapers();
 loadTrackingMeta();
 loadFutureLatest();
+loadWatchlist();

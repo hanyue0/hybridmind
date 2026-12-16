@@ -6,6 +6,7 @@
 **一句话**：HybridMind 把 20 篇论文变成一条可验证的科研工作流——本地先答、证据校验决定是否升级云端；每条结论可回指原文，每个综述观点带 `[E#]` 来源；D10 把论文框架、学术翻译与 CSV→Matplotlib 图注也接进同一工作台。
 
 > **国赛版（2026-12-15，D1–D11 文档定稿，代码 D1–D10）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**22 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**；D10 新增 **论文框架、学术翻译与 CSV→Matplotlib + Figure Caption 工作台**（`/writing`）。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
+> **D12 更新（2026-12-16）**：公式候选抽取 + 离线 KaTeX、arXiv 关注列表/到期自动刷新、论文精读 LRU 缓存、20/32 并发压测 0 错误；**221** 项单元测试。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -25,11 +26,11 @@
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署国赛版并通过验证（Space 原地址不变） |
-| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 更新部署状态，25 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
+| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证（v1.2），27 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 仓库现有 5:04 视频为留档；国赛版待 D12 按 `docs/tech/video_script_v3.md` 重录 |
 | 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | D11 文档已同步；最终提交前运行 `--final --report` |
-| 代码仓库 | 本仓库 | 187 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21） |
+| 代码仓库 | 本仓库 | **221** 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21 + D12 34） |
 
 ## 界面预览
 
@@ -81,7 +82,7 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - 综述事实：34 组 Future Work 中 0 组达到 0.62 的自动解决阈值；F1/F2/F28 仍没有达到门槛的 2024+ 候选；外部候选仅作最新进展，不进入 `resolved_by`。
 - Agent 新增 `survey` 工具（共 **19 个**），规则规划器新增 `survey` 意图；证据合成支持综述来源，AI 综述稿会把重排后的 `[E#]` 映射回综述来源卡片。
 - 新页面 `/survey`：结构化综述正文、右侧 10 条来源卡片、`复制 Markdown`、`AI 综述稿`（调用云端模型并做引用校验）。API：`GET /api/survey`、`POST /api/survey/ai`。
-- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、187 项测试、22 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
+- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、221 项测试、22 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
 - 真实浏览器验证：`/survey` 加载正常；点击 `AI 综述稿` 后用 DeepSeek 生成成功，Guardrails `citation_valid=true`，AI 引用可映射回右侧来源卡片。
 
 **D9（版式阅读与科研入口）**：不改 chunk、检索与判分，115 题数字继续有效。本轮新增：
@@ -101,6 +102,13 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - **学术翻译**：`app/rag/translate.py` 新增学术翻译 prompt 与输出清理，保留段落、Markdown、公式、数字和引用标记；`academic_translate` 工具与 `POST /api/writing/translate` 支持 en-zh / zh-en（最多 6000 字符，云端优先、本地兜底）。
 - **`/writing` 工作台**：三个页签分别承载论文框架、学术翻译与 CSV→图表；论文框架展示来源卡片/待补充项/可复制 Markdown，图表页展示 PNG、图注与可复制代码。首页与各科研页面已加入口；Agent 规则规划器可路由 visualization / writing / translation，`/agent` 新增 Matplotlib、论文框架与学术翻译示例。
 - 验证：D10 新增 21 项测试，合计 **187 项全绿**；`compileall`、`node --check writing.js` 通过；浏览器验证 `/writing` 三个页签、真实论文框架、真实云端学术翻译与 PNG 预览；矩阵工具数 **22 个**。D10 未改 chunk / 检索 / 判分 / 115 题链路。
+
+**D12（公式 KaTeX / arXiv 关注列表 / 并发缓存 / 官方测试件）**：不改 chunk、检索、判分与 115 题数字。本轮新增：
+
+- **公式候选 + 离线 KaTeX**：`app/rag/formulas.py` 从 chunk 文本确定性抽取公式候选（Attention 论文 15 条，主公式 `Attention(Q,K,V)=softmax(QK^T/√d_k)`），归一化为 LaTeX；`/paper` 的「公式」页签用 vendored KaTeX 0.16.47 排版并显示页码/S#/章节；`GET /api/paper/{name}/formulas` 与 `reading.formulas` 同源。
+- **arXiv 关注列表 + 到期刷新**：`app/tracking/watchlist.py`、`/api/arxiv/watchlist*`、`/tracking` 顶部关注列表；支持添加/删除/到期判定/手动刷新/后台调度（`WATCHLIST_AUTO_REFRESH=1`）或 `scripts/refresh_watchlist.py --due-only` 定时运行。默认 2 个关注主题与 12 条缓存候选。
+- **并发与内存**：`/api/paper/{name}/reading` 增加按文件签名失效的 32 项 LRU 缓存；预热后 20 并发 80/80（p95 359.72 ms）、32 并发 80/80（p95 697.51 ms）、全生命周期 Working Set 峰值 178.8 MiB，详见 [`docs/性能验证_D12.md`](docs/性能验证_D12.md)。
+- **官方测试件**：取得 udlbook 官方 release v5.0.3 的 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf`（2410 块/181 大纲项/22 s）与 arXiv v1/v7 原版；官方 `1706.03762v1_img.pdf` 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR，详见 [`docs/官方测试件_D12.md`](docs/官方测试件_D12.md)。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。
 
@@ -198,7 +206,7 @@ python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
 python scripts/build_arxiv_tracking.py   # arXiv 推荐 + Future Work 最新进展（需外网）
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 187 项测试
+python -m unittest discover -s tests -t .   # 221 项测试
 python scripts/check_delivery.py --strict --run-tests --report   # 交付前检查并写国赛/11_交付前检查报告.md
 ```
 

@@ -153,6 +153,8 @@ function resetPaperView() {
   $("ref-filter").value = "";
   $("ref-list").innerHTML = '<p class="ref-empty">切换到 References 时加载结构化条目。</p>';
   $("ref-count").textContent = "尚未加载";
+  $("formula-list").innerHTML = '<p class="formula-empty">切换到公式时加载候选公式。</p>';
+  $("formula-count").textContent = "尚未加载";
   $("bilingual-scroll").innerHTML = '<div class="bi-loading">正在加载双语段落…</div>';
   $("bilingual-count").textContent = "";
   setRailView("outline");
@@ -244,6 +246,7 @@ function scrollToSection(row) {
 
 function setRailView(tab) {
   state.railTab = tab;
+  document.body.classList.toggle("formulas-open", tab === "formulas");
   document.querySelectorAll(".rail-tab").forEach((button) => {
     const active = button.dataset.rail === tab;
     button.classList.toggle("active", active);
@@ -251,23 +254,31 @@ function setRailView(tab) {
   });
   $("rail-outline-view").hidden = tab !== "outline";
   $("rail-refs-view").hidden = tab !== "references";
-  $("rail-hint").textContent = tab === "references"
-    ? `References${state.reading ? ` ${state.reading.references.length} 条` : ""}`
-    : `标题树 ${state.outline.length} 项`;
+  $("rail-formulas-view").hidden = tab !== "formulas";
+  if (tab === "references") {
+    $("rail-hint").textContent = `References${state.reading ? ` ${state.reading.references.length} 条` : ""}`;
+  } else if (tab === "formulas") {
+    const count = state.reading && Array.isArray(state.reading.formulas) ? state.reading.formulas.length : null;
+    $("rail-hint").textContent = count === null ? "公式" : `公式 ${count} 条`;
+  } else {
+    $("rail-hint").textContent = `标题树 ${state.outline.length} 项`;
+  }
 }
 
 async function setRailTab(tab) {
-  if (tab === "references") {
+  if (tab === "references" || tab === "formulas") {
     try {
       await ensureReading();
     } catch (err) {
-      $("conn").textContent = `References 加载失败：${err.message}`;
-      toast(`References 加载失败：${err.message}`);
+      const label = tab === "formulas" ? "公式" : "References";
+      $("conn").textContent = `${label} 加载失败：${err.message}`;
+      toast(`${label} 加载失败：${err.message}`);
       return;
     }
   }
   setRailView(tab);
   if (tab === "references" && state.reading) renderReferences();
+  if (tab === "formulas" && state.reading) renderFormulas();
 }
 
 /* ---------------- 阅读与双语 ---------------- */
@@ -340,11 +351,12 @@ function ensureReading() {
       state.reading = data;
       renderReferences();
       renderBilingual();
+      if (state.railTab === "formulas") renderFormulas();
       if (state.readerMode === "bilingual") scrollToPageInBilingual(state.page);
       return data;
     })
     .catch((err) => {
-      $("conn").textContent = `双语/References 数据加载失败：${err.message}`;
+      $("conn").textContent = `双语/References/公式 数据加载失败：${err.message}`;
       throw err;
     })
     .finally(() => {
@@ -549,6 +561,133 @@ function jumpToReference(index) {
       });
     })
     .catch((err) => toast(`引用定位失败：${err.message}`));
+}
+
+/* ---------------- 公式（D12） ---------------- */
+
+let katexPromise = null;
+let katexUnavailable = false;
+
+function loadKatex() {
+  if (window.katex && typeof window.katex.renderToString === "function") {
+    return Promise.resolve(window.katex);
+  }
+  if (katexUnavailable) return Promise.reject(new Error("KaTeX 资源不可用"));
+  if (!katexPromise) {
+    katexPromise = import("/static/vendor/katex/katex.min.js")
+      .then((mod) => {
+        const lib = (mod && (mod.default || mod)) || null;
+        if (!lib || typeof lib.renderToString !== "function") throw new Error("KaTeX 模块格式异常");
+        window.katex = lib;
+        return lib;
+      })
+      .catch((err) => {
+        katexUnavailable = true;
+        katexPromise = null;
+        throw err;
+      });
+  }
+  return katexPromise;
+}
+
+function formulaFallbackHtml(latex) {
+  return `<code class="formula-fallback">${escapeHtml(latex || "")}</code>`;
+}
+
+function renderFormulas() {
+  const list = $("formula-list");
+  if (!state.reading) {
+    list.innerHTML = '<p class="formula-empty">尚未加载公式候选。</p>';
+    return;
+  }
+  const reading = state.reading;
+  const formulas = Array.isArray(reading.formulas) ? reading.formulas : [];
+  $("formula-count").textContent = `${formulas.length} 条候选`;
+  if (state.railTab === "formulas") {
+    $("rail-hint").textContent = `公式 ${formulas.length} 条`;
+  }
+  if (!formulas.length) {
+    list.innerHTML = '<p class="formula-empty">未从本文 chunk 文本中识别到公式候选。</p>';
+    return;
+  }
+  list.innerHTML = "";
+  formulas.forEach((formula, index) => {
+    const item = document.createElement("article");
+    item.className = "formula-card";
+    item.dataset.formulaIndex = String(index);
+    const number = formula.number ? `(${formula.number})` : "";
+    const kindLabel = formula.kind === "display" ? "展示公式" : "行内公式";
+    const origin = [formula.page ? `p.${formula.page}` : "", formula.chunk_id || "", formula.section || ""]
+      .filter(Boolean)
+      .join(" · ");
+    item.innerHTML = `
+      <div class="formula-head">
+        <span class="formula-id">${escapeHtml(formula.id || `F${index + 1}`)}</span>
+        ${number ? `<span class="formula-number">${escapeHtml(number)}</span>` : ""}
+        <span class="formula-kind">${escapeHtml(kindLabel)}</span>
+        <button type="button" class="formula-jump" data-formula-jump="${escapeHtml(index)}" title="在双语对照中定位来源块">定位原文</button>
+      </div>
+      <div class="formula-origin" title="${escapeHtml(origin)}">${escapeHtml(origin)}</div>
+      <div class="formula-render" data-latex="${escapeHtml(formula.latex || "")}" data-kind="${escapeHtml(formula.kind || "display")}">${formulaFallbackHtml(formula.latex)}</div>
+      <details class="formula-detail">
+        <summary>来源 / LaTeX</summary>
+        <pre class="formula-latex">${escapeHtml(formula.latex || "")}</pre>
+        <div class="formula-source-text"></div>
+      </details>`;
+    item.querySelector(".formula-source-text").textContent = formula.source_text || "";
+    list.appendChild(item);
+  });
+  loadKatex()
+    .then((katex) => {
+      if (state.reading !== reading) return;
+      list.querySelectorAll(".formula-render").forEach((el) => {
+        const latex = el.dataset.latex || "";
+        try {
+          el.innerHTML = katex.renderToString(latex, {
+            displayMode: el.dataset.kind === "display",
+            throwOnError: true,
+            strict: "ignore",
+            trust: false,
+            output: "html",
+          });
+          el.classList.add("katex-ready");
+          el.classList.remove("katex-failed");
+        } catch (err) {
+          el.classList.add("katex-failed");
+          el.innerHTML = formulaFallbackHtml(latex);
+          el.title = `KaTeX 渲染失败，已显示 LaTeX 源码：${err.message || err}`;
+        }
+      });
+    })
+    .catch(() => {
+      if (state.reading !== reading) return;
+      list.querySelectorAll(".formula-render").forEach((el) => {
+        el.classList.add("katex-failed");
+        el.innerHTML = formulaFallbackHtml(el.dataset.latex || "");
+        el.title = "KaTeX 资源不可用，已显示 LaTeX 源码";
+      });
+      if (state.railTab === "formulas") {
+        $("rail-hint").textContent = `公式 ${formulas.length} 条 · 源码模式`;
+      }
+    });
+}
+
+function jumpToFormula(index) {
+  const formula = state.reading && (state.reading.formulas || [])[Number(index)];
+  if (!formula) return;
+  ensureReading()
+    .then(() => setReaderMode("bilingual", { quiet: true }))
+    .then(() => {
+      window.setTimeout(() => {
+        const row = document.querySelector(`.bi-row[data-chunk="${CSS.escape(String(formula.chunk_id || ""))}"]`);
+        if (row) {
+          focusBilingualRow(row);
+        } else if (formula.page) {
+          toast(`未定位到 ${formula.chunk_id || "来源块"}，可切换页图查看第 ${formula.page} 页。`);
+        }
+      }, 40);
+    })
+    .catch((err) => toast(`公式定位失败：${err.message}`));
 }
 
 /* ---------------- 高亮 ---------------- */
@@ -961,6 +1100,12 @@ $("ref-list").addEventListener("click", (e) => {
   const button = e.target.closest("[data-ref-jump]");
   if (!button) return;
   jumpToReference(button.dataset.refJump);
+});
+
+$("formula-list").addEventListener("click", (e) => {
+  const button = e.target.closest("[data-formula-jump]");
+  if (!button) return;
+  jumpToFormula(button.dataset.formulaJump);
 });
 
 $("bilingual-view").addEventListener("click", (e) => {

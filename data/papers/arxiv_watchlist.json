@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16T11:21:56.054514Z",
+  "items": [
+    {
+      "id": "wl_demo_rag",
+      "topic": "retrieval augmented generation",
+      "label": "RAG 检索增强生成",
+      "interval_hours": 24.0,
+      "max_results": 8,
+      "created_at": "2026-12-16T00:00:00Z",
+      "last_refresh_at": "2026-12-15T12:17:33.837388+00:00",
+      "last_attempt_at": "2026-12-16T11:21:56.054514Z",
+      "next_refresh_at": "2026-12-17T11:21:56.054514Z",
+      "latest": [
+        {
+          "title": "QUBO-Optimized Evidence Selection for Retrieval-Augmented Question Answering with Unconventional Solvers",
+          "arxiv_id": "2607.12334",
+          "year": 2026,
+          "summary": "Retrieval-augmented question answering depends on selecting evidence passages that jointly support answer generation. However, many RAG pipelines rely on top-\\(k\\) ranking, where passages are selected mainly by individual relevance scores, even though multi-hop questions often require complementary evidence satisfying ",
+          "url": "https://arxiv.org/abs/2607.12334v1"
+        },
+        {
+          "title": "Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation",
+          "arxiv_id": "2504.19754",
+          "year": 2025,
+          "summary": "Retrieval-augmented generation (RAG) has become a transformative approach for enhancing large language models (LLMs) by grounding their outputs in external knowledge sources. Yet, a critical question persists: how can vast volumes of external knowledge be managed effectively within the input constraints of LLMs? Tradit",
+          "url": "https://arxiv.org/abs/2504.19754v1"
+        },
+        {
+          "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+          "arxiv_id": "2510.22344",
+          "year": 2025,
+          "summary": "While Retrieval-Augmented Generation (RAG) mitigates hallucination and knowledge staleness in Large Language Models (LLMs), existing frameworks often falter on complex, multi-hop queries that require synthesizing information from disparate sources. Current advanced RAG methods, employing iterative or adaptive strategie",
+          "url": "https://arxiv.org/abs/2510.22344v1"
+        },
+        {
+          "title": "The Empowerment of Science of Science by Large Language Models: New Tools and Methods",
+          "arxiv_id": "2511.15370",
+          "year": 2025,
+          "summary": "Large language models (LLMs) have exhibited exceptional capabilities in natural language understanding and generation, image recognition, and multimodal tasks, charting a course towards AGI and emerging as a central issue in the global technological race. This manuscript conducts a comprehensive review of the core tech",
+          "url": "https://arxiv.org/abs/2511.15370v1"
+        },
+        {
+          "title": "QuCo-RAG: Quantifying Uncertainty from the Pre-training Corpus for Dynamic Retrieval-Augmented Generation",
+          "arxiv_id": "2512.19134",
+          "year": 2025,
+          "summary": "Dynamic Retrieval-Augmented Generation adaptively determines when to retrieve during generation to mitigate hallucinations in large language models (LLMs). However, existing methods rely on model-internal signals (e.g., logits, entropy), which are fundamentally unreliable because LLMs are typically ill-calibrated and o",
+          "url": "https://arxiv.org/abs/2512.19134v2"
+        },
+        {
+          "title": "Comparative Analysis of Neural Retriever-Reranker Pipelines for Retrieval-Augmented Generation over Knowledge Graphs in E-commerce Applications",
+          "arxiv_id": "2602.22219",
+          "year": 2025,
+          "summary": "Recent advancements in Large Language Models (LLMs) have transformed Natural Language Processing (NLP), enabling complex information retrieval and generation tasks. Retrieval-Augmented Generation (RAG) has emerged as a key innovation, enhancing factual accuracy and contextual grounding by integrating external knowledge",
+          "url": "https://arxiv.org/abs/2602.22219v1"
+        },
+        {
+          "title": "QPaug: Question and Passage Augmentation for Open-Domain Question Answering of LLMs",
+          "arxiv_id": "2406.14277",
+          "year": 2024,
+          "summary": "Retrieval-augmented generation (RAG) has received much attention for Open-domain question-answering (ODQA) tasks as a means to compensate for the parametric knowledge of large language models (LLMs). While previous approaches focused on processing retrieved passages to remove irrelevant context, they still rely heavily",
+          "url": "https://arxiv.org/abs/2406.14277v2"
+        },
+        {
+          "title": "W-RAG: Weakly Supervised Dense Retrieval in RAG for Open-domain Question Answering",
+          "arxiv_id": "2408.08444",
+          "year": 2024,
+          "summary": "In knowledge-intensive tasks such as open-domain question answering (OpenQA), large language models (LLMs) often struggle to generate factual answers, relying solely on their internal (parametric) knowledge. To address this limitation, Retrieval-Augmented Generation (RAG) systems enhance LLMs by retrieving relevant inf",
+          "url": "https://arxiv.org/abs/2408.08444v2"
+        }
+      ],
+      "last_error": null
+    },
+    {
+      "id": "wl_demo_agents",
+      "topic": "large language model agents",
+      "label": "LLM 智能体",
+      "interval_hours": 24.0,
+      "max_results": 8,
+      "created_at": "2026-12-16T00:00:00Z",
+      "last_refresh_at": "2026-12-15T12:17:33.837388+00:00",
+      "last_attempt_at": "2026-12-16T11:21:56.054514Z",
+      "next_refresh_at": "2026-12-17T11:21:56.054514Z",
+      "latest": [
+        {
+          "title": "Second Thought: Reasoning in Parallel as LLM Agents Act and Observe",
+          "arxiv_id": "2608.13667",
+          "year": 2026,
+          "summary": "LLM agents in the ReAct paradigm alternate between reasoning, acting, and observing, but deliberate reasoning is confined to the Thought phase: while the agent serializes an action and waits for the environment, its reasoning is frozen. We identify this recurring interval for Action and Observation as a reasoning idle ",
+          "url": "https://arxiv.org/abs/2608.13667v1"
+        },
+        {
+          "title": "GRUET: Quantifying Uncertainty of Agentic Reasoning-and-Acting Processes",
+          "arxiv_id": "2609.24831",
+          "year": 2026,
+          "summary": "Agents have attracted considerably increasing attention due to the power of executing both Reasoning and Acting (ReAct) in open and dynamic environments. The ReAct process typically exhibits a multi-turn trajectory in which one drives Large Language Models (LLMs) to generate both reasoning chains and task-specific acti",
+          "url": "https://arxiv.org/abs/2609.24831v1"
+        },
+        {
+          "title": "Pre-Act: Multi-Step Planning and Reasoning Improves Acting in LLM Agents",
+          "arxiv_id": "2505.09970",
+          "year": 2025,
+          "summary": "The ReAct (Reasoning + Action) capability in large language models (LLMs) has become the foundation of modern agentic systems. Recent LLMs, such as DeepSeek-R1 and OpenAI o1/o3, exemplify this by emphasizing reasoning through the generation of ample intermediate tokens, which help build a strong premise before producin",
+          "url": "https://arxiv.org/abs/2505.09970v2"
+        },
+        {
+          "title": "A Collaborative Multi-Agent Approach to Retrieval-Augmented Generation Across Diverse Data",
+          "arxiv_id": "2412.05838",
+          "year": 2024,
+          "summary": "Retrieval-Augmented Generation (RAG) enhances Large Language Models (LLMs) by incorporating external, domain-specific data into the generative process. While LLMs are highly capable, they often rely on static, pre-trained datasets, limiting their ability to integrate dynamic or private data. Traditional RAG systems typ",
+          "url": "https://arxiv.org/abs/2412.05838v1"
+        }
+      ],
+      "last_error": null
+    }
+  ]
+}

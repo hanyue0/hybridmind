@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>HybridMind · 论文精读问答</title>
   <style>html,body{margin:0;padding:0;background:#0a0e14;color:#e6edf3;}</style>
-  <link rel="stylesheet" href="/static/paper.css?v=5" />
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css?v=2" />
+  <link rel="stylesheet" href="/static/paper.css?v=8" />
 </head>
 <body>
   <header class="topbar">
@@ -49,6 +50,7 @@
       <div class="rail-tabs" role="tablist" aria-label="阅读导航">
         <button class="rail-tab active" type="button" role="tab" data-rail="outline" aria-selected="true">标题树</button>
         <button class="rail-tab" type="button" role="tab" data-rail="references" aria-selected="false">References</button>
+        <button class="rail-tab" type="button" role="tab" data-rail="formulas" aria-selected="false">公式</button>
       </div>
       <div class="rail-body">
         <div id="rail-outline-view">
@@ -63,6 +65,15 @@
           </div>
           <div class="ref-list" id="ref-list">
             <p class="ref-empty">切换到 References 时加载结构化条目。</p>
+          </div>
+        </div>
+        <div id="rail-formulas-view" hidden>
+          <div class="formula-toolbar">
+            <span class="hint" id="formula-count">尚未加载</span>
+            <span class="formula-tip">规则抽取 · 离线 KaTeX · 点击“定位原文”跳到对应块</span>
+          </div>
+          <div class="formula-list" id="formula-list">
+            <p class="formula-empty">切换到公式时加载候选公式。</p>
           </div>
         </div>
       </div>
@@ -168,6 +179,6 @@
   </div>
 
   <script src="/static/common.js?v=1"></script>
-  <script src="/static/paper.js?v=6"></script>
+  <script src="/static/paper.js?v=8"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ..graph.citation_context import _compile_markers
+from .formulas import extract_formulas, formula_stats
 
 _REF_SECTION = re.compile(r"^(references?|bibliography|参考文献)$", re.IGNORECASE)
 _BRACKET = re.compile(r"\[([^\[\]\n]{1,120})\]")
@@ -303,6 +304,8 @@ def build_reading_data(
     ]
 
     translated = sum(1 for row in chunk_rows if row["zh"])
+    formulas = extract_formulas(chunks)
+    formula_summary = formula_stats(formulas, chunks)
     return {
         "name": str(getattr(paper, "name", "") or (meta or {}).get("name", "")),
         "title": str((meta or {}).get("title") or getattr(paper, "name", "")),
@@ -311,6 +314,7 @@ def build_reading_data(
         "outline_source": outline_source,
         "chunks": chunk_rows,
         "references": reference_rows,
+        "formulas": formulas,
         "stats": {
             "chunks": len(chunk_rows),
             "translated": translated,
@@ -318,9 +322,12 @@ def build_reading_data(
             "citation_occurrences": total_occurrences,
             "references_with_citations": sum(1 for row in reference_rows if row["intext_count"]),
             "outline_items": len(outline),
+            "formulas": formula_summary["formulas"],
+            "chunks_with_formulas": formula_summary["chunks_with_formulas"],
         },
         "notes": [
             "引用标记为确定性规则匹配；作者-年份形式只匹配参考文献条目的作者与年份，仍未命中的引用可在 References 中人工核对。",
             "中文译文来自建库期逐块译文；公式、代码和术语保留英文原文。",
+            "公式候选由确定性规则从 chunk 文本抽取（Unicode 已做 LaTeX 归一化），不修改原文 chunk；PDF 文本流可能丢失分式/上下标，请结合来源页图核对。",
         ],
     }
