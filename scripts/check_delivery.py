@@ -835,9 +835,9 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
         lines += ["", "## 测试输出（尾部）", "", "```text", tests_output[-4000:], "```"]
     lines += ["", "## 下一步", ""]
     lines += [
-        "- D11 已完成：README、25 页技术文档 v1.1、12 页作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
-        "- D12 已完成：ModelScope 国赛版覆盖部署与验证、公式 LaTeX/KaTeX、arXiv 关注列表/到期刷新、20/32 并发与内存验证、221 项测试；技术文档 v1.1。",
-        "- 仍待用户：国赛演示视频与 MP3、公开视频链接、网盘作品包、最终 Step 3 与回执；官方 img 原文件未公开（已用同版替代件）。",
+        "- D11 已完成：README、技术文档重写、12 页作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
+        "- D12 已完成：ModelScope D12 功能版覆盖部署并验证（master@d48a20f）、公式 LaTeX/KaTeX、arXiv 关注列表/到期刷新、20/32 并发与内存验证、221 项测试、27 页技术文档 v1.2、7:45/1920×1080 无声视频与配音稿。",
+        "- 仍待用户：按配音稿录 MP3、字幕/合音出最终成片、上传网盘与公开视频链接、最终 Step 3 与回执；官方 img 原文件未公开（已用同版替代件，WARN）。",
         "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
         "",
         "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",
