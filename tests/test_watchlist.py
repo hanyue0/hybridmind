@@ -432,7 +432,7 @@ class WatchlistStoreTest(WatchlistTestBase):
         )
         self.assertEqual(load_watchlist(self.path)["items"][0]["id"], item["id"])
         summary = refresh_watchlist(
-            path=self.path, fetcher=self.fetcher, clock=self.clock
+            path=self.path, fetcher=self.fetcher, clock=self.clock, force=True
         )
         self.assertTrue(summary["ok"])
         self.assertEqual(summary["succeeded"], 1)
