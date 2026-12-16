@@ -25,7 +25,7 @@
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署国赛版并通过验证（Space 原地址不变） |
-| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写，23 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
+| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 更新部署状态，25 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
 | 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 仓库现有 5:04 视频为留档；国赛版待 D12 按 `docs/tech/video_script_v3.md` 重录 |
 | 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | D11 文档已同步；最终提交前运行 `--final --report` |

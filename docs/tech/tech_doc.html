@@ -23,7 +23,7 @@
   <div class="foot">
     在线演示：https://hanyue0-hybridmind.ms.show<br>
     代码仓库：https://github.com/hanyue0/hybridmind<br>
-    文档版本：国赛版 v1.0（D1–D11）
+    文档版本：国赛版 v1.1（D1–D12 部署验证）
   </div>
 </section>
 
@@ -83,11 +83,11 @@
 <div class="toc-row toc-l2"><span class="toc-title">6.4　运行与部署</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
 <div class="toc-row toc-l2"><span class="toc-title">6.5　复现命令</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
 <div class="toc-row toc-l2"><span class="toc-title">6.6　合规与许可</span><span class="toc-dots"></span><span class="toc-page">19</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">7　已知限制与后续计划</span><span class="toc-dots"></span><span class="toc-page">20</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">7.1　已知限制</span><span class="toc-dots"></span><span class="toc-page">20</span></div>
-<div class="toc-row toc-l2"><span class="toc-title">7.2　后续计划</span><span class="toc-dots"></span><span class="toc-page">20</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">8　结论</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
-<div class="toc-row toc-l1"><span class="toc-title">附录 A　18 个考察点自检</span><span class="toc-dots"></span><span class="toc-page">22</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">7　已知限制与后续计划</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">7.1　已知限制</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l2"><span class="toc-title">7.2　后续计划</span><span class="toc-dots"></span><span class="toc-page">21</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">8　结论</span><span class="toc-dots"></span><span class="toc-page">22</span></div>
+<div class="toc-row toc-l1"><span class="toc-title">附录 A　18 个考察点自检</span><span class="toc-dots"></span><span class="toc-page">23</span></div>
 <div class="toc-row toc-l1"><span class="toc-title">参考文献</span><span class="toc-dots"></span><span class="toc-page">12</span></div>
 </div>
 </section>
@@ -406,11 +406,11 @@
 
 <p class="lead">项目共有 <b>187</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D10 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 187 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
 
-<p class="lead">D11 文档收尾时的 strict 检查为 PASS=60 / WARN=0 / FAIL=0 / PENDING=6；仍未关闭的 PENDING 是 M1 公式、M4 关注列表/定时刷新、官方精确测试件、线上演示、演示视频与 D12 提交记录。最终提交前需把 PENDING 逐项关闭并运行 <code>--final</code>。</p>
+<p class="lead">2026-12-16 完成 ModelScope 覆盖部署后，strict 检查为 PASS=61 / WARN=0 / FAIL=0 / PENDING=5；仍未关闭的 PENDING 是 M1 公式、M4 关注列表/定时刷新、官方精确测试件、演示视频与 D12 提交记录。最终门禁（<code>--final</code>）仍为 PASS=61 / FAIL=6（5 个 PENDING 与 18 个考察点全覆盖门禁）；最终提交前需如实记录边界。</p>
 
 <h2>6.4　运行与部署</h2>
 
-<p class="lead">本地开发：Python 3.10 虚拟环境，安装 <code>requirements.txt</code> 与同版本 Ollama（<code>qwen2.5:1.5b</code>），复制 <code>.env.example</code> 为 <code>.env</code> 后填写云端 Key（可不填，纯本地可运行）。启动 <code>uvicorn app.web.main:app --port 8000</code>。Dockerfile 以 Python 3.11-slim 为基础，构建期安装 llama-cpp-python 与本地 Qwen2.5-1.5B，部署时单容器即可运行；中文字体使用 <code>fonts-wqy-zenhei</code>。本轮 Docker daemon 未启动，镜像未重新构建，需在最终部署前重测。</p>
+<p class="lead">本地开发：Python 3.10 虚拟环境，安装 <code>requirements.txt</code> 与同版本 Ollama（<code>qwen2.5:1.5b</code>），复制 <code>.env.example</code> 为 <code>.env</code> 后填写云端 Key（可不填，纯本地可运行）。启动 <code>uvicorn app.web.main:app --port 8000</code>。Dockerfile 以 Python 3.11-slim 为基础，构建期安装 llama-cpp-python 与本地 Qwen2.5-1.5B，部署时单容器即可运行；中文字体使用 <code>fonts-wqy-zenhei</code>。本机 Docker daemon 未启动，未做本地镜像重测；2026-12-16 已通过 ModelScope 平台完成两轮云端构建（<code>f016c44</code>、<code>058a6ef</code>）并验证线上服务：第一轮 <code>/api/graph</code> 因缺 <code>scipy</code> 返回 500，补入 <code>scipy&gt;=1.13,&lt;2.0</code> 后 19 节点 / 71 边恢复。</p>
 
 <h2>6.5　复现命令</h2>
 
@@ -450,13 +450,13 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <li><b>模块四：</b>arXiv 追踪为操作触发/缓存快照，未实现关注列表、定时刷新、多用户反馈与 GitHub 代码优先级推荐；F1/F2/F28 latest 为空。</li>
 <li><b>模块五：</b>引用图只覆盖 20 篇语料内部；Future Work 0 组达到自动解决阈值；主题社区名称是 group 启发式，不是人工主题标注。</li>
 <li><b>模块六：</b>论文框架依赖章节名，证据不足处保留“待补充”；图表只支持单数值列 bar/line，不支持 Graphviz、三维雷达、多系列误差棒或 CSV 文件上传；学术翻译最长 6000 字符，需人工核对术语。</li>
-<li><b>工程：</b>OCR 约 69 秒/页；表格合并/跨页结构会丢失；20+ 论文并发/内存压测未做；Docker 本轮未重测；在线演示尚未按用户要求重新部署。</li>
+<li><b>工程：</b>OCR 约 69 秒/页；表格合并/跨页结构会丢失；20+ 论文并发/内存压测未做；Docker 本机未重测；在线演示已于 2026-12-16 覆盖部署国赛版并验证（首次 <code>/api/graph</code> 的 scipy 依赖问题已修复）。</li>
 </ul>
 
 <h2>7.2　后续计划</h2>
 
 <ul>
-<li><b>D12 前：</b>按用户要求部署/更新在线演示、重录 5–8 分钟 ≥1080p 视频、完成网盘与公开视频链接。</li>
+<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示；余下：重录 5–8 分钟 ≥1080p 视频、完成网盘与公开视频链接、最终提交记录。</li>
 <li><b>可选代码补强：</b>公式 LaTeX/KaTeX、上传自动去重与批量上传、arXiv 关注列表/定时刷新、Graphviz/雷达图/多系列图表、并发与内存压测。</li>
 <li><b>最终门禁：</b>关闭检查报告中的 PENDING，运行 <code>check_delivery.py --final --run-tests --report</code>，确认仓库、文档、视频与提交表单四项一致。</li>
 </ul>
@@ -488,7 +488,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <tr><td>技术方案与 RAG 创新</td><td class="num">8%</td><td>已覆盖</td><td>版本差异、GitHub 复现检查、混合检索、确定性锚点</td></tr>
 <tr><td>科研交互模式创新</td><td class="num">7%</td><td>已覆盖</td><td>标题树/双语/引用跳转；D10 论文框架、学术翻译、CSV 图表工作台</td></tr>
 <tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>已覆盖</td><td>187 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查</td></tr>
-<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>部分</td><td>Docker/.env/完整 Git 历史；在线演示待更新、Docker 未重测</td></tr>
+<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>部分</td><td>Docker/.env/完整 Git 历史；在线演示已上线并验证、Docker 本机未重测</td></tr>
 <tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>部分</td><td>541 页 2406 块、19 节点图谱已验证；20+ 论文并发/内存压测未做</td></tr>
 <tr><td>真实科研痛点契合度</td><td class="num">5%</td><td>已覆盖</td><td>精读、图谱、Future Work、综述、论文框架、翻译、图表闭环</td></tr>
 <tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>部分</td><td>187 项单测全绿；M6 已闭环；官方精确件与公式解析仍有缺口</td></tr>
@@ -496,7 +496,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转</td></tr>
 <tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>已覆盖</td><td>Agent SSE、Task Plan / 工具轨迹 / Guardrails 面板</td></tr>
 <tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>已覆盖</td><td>综述、查询、图谱、Future Work、协作写作服务科研</td></tr>
-<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分</td><td>公开仓库、README、许可证；在线演示与视频待 D12</td></tr>
+<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分</td><td>公开仓库、README、许可证；在线演示已上线并验证，视频待 D12</td></tr>
 </table>
 
 </section>
