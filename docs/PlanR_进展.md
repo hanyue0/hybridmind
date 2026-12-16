@@ -275,6 +275,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - `requirements.txt` 增加 `scipy>=1.13,<2.0`，以 `058a6ef` 再次部署；第二次构建后 `/api/graph` 200（19 节点 / 71 边）、`/api/graph/rank` 200、`/api/survey` 6 节。
 - 真实 Function Calling 测试（BERT 引用含金量问题）：200，`planner=function_calling`、`deepseek-chat`、8 条 citations、0 errors、约 51 秒。`/api/visualize/csv` 生成 line 图，`/api/writing/outline` 7 节。
 - 浏览器打开 <https://modelscope.cn/studios/hanyue0/hybridmind> 显示国赛首页；<https://hanyue0-hybridmind.ms.show/graph> 显示 19/71 引用图谱。
+- D12 文档同步：技术文档 v1.1（25 页，含部署状态与 18 点自检）、README/PlanR/提交清单/检查脚本已更新；strict 检查 **PASS=61 / WARN=0 / FAIL=0 / PENDING=5**，最终门禁 **PASS=61 / FAIL=6**（剩余均为已声明边界）。
 - 本轮仍不包含 fastembed 模型；Dense 不可用时回退 BM25。详细记录见 `国赛\部署验证记录.md`。
 - 演示视频仍待用户录制到 `国赛\视频\`；D12 执行记录、网盘与最终提交回执尚未生成。
 
