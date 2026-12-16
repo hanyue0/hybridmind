@@ -38,11 +38,11 @@
 
 <p class="lead">项目共有 <b>221</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D12 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表、公式候选、关注列表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 221 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
 
-<p class="lead">2026-12-16 D12 功能与部署验证后，公式 11 项与关注列表 23 项测试并入全量，221 项通过；长期运行状态以 <code>国赛/11_交付前检查报告.md</code> 的最新报告为准。官方测试件兼容性保留一条 WARN：541 页原书与 v1/v7 为原版，官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，使用同版 150dpi 无文本层替代件。</p>
+<p class="lead">2026-12-16 D12 功能与部署验证后，公式 11 项与关注列表 23 项测试并入全量，221 项通过；最终门禁 <code>--final --run-tests</code> 为 <b>PASS=67 / WARN=1 / FAIL=0 / PENDING=0</b>，18 个考察点全部覆盖。唯一 WARN 是官方测试件兼容性：541 页原书与 v1/v7 为原版，官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，使用同版 150dpi 无文本层替代件。</p>
 
 <h2>6.4　运行与部署</h2>
 
-<p class="lead">本地开发：Python 3.10 虚拟环境，安装 <code>requirements.txt</code> 与同版本 Ollama（<code>qwen2.5:1.5b</code>），复制 <code>.env.example</code> 为 <code>.env</code> 后填写云端 Key（可不填，纯本地可运行）。启动 <code>uvicorn app.web.main:app --port 8000</code>。Dockerfile 以 Python 3.11-slim 为基础，构建期安装 llama-cpp-python 与本地 Qwen2.5-1.5B，部署时单容器即可运行；中文字体使用 <code>fonts-wqy-zenhei</code>。本机 Docker daemon 未启动，未做本地镜像重测；2026-12-16 已通过 ModelScope 平台完成两轮云端构建（<code>f016c44</code>、<code>058a6ef</code>）并验证线上服务：第一轮 <code>/api/graph</code> 因缺 <code>scipy</code> 返回 500，补入 <code>scipy&gt;=1.13,&lt;2.0</code> 后 19 节点 / 71 边恢复。</p>
+<p class="lead">本地开发：Python 3.10 虚拟环境，安装 <code>requirements.txt</code> 与同版本 Ollama（<code>qwen2.5:1.5b</code>），复制 <code>.env.example</code> 为 <code>.env</code> 后填写云端 Key（可不填，纯本地可运行）。启动 <code>uvicorn app.web.main:app --port 8000</code>。Dockerfile 以 Python 3.11-slim 为基础，构建期安装 llama-cpp-python 与本地 Qwen2.5-1.5B，部署时单容器即可运行；中文字体使用 <code>fonts-wqy-zenhei</code>。本机 Docker daemon 未启动，未做本地镜像重测；2026-12-16 已通过 ModelScope 平台完成三轮云端构建（<code>f016c44</code>、<code>058a6ef</code>、<code>d48a20f</code>）并验证线上服务：第一轮 <code>/api/graph</code> 因缺 <code>scipy</code> 返回 500，补入 <code>scipy&gt;=1.13,&lt;2.0</code> 后 19 节点 / 71 边恢复；D12 功能版线上验证 <code>formulas=15</code>、<code>watchlist=2</code> 且 scheduler 运行，KaTeX CSS 已去除 Gradio 容器前缀。</p>
 
 <h2>6.5　复现命令</h2>
 
@@ -88,7 +88,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <h2>7.2　后续计划</h2>
 
 <ul>
-<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示，并完成公式/关注列表/缓存/压测；余下：5–8 分钟 ≥1080p 视频、网盘与公开视频链接、最终提交记录。</li>
+<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示，并完成公式/关注列表/缓存/压测；已生成 7:45、1920×1080 的无声视频与重写配音稿，余下为用户录 MP3、字幕/合音、网盘与平台提交。</li>
 <li><b>可选代码补强：</b>上传自动去重与批量上传、Graphviz/雷达图/多系列图表、多 worker 并发；官方 img 扫描原文件公开后可替换当前替代件。</li>
 <li><b>最终门禁：</b>关闭检查报告中的 PENDING，运行 <code>check_delivery.py --final --run-tests --report</code>，确认仓库、文档、视频与提交表单四项一致。</li>
 </ul>
@@ -107,7 +107,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <section>
 <h1>附录 A　18 个考察点自检</h1>
 
-<p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。状态来自 <code>scripts/check_delivery.py</code> 的阶段检查；“部分”项均列出具体缺口，未关闭的 PENDING 不在最终提交时冒充完成。</p>
+<p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。状态来自 <code>scripts/check_delivery.py</code> 的阶段检查；18 个考察点均为“已覆盖”，但官方 img 原文件未公开（用同版替代件）仍作为 WARN 保留，不冒充完整官方原件。</p>
 
 <table>
 <tr><th style="width:30%">考察点</th><th style="width:10%">权重</th><th style="width:14%">自检</th><th>依据 / 缺口</th></tr>
@@ -128,7 +128,7 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转、公式候选页签</td></tr>
 <tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>已覆盖</td><td>Agent SSE、Task Plan / 工具轨迹 / Guardrails 面板</td></tr>
 <tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>已覆盖</td><td>综述、查询、图谱、Future Work、协作写作服务科研</td></tr>
-<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分</td><td>公开仓库、README、许可证；在线演示已上线并验证，视频待 D12</td></tr>
+<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>已覆盖</td><td>公开仓库、README、27 页技术文档、在线演示已验证；国赛无声视频 7:45 / 1920×1080 已生成，配音待用户录制后合入</td></tr>
 </table>
 
 </section>

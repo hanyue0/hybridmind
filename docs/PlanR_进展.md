@@ -275,9 +275,9 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - `requirements.txt` 增加 `scipy>=1.13,<2.0`，以 `058a6ef` 再次部署；第二次构建后 `/api/graph` 200（19 节点 / 71 边）、`/api/graph/rank` 200、`/api/survey` 6 节。
 - 真实 Function Calling 测试（BERT 引用含金量问题）：200，`planner=function_calling`、`deepseek-chat`、8 条 citations、0 errors、约 51 秒。`/api/visualize/csv` 生成 line 图，`/api/writing/outline` 7 节。
 - 浏览器打开 <https://modelscope.cn/studios/hanyue0/hybridmind> 显示国赛首页；<https://hanyue0-hybridmind.ms.show/graph> 显示 19/71 引用图谱。
-- D12 文档同步：技术文档 v1.2（27 页，含公式/关注列表/并发验证与 18 点自检）、README/PlanR/提交清单/检查脚本已更新；D12 公式/关注列表/缓存后全量 221 项测试通过。
+- D12 文档同步：技术文档 v1.2（27 页，含公式/关注列表/并发验证与 18 点自检）、README/PlanR/提交清单/检查脚本已更新；D12 公式/关注列表/缓存后全量 221 项测试通过。最终门禁 `--final --run-tests` 为 **PASS=67 / WARN=1 / FAIL=0 / PENDING=0**（唯一 WARN：官方 img 原文件未公开，使用同版 150dpi 替代件）。
 - 本轮仍不包含 fastembed 模型；Dense 不可用时回退 BM25。详细记录见 `国赛\部署验证记录.md`。
-- 演示视频仍待用户录制到 `国赛\视频\`；D12 执行记录、网盘与最终提交回执尚未生成。
+- 国赛版**无声视频与配音稿已生成**：7:45 / 1920×1080 / 25 fps / 约 23.7 MiB；仍待用户录 MP3 后做字幕/合音，网盘与最终平台回执待用户执行。
 
 ### 2.15 D12：公式 KaTeX、arXiv 关注列表、并发缓存（2026-12-16）
 
@@ -286,6 +286,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - **并发**：`/api/paper/{name}/reading` 增加 32 项 LRU 缓存（按 `.chunks.json`/`.zh.json` 的 mtime+size 签名失效）；冷访问 20 篇 22.296 s；暖缓存 20/32 并发 p95 359.72/697.51 ms、400/400 成功、全生命周期 Working Set 峰值 178.8 MiB。详见 `docs/性能验证_D12.md`。
 - **官方测试件**：取得 udlbook 官方 release v5.0.3 的 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf`（解析 2410 块 / 181 大纲项 / 22 s）；v1/v7 为 arXiv 原版；`1706.03762v1_img.pdf` 官方原文件仍未公开，使用 150dpi 无文本层替代件，详见 `docs/官方测试件_D12.md`。
 - **测试**：新增 `tests/test_formulas.py` 11 项、`tests/test_watchlist.py` 23 项；全量 **221 项通过**（另有 187 项历史总计）。
+- **国赛视频**：`scripts/build_video_v3.py` 生成标题/问题/结果/边界/尾卡并拼装；`scripts/record_demo_v3.py` 录制首页、论文公式、Agent、图谱、综述、关注列表、写作等 8 段真实界面（1920×1080）。无声成片 `国赛/视频/HybridMind_国赛演示视频_无声版_1920x1080.mp4` 为 7:45、25 fps、H.264、约 23.7 MiB；新配音稿按 9 段重写。D12 执行记录见 `国赛/12_D12执行记录.md`。
 
 ## 3. 当前缺口（D11 起继续）
 

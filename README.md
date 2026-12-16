@@ -25,11 +25,11 @@
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署国赛版并通过验证（Space 原地址不变） |
+| 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署 D12 功能版（`master@d48a20f`）并验证：公式 15 / 关注列表 2 / scheduler 运行（Space 原地址不变） |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证（v1.2），27 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
-| 演示视频 | `docs/HybridMind_演示视频_最终版.mp4` | 仓库现有 5:04 视频为留档；国赛版待 D12 按 `docs/tech/video_script_v3.md` 重录 |
-| 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | D11 文档已同步；最终提交前运行 `--final --report` |
+| 演示视频 | `国赛/视频/HybridMind_国赛演示视频_无声版_1920x1080.mp4`（交付工作区，不入 Git） | **国赛无声版已生成：7:45、1920×1080、25 fps、约 23.7 MiB**；配音稿见 `国赛/普通话视频配音稿.md`，待用户录 MP3 后烧字幕/合音；旧 5:04 省赛视频留档于 `docs/HybridMind_演示视频_最终版.mp4` |
+| 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | 最新 `--final --run-tests --report`：**PASS=67 / WARN=1 / FAIL=0 / PENDING=0**；唯一 WARN 是官方 img 原文件未公开（同版替代件） |
 | 代码仓库 | 本仓库 | **221** 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21 + D12 34） |
 
 ## 界面预览
