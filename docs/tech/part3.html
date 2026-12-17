@@ -5,7 +5,10 @@
 <h2>6.1　代码组织</h2>
 
 <table>
+<thead>
 <tr><th style="width:24%">目录 / 模块</th><th>职责</th></tr>
+</thead>
+<tbody>
 <tr><td><code>app/rag/</code></td><td>解析、OCR、表格、References、检索、Dense、锚点、问答、阅读、翻译、公式候选</td></tr>
 <tr><td><code>app/tracking/</code></td><td>arXiv 关注列表、到期刷新、失败保留旧候选与可选后台调度</td></tr>
 <tr><td><code>app/upload_versions.py</code></td><td>上传入口的 arXiv/标题同源匹配、版本关系、摘要/章节差异与安全命名</td></tr>
@@ -17,12 +20,16 @@
 <tr><td><code>scripts/</code></td><td>语料下载/索引、引用图、Future Work、arXiv 缓存、关注列表刷新、并发压测、检索消融、交付前检查、文档构建</td></tr>
 <tr><td><code>tests/</code></td><td>238 项单元测试（D12：公式 11 + 关注列表 23；D13：上传版本 12 + 跨论文评测 5）</td></tr>
 <tr><td><code>docs/</code></td><td>技术文档、作品介绍、PlanR、AI 协同记录、性能验证、官方测试件记录、图与视频脚本</td></tr>
+</tbody>
 </table>
 
 <h2>6.2　API 与页面</h2>
 
 <table>
+<thead>
 <tr><th>入口</th><th>作用</th></tr>
+</thead>
+<tbody>
 <tr><td><code>GET /</code> / <code>/paper</code> / <code>/agent</code></td><td>科研首页、版式阅读、Agent 工作台</td></tr>
 <tr><td><code>GET /graph</code> / <code>/tracking</code> / <code>/survey</code></td><td>引用图谱、arXiv 追踪、自动综述</td></tr>
 <tr><td><code>GET /writing</code></td><td>论文框架、学术翻译、CSV→Matplotlib 图注</td></tr>
@@ -34,6 +41,7 @@
 <tr><td><code>GET /api/paper/{name}/formulas</code></td><td>公式候选（15 条，LaTeX + 页码/chunk/source_text）</td></tr>
 <tr><td><code>GET/POST/DELETE /api/arxiv/watchlist</code> / <code>POST /api/arxiv/watchlist/refresh</code></td><td>关注列表、添加/删除、到期或强制刷新</td></tr>
 <tr><td><code>POST /api/writing/outline</code> / <code>/translate</code> / <code>/api/visualize/csv</code></td><td>论文框架、整段学术翻译、图表与图注</td></tr>
+</tbody>
 </table>
 
 <h2>6.3　测试与交付前检查</h2>
@@ -78,8 +86,8 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 
 <ul>
 <li><b>官方测试件：</b>已取得 arXiv v1/v7 原版与 udlbook 官方 release 的 541 页 <code>UnderstandingDeepLearning_02_09_26_C.pdf</code>（2410 块）；官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 v1 的 150dpi 无文本层替代件验证 OCR。</li>
-<li><b>模块一：</b>上传入口的自动版本去重提示、批量上传与作者/机构结构化尚未完成；公式候选为确定性文本抽取，复杂分式/上下标仍需对照页图；标题树在无书签 PDF 上偏稀疏。</li>
-<li><b>模块二：</b>115 题仅覆盖 3 篇旧语料，未覆盖新增 17 份 PDF 的跨论文问答；门控准确率比全云端低 4.3pp，95% CI 覆盖 0。</li>
+<li><b>模块一：</b>D13 已接入上传入口同源版本提醒与差异/选择，但仅识别 arXiv id 或完整标题；批量上传、作者/机构结构化尚未完成。公式候选为确定性文本抽取，复杂分式/上下标仍需对照页图；标题树在无书签 PDF 上偏稀疏。</li>
+<li><b>模块二：</b>115 题仅覆盖 3 篇旧语料；D13 另补 17 题跨论文小样本（给定目标论文路由），其 gated 准确率 64.7%、出现 6 个 false accept，不能替代大规模评测；原门控比全云端低 4.3pp，95% CI 覆盖 0。</li>
 <li><b>模块三：</b>双语为 chunk 级而非句级；引用标记匹配可能漏跨 chunk、表格与特殊排版；公式候选/KaTeX 已接入，但 OCR 文本丢失的上下标与分式不能全部还原。</li>
 <li><b>模块四：</b>关注列表与到期刷新已接入（后台线程或 CLI）；尚未实现多用户反馈、GitHub 代码优先级推荐；F1/F2/F28 latest 为空；本机实时 arXiv 刷新遇到 429，已保留缓存的候选。</li>
 <li><b>模块五：</b>引用图只覆盖 20 篇语料内部；Future Work 0 组达到自动解决阈值；主题社区名称是 group 启发式，不是人工主题标注。</li>
@@ -90,9 +98,10 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <h2>7.2　后续计划</h2>
 
 <ul>
-<li><b>D12：</b>2026-12-16 已覆盖部署并验证在线演示，并完成公式/关注列表/缓存/压测；2026-12-17 用户提交 9 段配音后，已按实际语速重剪为 <b>5:38.38</b> 最终视频（1920×1080 / 25 fps / H.264+AAC），102 条中文字幕已烧录并合入原声。余下为用户上传网盘/公开视频与平台提交。</li>
-<li><b>可选代码补强：</b>上传自动去重与批量上传、Graphviz/雷达图/多系列图表、多 worker 并发；官方 img 扫描原文件公开后可替换当前替代件。</li>
-<li><b>最终门禁：</b>关闭检查报告中的 PENDING，运行 <code>check_delivery.py --final --run-tests --report</code>，确认仓库、文档、视频与提交表单四项一致。</li>
+<li><b>D12 已完成：</b>2026-12-16 覆盖部署并验证在线演示，完成公式/关注列表/缓存/压测；2026-12-17 用户提交 9 段配音后，按实际语速重剪为 <b>5:38.38</b> 最终视频（1920×1080 / 25 fps / H.264+AAC），102 条中文字幕已烧录并入原声。</li>
+<li><b>D13 已完成：</b>上传版本同源提醒、独立跨论文 17 题评测、18 考察点三档自评与答辩包；全量 238 项测试；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>。D13 代码在 GitHub main，线上仍为 D12，重新部署待确认。</li>
+<li><b>可选代码补强：</b>跨论文多源覆盖与事实链门禁、批量上传、Graphviz/雷达图/多系列图表、多 worker 并发；官方 img 扫描原文件公开后可替换当前替代件。</li>
+<li><b>最终门禁：</b>当前 <code>check_delivery.py --final --run-tests --report</code> 为 PASS=67 / WARN=1 / FAIL=0 / PENDING=0（WARN 为官方 img 原文件未公开）。仍需用户上传网盘、提交 Step 3 并保存回执。</li>
 </ul>
 
 </section>
@@ -112,7 +121,10 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。<code>scripts/check_delivery.py</code> 的“交付覆盖：已覆盖”只表示有功能入口或验证证据，<b>不等于全部完整实现</b>。按实现完整度三档自评：<b>完整实现 7 项、部分实现 11 项、整项未实现 0 项</b>；未实现的子能力另见 <code>docs/考察点三档自评.md</code>。官方 img 原文件未公开，仍以 150dpi 替代件验证并保留 WARN。</p>
 
 <table class="appendix">
+<thead>
 <tr><th style="width:22%">考察点</th><th style="width:6%">权重</th><th style="width:10%">实现完整度</th><th>依据 / 边界（缺口）</th></tr>
+</thead>
+<tbody>
 <tr><td>Agent / 工作流编排</td><td class="num">9%</td><td>完整实现</td><td>Function Calling 多轮、规则回退、22 个工具、Task Plan/轨迹可视化；真实短问答 3 工具/2 citations/0 errors。单任务 Agent，非多 Agent 并行。</td></tr>
 <tr><td>抗幻觉 RAG 与源头溯源</td><td class="num">8%</td><td>完整实现</td><td>行级 bbox/页码锚点、证据校验、115 题评测、Dense+RRF；115 题仅覆盖 3 篇旧语料，门控 85.2% 仍低于全云端 89.6%。</td></tr>
 <tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>部分实现</td><td>OCR、表格、标题树、1403 References、公式候选/KaTeX、541 页官方原书与 v1/v7 原版；表格跨页/合并单元格、复杂公式仍有限；官方 img 原文件未公开，用 150dpi 替代件。</td></tr>
@@ -130,10 +142,11 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>部分实现</td><td>标题树、页图高亮、双语滚动、引用双向跳转、公式候选；双语为 chunk 级，References 为启发式，复杂版式仍靠页图。</td></tr>
 <tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>完整实现</td><td>Agent SSE、Task Plan/工具轨迹/Guardrails/证据卡；展示可验证任务轨迹，不声称展示模型内部思维链。</td></tr>
 <tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>部分实现</td><td>综述、问答、图谱、Future Work、协作写作服务科研调研；仅 20 篇语料；D13 补 17 题独立跨论文小样本诊断（给定目标论文路由），无第三方生产率收益数据。</td></tr>
-<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分实现</td><td>Apache-2.0、公开仓库、README、28 页技术文档、12 页作品介绍、在线演示、B 站最终视频 5:38.38；仍无外部用户/贡献/采用数据。</td></tr>
+<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分实现</td><td>Apache-2.0、公开仓库、README、22 页技术文档、8 页作品介绍、在线演示、B 站最终视频 5:38.38；仍无外部用户/贡献/采用数据。</td></tr>
+</tbody>
 </table>
 
-<p><b>未实现 / 待补的典型子项：</b>上传入口 v1/v7 自动同源去重提醒（P1-1，当前仅在语料层归并）、独立跨论文评测集（P2-1）、Future Work 自动“已解决”正例、整篇翻译导出保留版式 PDF、CSV 文件上传/多系列与误差棒图、OCR 长任务进度/恢复增强等。它们不改变“18 项都有入口或证据”的事实，但必须如实说明，不写入“全部完整实现”。</p>
+<p><b>仍未实现 / 待补的子项：</b>官方 img 真件（原文件未公开，使用同版替代件）、完整跨论文对比评测集（D13 已有 17 题小样本）、Future Work 自动“已解决”正例、整篇翻译导出保留版式 PDF、CSV 文件上传/多系列与误差棒图、OCR 长任务进度/恢复增强等。D13 已把“上传入口 v1/v7 自动同源去重提醒、差异摘要与保留/替换/取消选择”和“独立跨论文小样本评测”补齐为已有入口与可复算结果；它们不再属于未实现子项，但边界仍写在上表与 <code>docs/考察点三档自评.md</code>。</p>
 
 </section>
 

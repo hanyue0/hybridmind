@@ -7,7 +7,7 @@
 
 > **国赛版（2026-12-15，D1–D11 文档定稿，代码 D1–D10）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**22 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**；D10 新增 **论文框架、学术翻译与 CSV→Matplotlib + Figure Caption 工作台**（`/writing`）。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > **D12 更新（2026-12-16）**：公式候选抽取 + 离线 KaTeX、arXiv 关注列表/到期自动刷新、论文精读 LRU 缓存、20/32 并发压测 0 错误；**221** 项单元测试。
-> **D13 更新（2026-12-17）**：**238** 项单元测试；上传入口 v1/v7 同源版本冲突提醒（差异摘要 + 保留两版/用新版替换/取消，内置原件不覆盖）；独立跨论文评测 17 题（local 64.7% / cloud 94.1% / gated 64.7%，门禁 false accept 已披露）；18 考察点三档自评（完整 7 / 部分 11 / 整项未实现 0）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>。
+> **D13 更新（2026-12-17）**：**238** 项单元测试；上传入口 v1/v7 同源版本冲突提醒（差异摘要 + 保留两版/用新版替换/取消，内置原件不覆盖）；独立跨论文评测 17 题（local 64.7% / cloud 94.1% / gated 64.7%，门禁 false accept 已披露）；18 考察点三档自评（完整 7 / 部分 11 / 整项未实现 0）；技术文档与作品介绍紧凑重排为 **22 / 8 页**（v1.4）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -27,8 +27,8 @@
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署 D12 功能版（`master@d48a20f`）并验证：公式 15 / 关注列表 2 / scheduler 运行（Space 原地址不变） |
-| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证，D13 增补三档自评/上传去重/跨论文评测（v1.3），28 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
-| 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
+| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证，D13 增补三档自评/上传去重/跨论文评测并紧凑重排（v1.4），22 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
+| 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | 重写并紧凑重排，8 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
 | 演示视频 | `国赛/视频/HybridMind_国赛演示视频_最终版.mp4`（交付工作区，不入 Git）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/> | **最终版已生成：5:38.38、1920×1080、25 fps、H.264 + AAC、约 27.2 MiB**；用户录制的 9 段配音已合入，102 条字幕已烧录，音频与字幕同名源文件在 `国赛/视频/`；旧 5:04 省赛视频留档于 `docs/HybridMind_演示视频_最终版.mp4` |
 | 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | 最新 `--final --run-tests --report`：**PASS=67 / WARN=1 / FAIL=0 / PENDING=0**；唯一 WARN 是官方 img 原文件未公开（同版替代件） |
 | 代码仓库 | 本仓库 | **238** 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21 + D12 34 + D13 17） |

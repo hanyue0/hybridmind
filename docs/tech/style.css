@@ -21,11 +21,18 @@ h1, h2, h3, h4 {
 
 h1 {
   font-size: 17pt;
-  margin: 0 0 10pt;
+  margin: 16pt 0 10pt;
   padding-bottom: 6pt;
   border-bottom: 2pt solid #0b3a67;
-  page-break-before: always;
+  page-break-before: auto;
   page-break-after: avoid;
+}
+
+/* Only front matter keeps hard page boundaries; body flows continuously so
+   chapter endings do not leave half-empty pages. */
+.toc-section {
+  page-break-before: always;
+  page-break-after: always;
 }
 
 h2 {
@@ -66,18 +73,24 @@ pre {
   padding: 8pt 10pt;
   margin: 8pt 0;
   white-space: pre-wrap;
-  page-break-inside: avoid;
+  page-break-inside: auto;
 }
+
+.arch-row { page-break-inside: avoid; }
 
 table {
   width: 100%;
   border-collapse: collapse;
   font-size: 9pt;
   margin: 8pt 0 10pt;
-  page-break-inside: avoid;
+  page-break-inside: auto;
 }
 
-/* 附录 A 的 18 行三档表：压缩到一页，避免把参考文献挤到第 28 页。 */
+/* Let long tables flow instead of jumping to a new page and leaving half a
+   page blank; keep individual rows intact. */
+tr { page-break-inside: avoid; }
+
+/* 附录 A 的 18 行三档表：压缩到一页。 */
 table.appendix {
   font-size: 8.1pt;
   line-height: 1.45;
@@ -102,7 +115,8 @@ td {
 }
 
 td.num { text-align: center; }
-tr:nth-child(even) td { background: #fafbfc; }
+thead { display: table-header-group; }
+tbody tr:nth-child(odd) td { background: #fafbfc; }
 
 .caption {
   font-family: "Microsoft YaHei", sans-serif;
@@ -162,16 +176,16 @@ figure img { width: 100%; display: block; }
 .keywords { margin-top: 10pt; font-size: 10pt; }
 .keywords b { font-family: "Microsoft YaHei", sans-serif; }
 
-.toc { font-size: 10pt; line-height: 2.05; }
+.toc { font-size: 8.4pt; line-height: 1.5; }
 .toc-row { display: flex; align-items: baseline; }
-.toc-row.toc-l1 { font-family: "Microsoft YaHei", sans-serif; font-weight: bold; margin-top: 7pt; color: #0b3a67; }
+.toc-row.toc-l1 { font-family: "Microsoft YaHei", sans-serif; font-weight: bold; margin-top: 2.5pt; color: #0b3a67; }
 .toc-row.toc-l2 { padding-left: 2em; color: #2b2b2b; }
 .toc-title { white-space: nowrap; }
 .toc-dots { flex: 1; border-bottom: 1px dotted #9aa7b5; margin: 0 6pt 3pt; }
 .toc-page { font-family: "Times New Roman", "SimSun", serif; min-width: 2.2em; text-align: right; }
 
-.refs { font-size: 9pt; line-height: 1.7; }
-.refs li { margin-bottom: 5pt; }
+.refs { font-size: 8.7pt; line-height: 1.58; }
+.refs li { margin-bottom: 4pt; }
 
 /* ---------- 架构图（纯 CSS，打印为矢量，不糊） ---------- */
 .arch {
@@ -179,7 +193,7 @@ figure img { width: 100%; display: block; }
   padding: 10pt 8pt;
   background: #f7f9fc;
   border: 0.6pt solid #cfd8e3;
-  page-break-inside: avoid;
+  page-break-inside: auto;
 }
 .arch-row { display: flex; gap: 6pt; margin-bottom: 6pt; justify-content: center; }
 .arch-row:last-child { margin-bottom: 0; }

@@ -104,10 +104,14 @@ python scripts/build_embedding_cache.py
 <h2>3.3 评测与落地</h2>
 
 <table>
+<thead>
 <tr><th>策略</th><th>准确率</th><th>证据召回</th><th>误拒率</th><th>云端占比</th><th>千次成本</th></tr>
+</thead>
+<tbody>
 <tr><td>全本地 1.5B</td><td>71.3%</td><td>69.3%</td><td>14.9%</td><td>0%</td><td>¥0.00</td></tr>
 <tr><td>全云端 DeepSeek</td><td>89.6%</td><td>93.1%</td><td>6.9%</td><td>100%</td><td>¥1.65</td></tr>
 <tr><td>证据门控路由</td><td>85.2%</td><td>89.1%</td><td>1.0%</td><td>28.7%</td><td>¥0.43</td></tr>
+</tbody>
 </table>
 
 <p class="lead">101 道可答题检索消融：hybrid chunk hit@5 <b>0.950</b>、page hit@5 <b>98.0%</b>；项目有 <b>238</b> 项单元测试（D13 新增 17 项）。多模态与长文档落地：RapidOCR 处理 15 页无文本层扫描件（74 块 / 31,302 字符）；541 页原书解析 2410 块并提取 181 条书签。</p>

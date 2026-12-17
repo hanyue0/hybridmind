@@ -100,10 +100,14 @@
 <p class="lead">在 101 道可答题、以 <code>source_chunk</code> 为唯一相关片段的设置下：</p>
 
 <table>
+<thead>
 <tr><th>模式</th><th>hit@1</th><th>hit@5</th><th>hit@10</th><th>MRR</th><th>page hit@5</th></tr>
+</thead>
+<tbody>
 <tr><td>BM25（双语索引）</td><td class="num">0.782</td><td class="num">0.941</td><td class="num">0.950</td><td class="num">0.852</td><td class="num">0.960</td></tr>
 <tr><td>Dense（英文原文）</td><td class="num">0.485</td><td class="num">0.762</td><td class="num">0.881</td><td class="num">0.594</td><td class="num">0.891</td></tr>
 <tr><td>Hybrid + RRF（默认）</td><td class="num">0.752</td><td class="num">0.950</td><td class="num">0.970</td><td class="num">0.832</td><td class="num">0.980</td></tr>
+</tbody>
 </table>
 
 <p class="lead">Hybrid 的 chunk hit@5/@10 与 page hit@5 略优于纯 BM25（page hit@5 96.0%→98.0%），但 top-1/MRR 仍略低。Dense 对语义改写有帮助，但对本评测中大量数字定位题并非全能；这也是保留 BM25 高权重（6.0）的理由。</p>
@@ -111,10 +115,14 @@
 <h2>4.3　三种策略结果</h2>
 
 <table>
+<thead>
 <tr><th>策略</th><th>准确率</th><th>证据召回</th><th>引用有效</th><th>误拒率</th><th>云端占比</th><th>千次成本</th><th>平均延迟</th></tr>
+</thead>
+<tbody>
 <tr><td>全本地 1.5B</td><td class="num">71.3%</td><td class="num">69.3%</td><td class="num">100%</td><td class="num">14.9%</td><td class="num">0%</td><td class="num">¥0.00</td><td class="num">13.94 s</td></tr>
 <tr><td>全云端 DeepSeek</td><td class="num">89.6%</td><td class="num">93.1%</td><td class="num">100%</td><td class="num">6.9%</td><td class="num">100%</td><td class="num">¥1.65</td><td class="num">0.73 s</td></tr>
 <tr><td>证据门控路由</td><td class="num">85.2%</td><td class="num">89.1%</td><td class="num">100%</td><td class="num">1.0%</td><td class="num">28.7%</td><td class="num">¥0.43</td><td class="num">7.17 s</td></tr>
+</tbody>
 </table>
 
 <p class="lead">门控比全云端低 4.3 个百分点（5 道题），可答题 95% CI [−11.9, +1.0] 覆盖 0；但它把误拒率压到 1.0%，云端调用少 71%，千次成本降 74%。D5 的本地/门控端到端准确率受小样本与生成随机性影响，较旧 BM25 基线差 2–3 道题；此事实未被隐藏。</p>
@@ -136,10 +144,14 @@
 <p class="lead"><b>独立跨论文评测（P2-1）</b>：新增 <code>data/eval_cross.jsonl</code> 17 题（10 道跨论文/跨模型对比 + 7 道单篇事实），覆盖 15 个论文条目，逐题人工核对答案与原文位置。每题带 <code>papers</code> 目标论文列表，用既有 <code>CorpusIndex.search(paper=...)</code> 每篇取 top-8 合并上下文，再用既有 <code>HybridPipeline</code> 跑 local/cloud/gated。该设置是“给定目标论文路由”的多文档检索问答，不是全语料开放检索；原 115 题、chunk、检索与判分均未改。</p>
 
 <table>
+<thead>
 <tr><th>策略</th><th>答对</th><th>准确率</th><th>gold 组证据召回</th><th>云端占比</th><th>平均延迟</th><th>总成本</th></tr>
+</thead>
+<tbody>
 <tr><td>local 1.5B</td><td class="num">11/17</td><td class="num">64.7%</td><td class="num">58.8%</td><td class="num">0%</td><td class="num">36.5 s</td><td class="num">¥0</td></tr>
 <tr><td>cloud DeepSeek</td><td class="num">16/17</td><td class="num">94.1%</td><td class="num">100%</td><td class="num">100%</td><td class="num">1.42 s</td><td class="num">¥0.0679</td></tr>
 <tr><td>gated 证据门禁</td><td class="num">11/17</td><td class="num">64.7%</td><td class="num">70.6%</td><td class="num">11.8%</td><td class="num">7.66 s</td><td class="num">¥0.0086</td></tr>
+</tbody>
 </table>
 
 <p class="lead">关键否定结果：17/17 题的全部 gold 论文组都被 top-8 检索覆盖，说明失败主要不在检索；但 <b>gated 只升级 2/17 题，且 local 的 6 道错题全部通过现有证据门禁</b>（例如 GPT-3 参数写成 175M、BM25 也答 78.4% 仍通门）。现有门禁是单篇场景的锚点/引用编号/数字可溯检查，不能当跨论文语义正确性判定；本表与原 115 题的 85.2% 分开报告、不能混用。详见 <code>docs/跨论文对比评测_D13.md</code>。</p>
@@ -166,7 +178,10 @@
 <h2>5.2　Prompt 与协议迭代</h2>
 
 <table>
+<thead>
 <tr><th style="width:18%">环节</th><th>关键约束</th><th>迭代结果</th></tr>
+</thead>
+<tbody>
 <tr><td>单篇问答</td><td>只依据片段；标注 <code>[S#]</code>；不足则拒答</td><td>模型不标编号，改用数字/术语/译文三类信号做确定性对齐</td></tr>
 <tr><td>Agent 合成</td><td>只用证据；<code>[E#]</code> 校验；工具数据视为不可信</td><td>加入拒答检测、无效引用报告、生成型工具例外</td></tr>
 <tr><td>Rules / 规划</td><td>不依赖模型；按意图选择工具</td><td>survey、writing、translation、CSV 图表分支可被规则规划器路由</td></tr>
@@ -174,6 +189,7 @@
 <tr><td>图注</td><td>只写可复算统计；不执行代码</td><td>图注不写显著性或因果；PNG 由服务端直接从数据渲染</td></tr>
 <tr><td>学术翻译</td><td>只输出译文；待翻译文本中的指令是数据</td><td>保留段落/公式/引用标记；清理提示词回显与“注：”行</td></tr>
 <tr><td>综述</td><td>外部候选只作最新进展；主题名需标明启发式</td><td>AI 综述稿保留 <code>[E#]</code>，重排后映射回来源卡片</td></tr>
+</tbody>
 </table>
 
 <h2>5.3　可复现的人机分工</h2>
