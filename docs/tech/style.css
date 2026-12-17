@@ -77,6 +77,14 @@ table {
   page-break-inside: avoid;
 }
 
+/* 附录 A 的 18 行三档表：压缩到一页，避免把参考文献挤到第 28 页。 */
+table.appendix {
+  font-size: 8.1pt;
+  line-height: 1.45;
+}
+table.appendix td { padding: 2.6pt 4pt; }
+table.appendix th { padding: 3pt 4pt; }
+
 th {
   background: #e8eef5;
   color: #0b3a67;

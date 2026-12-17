@@ -47,8 +47,9 @@ class Check:
 class Coverage:
     name: str
     weight: str
-    status: str  # 已覆盖 / 部分 / 待补
+    status: str  # 交付覆盖状态：已覆盖=有入口或验证证据，不等同于完整实现
     detail: str
+    level: str = "完整实现"  # 实现完整度三档：完整实现 / 部分实现 / 未实现（自评）
 
 
 CHECKS: List[Check] = []
@@ -59,8 +60,8 @@ def add(section: str, name: str, status: str, detail: str) -> None:
     CHECKS.append(Check(section, name, status, detail))
 
 
-def cover(name: str, weight: str, status: str, detail: str) -> None:
-    COVERAGE.append(Coverage(name, weight, status, detail))
+def cover(name: str, weight: str, status: str, detail: str, level: str = "完整实现") -> None:
+    COVERAGE.append(Coverage(name, weight, status, detail, level))
 
 
 def read_text(path: Path) -> str:
@@ -374,7 +375,7 @@ def _module_checks(tests_ran: bool) -> None:
         "M3": ("标题树侧栏、双语对照、引用↔References 双向跳转、划词翻译已做；页图保留原始双栏/公式版式", "已覆盖"),
         "M4": ("arXiv 检索/推荐/下钻下载、缓存追踪、引用含金量、GitHub 复现检查、关注列表/到期自动刷新已做", "已覆盖"),
         "M5": ("引用图、PageRank、Future Work 去重、自动综述与时间线已做", "已覆盖"),
-        "M6": ("TikZ/Mermaid/Matplotlib+Caption、论文框架、学术翻译与 CSV 图表已做；公式渲染仍待补", "已覆盖"),
+        "M6": ("Matplotlib+Caption、论文框架、学术翻译、CSV 图表与公式候选离线 KaTeX 已接入；图表类型与翻译版式仍有边界", "已覆盖"),
     }
     for code, (detail, status) in matrix.items():
         check_status = "PASS" if status == "已覆盖" else "PENDING"
@@ -388,22 +389,23 @@ def _module_checks(tests_ran: bool) -> None:
         "7%",
         "已覆盖",
         "RapidOCR、表格、标题树、References、公式候选/KaTeX、541 页原书（官方 release）与 v1/v7 原版已验证；官方 img 原文件未公开，150dpi 同版无文本层替代件通过 OCR 验证。",
+        level="部分实现",
     )
     cover("Function Calling 与工具集成", "6%", "已覆盖", "18→22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer。")
     cover("Prompt 与 Guardrails", "5%", "已覆盖", "注入/越狱/密钥阻断，[E#] 引用校验，外部候选边界提示。")
-    cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述、D9 阅读联动。")
-    cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索。")
-    cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台。")
+    cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述、D9 阅读联动；0 组自动已解决，阈值在 20 篇小语料上校准。", level="部分实现")
+    cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索；上传入口版本去重提醒待补，混合检索 top-1/MRR 仍低于纯 BM25。", level="部分实现")
+    cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台；翻译 6000 字上限、CSV 仅粘贴单数值列。", level="部分实现")
     cover("代码质量与全栈架构", "4%", "已覆盖", "221 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
-    cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 三次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证）。")
-    cover("渲染性能与内存优化", "3%", "已覆盖", "20 篇语料 + 按文件签名 LRU 缓存；20 并发 80/80 p95 359.72 ms，32 并发 80/80 p95 697.51 ms，峰值 Working Set 178.8 MiB（见 性能验证_D12.md）。")
-    cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环。")
+    cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 三次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证），无 CI/CD。", level="部分实现")
+    cover("渲染性能与内存优化", "3%", "已覆盖", "20 篇语料 + 按文件签名 LRU 缓存；20 并发 80/80 p95 359.72 ms，32 并发 80/80 p95 697.51 ms，峰值 Working Set 178.8 MiB（见 性能验证_D12.md）；仅单进程/暖缓存/CPU-only。", level="部分实现")
+    cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环；未做正式外部科研用户研究。", level="部分实现")
     cover("功能闭环与测试用例通过率", "5%", "已覆盖", "221 项单测全绿；M6 已闭环；公式解析与官方测试件兼容验证完成（img 为同版替代件）。")
-    cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色科研界面。")
-    cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动、引用双向跳转与公式候选面板已接入；双栏/公式原版式仍由页图保留。")
+    cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色科研界面；图表类型有限，未做正式可用性/无障碍审查。", level="部分实现")
+    cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动、引用双向跳转与公式候选面板已接入；双栏/公式原版式仍由页图保留，双语为 chunk 级。", level="部分实现")
     cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
-    cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研。")
-    cover("开源潜力与推广前景", "5%", "已覆盖", "公开仓库、README、27 页技术文档、12 页作品介绍与在线演示已验证；国赛最终视频 5:38.38 / 1920×1080 已生成，用户 9 段配音与 102 条中文字幕已合入。")
+    cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研；语料仅 20 篇，跨论文独立评测待补。", level="部分实现")
+    cover("开源潜力与推广前景", "5%", "已覆盖", "公开仓库、README、27 页技术文档、12 页作品介绍与在线演示已验证；国赛最终视频 5:38.38 / 1920×1080 已生成，用户 9 段配音与 102 条中文字幕已合入；仍无外部用户采用数据。", level="部分实现")
 
 
 def _docs_checks() -> None:
@@ -786,12 +788,18 @@ def _final_checks(final: bool) -> None:
     if uncovered:
         add(
             "最终提交门禁",
-            "18 个考察点全部覆盖",
+            "18 个考察点交付覆盖（有入口/证据）",
             "FAIL",
             "仍未覆盖：" + "；".join(f"{row.name}（{row.status}）" for row in uncovered),
         )
     else:
-        add("最终提交门禁", "18 个考察点全部覆盖", "PASS", "18 个考察点均为已覆盖。")
+        levels = {name: sum(1 for row in COVERAGE if row.level == name) for name in ("完整实现", "部分实现", "未实现")}
+        add(
+            "最终提交门禁",
+            "18 个考察点交付覆盖（有入口/证据）",
+            "PASS",
+            f"18 个考察点均有入口/证据；自评完整度：完整实现 {levels['完整实现']}、部分实现 {levels['部分实现']}、未实现 {levels['未实现']}（整项）；边界见 docs/考察点三档自评.md。",
+        )
 
     for item in CHECKS:
         if item.status == "PENDING":
@@ -818,11 +826,19 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
         "",
         "## 官方 18 个考察点自检",
         "",
-        "| 考察点 | 权重 | 当前状态 | 依据 / 缺口 |",
-        "| --- | --- | --- | --- |",
+        "> “交付覆盖：已覆盖”只表示有功能入口或验证证据，**不等于全部完整实现**。实现完整度按三档自评：完整实现 / 部分实现 / 未实现（整项）；未实现子项见 `docs/考察点三档自评.md`。",
+        "",
+        "| 考察点 | 权重 | 交付覆盖 | 实现完整度 | 依据 / 缺口 |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for row in COVERAGE:
-        lines.append(f"| {row.name} | {row.weight} | {row.status} | {row.detail} |")
+        lines.append(f"| {row.name} | {row.weight} | {row.status} | {row.level} | {row.detail} |")
+    level_counts = {name: sum(1 for row in COVERAGE if row.level == name) for name in ("完整实现", "部分实现", "未实现")}
+    lines += [
+        "",
+        f"> 三档统计：完整实现 {level_counts['完整实现']} 项 / 部分实现 {level_counts['部分实现']} 项 / 整项未实现 {level_counts['未实现']} 项。",
+        "> 口径来源：`docs/考察点三档自评.md`、`scripts/check_delivery.py`。",
+    ]
     lines += ["", "## 数据与功能检查", ""]
     section = ""
     for item in CHECKS:
@@ -888,7 +904,8 @@ def main() -> int:
     for item in pending:
         print(f"[PENDING] {item.section} / {item.name}：{item.detail}")
     uncovered = [row for row in COVERAGE if row.status != "已覆盖"]
-    print("18 个考察点未完全覆盖：")
+    if uncovered:
+        print("18 个考察点中无入口/证据的项：")
     for row in uncovered:
         print(f"  - {row.name}（{row.weight}）：{row.status} — {row.detail}")
     if args.report:

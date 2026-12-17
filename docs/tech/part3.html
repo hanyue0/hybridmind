@@ -38,7 +38,7 @@
 
 <p class="lead">项目共有 <b>221</b> 项单元测试，覆盖旧版算术问答、论文 QA、D1–D12 的检索/解析/图谱/arXiv/阅读/写作/翻译/CSV 图表、公式候选、关注列表与接口参数校验。除单测外，交付前检查脚本还会核对：20 篇语料与 70+ 张图数据是否一致、工具数是否为 22、文档是否同步 221 项测试、Git 跟踪文件中是否含密钥/PDF/模型权重、JS 语法与 Python 编译是否通过、README/技术文档/作品介绍是否达到 D11 要求。</p>
 
-<p class="lead">2026-12-16 D12 功能与部署验证后，公式 11 项与关注列表 23 项测试并入全量，221 项通过；最终门禁 <code>--final --run-tests</code> 为 <b>PASS=67 / WARN=1 / FAIL=0 / PENDING=0</b>，18 个考察点全部覆盖。唯一 WARN 是官方测试件兼容性：541 页原书与 v1/v7 为原版，官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，使用同版 150dpi 无文本层替代件。</p>
+<p class="lead">2026-12-16 D12 功能与部署验证后，公式 11 项与关注列表 23 项测试并入全量，221 项通过；最终门禁 <code>--final --run-tests</code> 为 <b>PASS=67 / WARN=1 / FAIL=0 / PENDING=0</b>，18 个考察点均有入口/证据；实现完整度三档为完整 7 / 部分 11 / 未实现 0（整项）。唯一 WARN 是官方测试件兼容性：541 页原书与 v1/v7 为原版，官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，使用同版 150dpi 无文本层替代件。</p>
 
 <h2>6.4　运行与部署</h2>
 
@@ -107,29 +107,31 @@ python -m app.eval.run_eval_rag --mode gated --router rule</pre>
 <section>
 <h1>附录 A　18 个考察点自检</h1>
 
-<p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。状态来自 <code>scripts/check_delivery.py</code> 的阶段检查；18 个考察点均为“已覆盖”，但官方 img 原文件未公开（用同版替代件）仍作为 WARN 保留，不冒充完整官方原件。</p>
+<p class="lead">按官方 4.2 评分表（5+3+3+2+3+2）整理。<code>scripts/check_delivery.py</code> 的“交付覆盖：已覆盖”只表示有功能入口或验证证据，<b>不等于全部完整实现</b>。按实现完整度三档自评：<b>完整实现 7 项、部分实现 11 项、整项未实现 0 项</b>；未实现的子能力另见 <code>docs/考察点三档自评.md</code>。官方 img 原文件未公开，仍以 150dpi 替代件验证并保留 WARN。</p>
 
-<table>
-<tr><th style="width:30%">考察点</th><th style="width:10%">权重</th><th style="width:14%">自检</th><th>依据 / 缺口</th></tr>
-<tr><td>Agent / 工作流编排</td><td class="num">9%</td><td>已覆盖</td><td>Function Calling 多轮、规则回退、22 个工具、Task Plan 可视化</td></tr>
-<tr><td>抗幻觉 RAG 与源头溯源</td><td class="num">8%</td><td>已覆盖</td><td>行级 bbox / 页码锚点、证据校验、115 题评测、Dense+RRF</td></tr>
-<tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>已覆盖</td><td>OCR、表格、标题树、References、公式候选/KaTeX、541 页原书（2410 块）与 v1/v7 原版；官方 img 原文件未公开，用 150dpi 替代件</td></tr>
-<tr><td>Function Calling 与工具集成</td><td class="num">6%</td><td>已覆盖</td><td>22 个工具，含 arXiv、GitHub、CSV、Future Work、survey、writer</td></tr>
-<tr><td>Prompt 与 Guardrails</td><td class="num">5%</td><td>已覆盖</td><td>注入/越狱/密钥阻断，<code>[E#]</code> 校验，外部候选边界提示</td></tr>
-<tr><td>图算法与 Future Work 创新</td><td class="num">10%</td><td>已覆盖</td><td>PageRank/中心性、含金量、34 组语义聚类、自动综述、阅读联动</td></tr>
-<tr><td>技术方案与 RAG 创新</td><td class="num">8%</td><td>已覆盖</td><td>版本差异、GitHub 复现检查、混合检索、确定性锚点</td></tr>
-<tr><td>科研交互模式创新</td><td class="num">7%</td><td>已覆盖</td><td>标题树/双语/引用跳转；D10 论文框架、学术翻译、CSV 图表工作台</td></tr>
-<tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>已覆盖</td><td>221 项单测（公式 11 + 关注列表 23）、模块化工具注册、零依赖前端、编译与 JS 语法检查</td></tr>
-<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>已覆盖</td><td>ModelScope 两次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env/完整 Git 历史；本地 Docker daemon 不可用</td></tr>
-<tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>已覆盖</td><td>20 篇语料 + LRU 缓存；20/32 并发 0 错误，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（性能验证_D12）</td></tr>
-<tr><td>真实科研痛点契合度</td><td class="num">5%</td><td>已覆盖</td><td>精读、图谱、Future Work、综述、论文框架、翻译、图表闭环</td></tr>
-<tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>已覆盖</td><td>221 项单测全绿；M6 已闭环；公式/关注列表/缓存压测已接入；官方 img 为 150dpi 替代件</td></tr>
-<tr><td>学术界面设计与可视化</td><td class="num">4%</td><td>已覆盖</td><td>首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一界面</td></tr>
-<tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>已覆盖</td><td>标题树、页图高亮、双语滚动、引用双向跳转、公式候选页签</td></tr>
-<tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>已覆盖</td><td>Agent SSE、Task Plan / 工具轨迹 / Guardrails 面板</td></tr>
-<tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>已覆盖</td><td>综述、查询、图谱、Future Work、协作写作服务科研</td></tr>
-<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>已覆盖</td><td>公开仓库、README、27 页技术文档、在线演示已验证；国赛最终视频 5:38.38 / 1920×1080 已生成，用户 9 段配音与 102 条字幕已合入</td></tr>
+<table class="appendix">
+<tr><th style="width:22%">考察点</th><th style="width:6%">权重</th><th style="width:10%">实现完整度</th><th>依据 / 边界（缺口）</th></tr>
+<tr><td>Agent / 工作流编排</td><td class="num">9%</td><td>完整实现</td><td>Function Calling 多轮、规则回退、22 个工具、Task Plan/轨迹可视化；真实短问答 3 工具/2 citations/0 errors。单任务 Agent，非多 Agent 并行。</td></tr>
+<tr><td>抗幻觉 RAG 与源头溯源</td><td class="num">8%</td><td>完整实现</td><td>行级 bbox/页码锚点、证据校验、115 题评测、Dense+RRF；115 题仅覆盖 3 篇旧语料，门控 85.2% 仍低于全云端 89.6%。</td></tr>
+<tr><td>多模态与细粒度文档解析</td><td class="num">7%</td><td>部分实现</td><td>OCR、表格、标题树、1403 References、公式候选/KaTeX、541 页官方原书与 v1/v7 原版；表格跨页/合并单元格、复杂公式仍有限；官方 img 原文件未公开，用 150dpi 替代件。</td></tr>
+<tr><td>Function Calling 与工具集成</td><td class="num">6%</td><td>完整实现</td><td>22 个工具，含论文检索、版本比较、引用图、Future Work、arXiv、GitHub、CSV、survey、writer。外网工具依赖网络，演示优先缓存。</td></tr>
+<tr><td>Prompt 与 Guardrails</td><td class="num">5%</td><td>完整实现</td><td>注入/越狱/密钥阻断、<code>[E#]</code> 引用校验、外部候选边界提示；规则/提示层防护不等同形式化安全证明。</td></tr>
+<tr><td>图算法与 Future Work 创新</td><td class="num">10%</td><td>部分实现</td><td>PageRank/中心性、引用含金量、34 组语义聚类、自动综述、阅读联动；当前 0 组自动已解决，0.62 阈值在 20 篇小语料上校准。</td></tr>
+<tr><td>技术方案与 RAG 创新</td><td class="num">8%</td><td>部分实现</td><td>v1/v7 语义归并、<code>compare_versions</code>、GitHub 复现检查、混合检索；上传入口自动版本提醒待补；混合检索 top-1 0.752/MRR 0.832 仍低于纯 BM25 的 0.782/0.852。</td></tr>
+<tr><td>科研交互模式创新</td><td class="num">7%</td><td>部分实现</td><td>标题树/双语/引用跳转；论文框架、学术翻译、CSV→Matplotlib 工作台；翻译 6000 字上限、CSV 仅粘贴单数值列、无保留版式 PDF。</td></tr>
+<tr><td>代码质量与全栈架构</td><td class="num">4%</td><td>完整实现</td><td>221 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。无覆盖率门槛；单进程部署。</td></tr>
+<tr><td>架构可复现性与部署</td><td class="num">3%</td><td>部分实现</td><td>Dockerfile/compose/.env 模板/完整 Git 历史；ModelScope 多次构建与覆盖部署验证；本地 Docker daemon 不可用，无 CI/CD 自动部署。</td></tr>
+<tr><td>渲染性能与内存优化</td><td class="num">3%</td><td>部分实现</td><td>按文件签名 LRU 缓存；20/32 并发各 80/80 成功，p95 359.72/697.51 ms，Working Set 峰值 178.8 MiB；仅单进程、暖缓存、CPU-only 本机。</td></tr>
+<tr><td>真实科研痛点契合度</td><td class="num">5%</td><td>部分实现</td><td>精读→证据问答→图谱→Future Work→综述→论文框架/翻译/图表闭环；尚无正式外部科研用户访谈或现场试用。</td></tr>
+<tr><td>功能闭环与测试用例通过率</td><td class="num">5%</td><td>完整实现</td><td>221 项单测全绿（公式 11 + 关注列表 23 等）；M1–M6 均可演示；最终门禁 PASS=67/WARN=1（官方 img 替代件）。</td></tr>
+<tr><td>学术界面设计与可视化</td><td class="num">4%</td><td>部分实现</td><td>首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色界面与图谱/KaTeX/图表；图表类型有限，未做正式可用性/无障碍审查。</td></tr>
+<tr><td>联动阅读与前端体验</td><td class="num">3%</td><td>部分实现</td><td>标题树、页图高亮、双语滚动、引用双向跳转、公式候选；双语为 chunk 级，References 为启发式，复杂版式仍靠页图。</td></tr>
+<tr><td>AI 思考与流式渲染</td><td class="num">3%</td><td>完整实现</td><td>Agent SSE、Task Plan/工具轨迹/Guardrails/证据卡；展示可验证任务轨迹，不声称展示模型内部思维链。</td></tr>
+<tr><td>学术赋能价值（AI4S）</td><td class="num">5%</td><td>部分实现</td><td>综述、问答、图谱、Future Work、协作写作服务科研调研；仅 20 篇语料，跨论文独立评测待补，无第三方生产率收益数据。</td></tr>
+<tr><td>开源潜力与推广前景</td><td class="num">5%</td><td>部分实现</td><td>Apache-2.0、公开仓库、README、27 页技术文档、12 页作品介绍、在线演示、B 站最终视频 5:38.38；仍无外部用户/贡献/采用数据。</td></tr>
 </table>
+
+<p><b>未实现 / 待补的典型子项：</b>上传入口 v1/v7 自动同源去重提醒（P1-1，当前仅在语料层归并）、独立跨论文评测集（P2-1）、Future Work 自动“已解决”正例、整篇翻译导出保留版式 PDF、CSV 文件上传/多系列与误差棒图、OCR 长任务进度/恢复增强等。它们不改变“18 项都有入口或证据”的事实，但必须如实说明，不写入“全部完整实现”。</p>
 
 </section>
 
