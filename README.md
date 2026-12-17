@@ -116,6 +116,7 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - **上传入口版本去重**：在 `/paper` 上传 v1/v7 等同一工作的不同版本时，先弹出版本冲突对话框，展示已有版本、摘要相似度/句子增删/章节差异与保留建议；用户选「保留两版」「用新版替换」或「取消上传」，未选择前不写论文库。内置语料原件受保护、不静默覆盖，所有写入用唯一名称；API 与前端在 `app/upload_versions.py`、`app/web/main.py`、`app/web/static/paper.js`，见 [`docs/上传版本去重_D13.md`](docs/上传版本去重_D13.md)。
 - **独立跨论文评测**：新增 `data/eval_cross.jsonl`（10 道跨论文对比 + 7 道单篇事实，覆盖 15 个论文条目），`app/eval/run_eval_cross.py` 跑 local/cloud/gated 三组，结果单列在 [`docs/跨论文对比评测_D13.md`](docs/跨论文对比评测_D13.md)。检索 gold 组覆盖 17/17；准确率 local 64.7%、cloud 94.1%、gated 64.7%；**现有门禁在跨论文任务上 6 个错误全部 false accept**，如实披露、不改变原 115 题 85.2% 口径。
 - **考察点三档自评**：18 项均有入口或证据，自评为完整实现 7 / 部分实现 11 / 整项未实现 0；`scripts/check_delivery.py` 的报告新增实现完整度列与未实现子项说明，见 [`docs/考察点三档自评.md`](docs/考察点三档自评.md)。
+- **答辩准备包（P2-2）**：`国赛/答辩/` 已生成 3/5 分钟架构讲解稿、现场演示路径与故障兜底、预问预答 30 题、Prompt 审计与 AI 协同四件文档。
 - 本轮回测：新增 `tests/test_upload_versions.py`（12）与 `tests/test_cross_eval.py`（5），全量 **238 项通过**；`node --check paper.js`、`py_compile` 通过。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。

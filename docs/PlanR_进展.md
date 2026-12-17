@@ -295,6 +295,7 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - **P1-2 三档自评**：`docs/考察点三档自评.md` 把“已覆盖”限定为“有功能入口/证据”，18 项自评为完整实现 7 / 部分实现 11 / 整项未实现 0；`scripts/check_delivery.py` 报告新增实现完整度列、三档统计与未实现子项指针；README、技术文档附录 A、作品介绍同步。此前“公式渲染仍待补”的 M6 旧描述已纠正。技术文档升至 **v1.3（D1–D13，28 页，≤30）**；作品介绍仍 12 页。
 - **P2-1 独立跨论文评测**：新增 `data/eval_cross.jsonl`（17 题：10 comparison + 7 single_fact，覆盖 15 个论文条目，27 条 gold source 全带原文 quote）、`app/eval/run_eval_cross.py`、`tests/test_cross_eval.py`(5)。三组结果单列于 `docs/跨论文对比评测_D13.md`：local 11/17=64.7%、cloud 16/17=94.1%、gated 11/17=64.7%；gold 证据检索覆盖 17/17；local 的数字/多事实错误 6 题全部通过门禁（false accept），gated 只升级 2/17。未改原 115 题、chunk、检索与判分，不混报。
 - **P1-1 上传同源版本去重**：新增 `app/upload_versions.py`、上传冲突弹窗与 API `decision=keep_both|replace|cancel`；先解析临时文件、检测同源（arXiv id 优先/标题回退），给出已有版本、推荐建议与摘要/章节差异；用户选择前不落盘。内置语料原件不可 replace，不静默覆盖；上传件写唯一名与 sidecar 元数据。`tests/test_upload_versions.py` 12 项；真实 v1 PDF 在临时目录集成验证：先冲突且无文件写入、保留两版后 `1706.03762v1` 入库、再次上传时可显式替换上传件；内置语料与真实 uploads 目录未变。
+- **P2-2 答辩准备包**：`国赛/答辩/` 下 `01_架构讲解稿.md`（3/5分钟版）、`02_现场演示路径.md`（预热、演示顺序、网络/云端故障兜底，明确线上仍为 D12）、`03_预问预答30题.md`、`04_Prompt审计与AI协同.md` 已生成；不改变产品或评测数字。
 - **测试与验证**：全量 **238 项通过**（221+17）；`node --check paper.js`、`py_compile` 通过。最终视频仍为 5:38.38 不再修改；B 站已公开 <https://www.bilibili.com/video/BV15AmRz2Ems/>（公开 API 可读）；网盘上传与最终 Step3/回执仍待用户。
 
 ## 3. 当前缺口与边界（2026-12-17 更新）
