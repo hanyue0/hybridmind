@@ -295,10 +295,11 @@ D5 之前，省赛 115 题评测数字（3 篇、63 页、328 块）作为 BM25 
 - **P1-2 三档自评**：`docs/考察点三档自评.md` 把“已覆盖”限定为“有功能入口/证据”，18 项自评为完整实现 7 / 部分实现 11 / 整项未实现 0；`scripts/check_delivery.py` 报告新增实现完整度列、三档统计与未实现子项指针；README、技术文档附录 A、作品介绍同步。此前“公式渲染仍待补”的 M6 旧描述已纠正。技术文档升至 **v1.4（D1–D13，22 页，≤30）**；作品介绍重排为 **8 页**。
 - **P2-1 独立跨论文评测**：新增 `data/eval_cross.jsonl`（17 题：10 comparison + 7 single_fact，覆盖 15 个论文条目，27 条 gold source 全带原文 quote）、`app/eval/run_eval_cross.py`、`tests/test_cross_eval.py`(5)。三组结果单列于 `docs/跨论文对比评测_D13.md`：local 11/17=64.7%、cloud 16/17=94.1%、gated 11/17=64.7%；gold 证据检索覆盖 17/17；local 的数字/多事实错误 6 题全部通过门禁（false accept），gated 只升级 2/17。未改原 115 题、chunk、检索与判分，不混报。
 - **P1-1 上传同源版本去重**：新增 `app/upload_versions.py`、上传冲突弹窗与 API `decision=keep_both|replace|cancel`；先解析临时文件、检测同源（arXiv id 优先/标题回退），给出已有版本、推荐建议与摘要/章节差异；用户选择前不落盘。内置语料原件不可 replace，不静默覆盖；上传件写唯一名与 sidecar 元数据。`tests/test_upload_versions.py` 12 项；真实 v1 PDF 在临时目录集成验证：先冲突且无文件写入、保留两版后 `1706.03762v1` 入库、再次上传时可显式替换上传件；内置语料与真实 uploads 目录未变。
-- **P2-2 答辩准备包**：`国赛/答辩/` 下 `01_架构讲解稿.md`（3/5分钟版）、`02_现场演示路径.md`（预热、演示顺序、网络/云端故障兜底，明确线上仍为 D12）、`03_预问预答30题.md`、`04_Prompt审计与AI协同.md` 已生成；不改变产品或评测数字。
+- **P2-2 答辩准备包**：`国赛/答辩/` 下 `01_架构讲解稿.md`（3/5分钟版）、`02_现场演示路径.md`（预热、演示顺序、网络/云端故障兜底，生成时为 D12，已同步线上 D13）、`03_预问预答30题.md`、`04_Prompt审计与AI协同.md` 已生成；不改变产品或评测数字。
 - **PDF 版式重排**：取消正文每章强制另起一页，保留封面/摘要/目录的独立页；目录压缩到一页，表格允许跨页并重复表头，架构图和代码块允许自然分页，长图不缩放。技术文档 28→**22 页**、作品介绍 12→**8 页**；仍 ≤30 页，内容与数字未删。
 - **测试与验证**：全量 **238 项通过**（221+17）；`node --check paper.js`、`py_compile` 通过。最终视频仍为 5:38.38 不再修改；B 站已公开 <https://www.bilibili.com/video/BV15AmRz2Ems/>（公开 API 可读）。
 - **部署准备**：把 app 的 D13 代码与数据同步到隔离的 ModelScope staging 仓库并推送 `master@1eedcde`（原线上 `master@d48a20f7`）。该平台需用户在 Space 管理页点击“重新部署/确认”，截至本文档同步时公网尚未更新；不把推送写成已上线。
+- **D13 线上验证（2026-12-17 22:46）**：公网已更新到 D13。8 个页面全部 200；`/api/health` status=ok/cloud_ready=true/router=learned/retrieval=hybrid/Dense 模型加载；`/api/agent/health` 22 工具、planner=function_calling；20 篇语料、图谱 19 节点/71 边、综述 6 节/10 条 evidence、关注 2 主题/12 条缓存/到期 0/scheduler 运行、公式 15 条；`/paper` 含 `id="version-modal"`，`paper.js` 含 `renderVersionConflict` 且引用为 `?v=9`，旧 v8 引用消失。记录：`国赛/部署验证/deployment_verification_d13_online.json`。
 - **最终提交完成**：2026-12-17 21:57 通过官方 Step 3 提交（`https://submit.zenloria.cn/`），官方状态页显示 AI大模型创新应用挑战赛·国赛作品收集“已提交 1/1”、已缴费。提交字段：①百度网盘 `https://pan.baidu.com/s/1BlVKXPaU4ULLMxakT1GTtA?pwd=t4xx`；②公开 GitHub 作品介绍 `docs/国赛作品介绍.md`；③ B 站视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>；并按官方要求勾选原创与授权确认。平台没有单独回执编号，以状态页截图/HTML/文本为证（见 `国赛/提交回执/00_提交回执.md`）；已提交不等于获奖，不把提交写成成绩。
 
 ## 3. 当前缺口与边界（2026-12-17 更新）

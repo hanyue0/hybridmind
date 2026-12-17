@@ -27,7 +27,7 @@
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
-| 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 线上为 D12 功能版（`master@d48a20f`）：公式 15 / 关注列表 2 / scheduler 运行；2026-12-17 D13 已推送 ModelScope `master@1eedcde`，**尚待在平台管理页确认重新部署**（公网暂时仍为 D12，Space 原地址不变） |
+| 在线演示 | <https://hanyue0-hybridmind.ms.show> | **2026-12-17 22:46 验证已上线 D13**（ModelScope `master@1eedcde`）：8 个页面 200、22 工具、20 篇语料、19/71 图谱、6 节/10 条来源综述、15 条公式；`/paper` 含 `version-modal` 且加载 `paper.js?v=9`。原 D12 地址不变。 |
 | 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证，D13 增补三档自评/上传去重/跨论文评测并紧凑重排（v1.4），22 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | 重写并紧凑重排，8 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
 | 演示视频 | `国赛/视频/HybridMind_国赛演示视频_最终版.mp4`（交付工作区，不入 Git）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/> | **最终版已生成：5:38.38、1920×1080、25 fps、H.264 + AAC、约 27.2 MiB**；用户录制的 9 段配音已合入，102 条字幕已烧录，音频与字幕同名源文件在 `国赛/视频/`；旧 5:04 省赛视频留档于 `docs/HybridMind_演示视频_最终版.mp4` |

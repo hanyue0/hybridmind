@@ -112,3 +112,4 @@ cloudflared tunnel --url http://127.0.0.1:8000
 - 第一次部署 `f016c44` 后，`/api/graph` 500：space 运行日志报 `ModuleNotFoundError: No module named 'scipy'`（`networkx.pagerank` 需要 scipy，本机 venv 有所以本地未暴露）。
 - `requirements.txt` 增补 `scipy>=1.13,<2.0` 后以 `058a6ef` 再次部署；`/api/graph` 返回 200（19 节点 / 71 边），`/api/agent/health` 22 工具、`/api/papers` 20 篇、`/api/survey` 6 节。
 - 详细验证记录：`D:\桌面\桌面文件\AMC-传智\国赛\部署验证记录.md`。
+- **D13（2026-12-17）已上线**：staging 推送 `master@1eedcde` 并经平台重新部署后，22:46 公网验证 8 页面 200、22 工具、20 篇语料、19/71 图谱、6 节/10 条来源综述、15 条公式、关注列表 2 主题/scheduler 运行；`/paper` 含 `version-modal`，`renderVersionConflict` 存在，静态引用已从 v8 升到 v9。完整 JSON 见 `国赛/部署验证/deployment_verification_d13_online.json`。
