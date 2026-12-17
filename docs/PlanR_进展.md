@@ -328,7 +328,7 @@ python scripts/fetch_official_fixtures.py   # 可选：准备 OCR/长文档替�
 python scripts/build_doc.py                 # D11：技术文档 PDF（HTML + Edge print）
 python scripts/build_intro.py               # D11：作品介绍 PDF
 python -m unittest discover -s tests -t .   # 221 项
-python scripts/check_delivery.py --strict --run-tests --report   # D11 交付前检查
+python scripts/check_delivery.py --final --run-tests --report   # 最终门禁；官方 img WARN 保留，勿加 --strict
 ```
 
 > 115 题三组评测复现（`.env` 的 `ROUTER_MODE` 当前可能被实验改成 `learned`，

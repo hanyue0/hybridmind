@@ -217,7 +217,7 @@ python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
 python -m app.eval.run_eval_cross --eval-set cross --mode local   # 独立跨论文评测（另有 cloud / gated）
 python -m unittest discover -s tests -t .   # 238 项测试
-python scripts/check_delivery.py --strict --run-tests --report   # 交付前检查并写国赛/11_交付前检查报告.md
+python scripts/check_delivery.py --final --run-tests --report   # 最终门禁；保留官方 img 的 1 条 WARN，勿加 --strict
 ```
 
 旧的算术问答实验仍可复现：`python -m app.eval.run_eval --mode local|cloud|auto`，数据在 `data/eval_set.jsonl`。
