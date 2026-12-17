@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 COMP_DIR = ROOT.parent / "国赛"
 DEFAULT_REPORT = COMP_DIR / "11_交付前检查报告.md"
-EXPECTED_TESTS = 221
+EXPECTED_TESTS = 238
 EXPECTED_TOOLS = 22
 
 
@@ -396,16 +396,16 @@ def _module_checks(tests_ran: bool) -> None:
     cover("图算法与 Future Work 创新", "10%", "已覆盖", "PageRank / 中心性、引用含金量、34 组语义聚类、0 组自动解决、D8 自动综述、D9 阅读联动；0 组自动已解决，阈值在 20 篇小语料上校准。", level="部分实现")
     cover("技术方案与 RAG 创新", "8%", "已覆盖", "v1/v7 语义去重与版本差异、GitHub 复现检查、混合检索；上传入口版本去重提醒待补，混合检索 top-1/MRR 仍低于纯 BM25。", level="部分实现")
     cover("科研交互模式创新", "7%", "已覆盖", "D9 标题树/双语/引用跳转；D10 新增论文框架、学术翻译与 CSV→Matplotlib 图注工作台；翻译 6000 字上限、CSV 仅粘贴单数值列。", level="部分实现")
-    cover("代码质量与全栈架构", "4%", "已覆盖", "221 项单测、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
+    cover("代码质量与全栈架构", "4%", "已覆盖", "238 项单测（D13 新增 17 项）、模块化工具注册、零依赖前端、编译与 JS 语法检查。")
     cover("架构可复现性与部署", "3%", "已覆盖", "ModelScope 三次 Docker 构建 + 国赛版覆盖部署验证；Dockerfile/.env 模板与完整 Git 历史在；本地 Docker daemon 不可用（线上已验证），无 CI/CD。", level="部分实现")
     cover("渲染性能与内存优化", "3%", "已覆盖", "20 篇语料 + 按文件签名 LRU 缓存；20 并发 80/80 p95 359.72 ms，32 并发 80/80 p95 697.51 ms，峰值 Working Set 178.8 MiB（见 性能验证_D12.md）；仅单进程/暖缓存/CPU-only。", level="部分实现")
     cover("真实科研痛点契合度", "5%", "已覆盖", "精读、图谱、Future Work、自动综述、论文框架、学术翻译与图表图注形成闭环；未做正式外部科研用户研究。", level="部分实现")
-    cover("功能闭环与测试用例通过率", "5%", "已覆盖", "221 项单测全绿；M6 已闭环；公式解析与官方测试件兼容验证完成（img 为同版替代件）。")
+    cover("功能闭环与测试用例通过率", "5%", "已覆盖", "238 项单测全绿；M6 已闭环；公式解析与官方测试件兼容验证完成（img 为同版替代件）。")
     cover("学术界面设计与可视化", "4%", "已覆盖", "科研首页、/paper、/agent、/graph、/tracking、/survey、/writing 统一深色科研界面；图表类型有限，未做正式可用性/无障碍审查。", level="部分实现")
     cover("联动阅读与前端体验", "3%", "已覆盖", "标题树侧栏、页图高亮、双语滚动、引用双向跳转与公式候选面板已接入；双栏/公式原版式仍由页图保留，双语为 chunk 级。", level="部分实现")
     cover("AI 思考与流式渲染", "3%", "已覆盖", "Agent SSE 事件流、Task Plan/工具轨迹/Guardrails 面板。")
     cover("学术赋能价值（AI4S）", "5%", "已覆盖", "综述、查询、图谱和 Future Work 时间线直接服务文献调研；语料仅 20 篇，跨论文独立评测待补。", level="部分实现")
-    cover("开源潜力与推广前景", "5%", "已覆盖", "公开仓库、README、27 页技术文档、12 页作品介绍与在线演示已验证；国赛最终视频 5:38.38 / 1920×1080 已生成，用户 9 段配音与 102 条中文字幕已合入；仍无外部用户采用数据。", level="部分实现")
+    cover("开源潜力与推广前景", "5%", "已覆盖", "公开仓库、README、28 页技术文档、12 页作品介绍与在线演示已验证；国赛最终视频 5:38.38 / 1920×1080 已生成，用户 9 段配音与 102 条中文字幕已合入；仍无外部用户采用数据。", level="部分实现")
 
 
 def _docs_checks() -> None:
@@ -424,10 +424,10 @@ def _docs_checks() -> None:
         else:
             add("阶段与流程", f"D{day} 执行记录", "FAIL", "缺少执行记录。")
 
-    if "D1–D12" in handover or "D1-D12" in handover or ("D12" in handover and "221" in handover):
-        add("阶段与流程", "交接说明已更新到 D12", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D12、221 项测试与最新部署。")
+    if "D1–D13" in handover or "D1-D13" in handover or ("D13" in handover and str(EXPECTED_TESTS) in handover):
+        add("阶段与流程", "交接说明已更新到 D13", "PASS", "06_新对话交接说明.md 标题/状态含 D1–D13、238 项测试与最新状态。")
     else:
-        add("阶段与流程", "交接说明已更新到 D12", "FAIL", "交接说明仍停留在旧阶段。")
+        add("阶段与流程", "交接说明已更新到 D13", "FAIL", "交接说明仍停留在旧阶段。")
 
     command_ok = "check_delivery.py" in handover and "--run-tests" in handover
     if command_ok:
@@ -435,10 +435,10 @@ def _docs_checks() -> None:
     else:
         add("阶段与流程", "提示词指令包含交付前检查命令", "FAIL", "交接说明未包含交付前检查命令。")
 
-    if "221" in readme and "221" in planr and "221" in handover:
-        add("工程与测试", "文档同步 221 项测试", "PASS", "README / PlanR / 交接说明均写入 221 项。")
+    if str(EXPECTED_TESTS) in readme and str(EXPECTED_TESTS) in planr and str(EXPECTED_TESTS) in handover:
+        add("工程与测试", f"文档同步 {EXPECTED_TESTS} 项测试", "PASS", f"README / PlanR / 交接说明均写入 {EXPECTED_TESTS} 项。")
     else:
-        add("工程与测试", "文档同步 221 项测试", "FAIL", "文档中的测试数未同步到 221。")
+        add("工程与测试", f"文档同步 {EXPECTED_TESTS} 项测试", "FAIL", f"文档中的测试数未同步到 {EXPECTED_TESTS}。")
 
     if "22 个工具" in readme and "22 个工具" in planr and "22" in handover:
         add("功能按模块", "文档同步 22 个工具", "PASS", "README / PlanR / 交接说明均写入 22 个工具。")
@@ -853,7 +853,8 @@ def write_report(path: Path, final: bool, tests_count: int, tests_output: str) -
     lines += [
         "- D11 已完成：README、技术文档重写、12 页作品介绍（Markdown + PDF）、视频脚本与 18 项考察点自检。",
         "- D12 已完成：ModelScope D12 功能版覆盖部署并验证（master@d48a20f）、公式 LaTeX/KaTeX、arXiv 关注列表/到期刷新、20/32 并发与内存验证、221 项测试、27 页技术文档 v1.2；用户 9 段配音已按实际语速合成，最终视频 5:38.38/1920×1080、102 条字幕已烧录。",
-        "- 仍待用户：上传网盘与 B 站/抖音公开视频链接、最终 Step 3 与回执；官方 img 原文件未公开（已用同版替代件，WARN）。",
+        "- D13 优化轮已完成：18 考察点三档自评（完整 7 / 部分 11 / 整项未实现 0）；独立跨论文评测 17 题三组结果单列；上传入口 v1/v7 同源版本提醒、差异摘要与保留/替换/取消选择；全量 238 项测试。已公开 B 站视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>。",
+        "- 仍待用户：上传网盘、保存最终 Step 3 提交回执；确认 B 站发布信息；官方 img 原文件未公开（已用同版替代件，WARN）。",
         "- 任何改变 chunk / 检索 / 判分的改动，重跑 115 题三组评测并同步所有文档。",
         "",
         "> 本报告由 `scripts/check_delivery.py` 自动生成；最终提交前请运行 `--final`。",

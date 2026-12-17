@@ -14,12 +14,13 @@ import base64
 import json
 import mimetypes
 import re
+import tempfile
 import threading
 from collections import OrderedDict
 from dataclasses import replace
 from pathlib import Path
 
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -51,6 +52,20 @@ from ..rag.translate import (
     translate_text,
 )
 from ..schemas import ChatRequest, ChatResponse
+from ..upload_versions import (
+    choose_compare_target,
+    classify_version_relation,
+    compare_uploaded_with_existing,
+    extract_upload_identity,
+    find_version_candidates,
+    format_diff_headline,
+    paper_front_text,
+    read_upload_metadata,
+    recommendation_text,
+    remove_uploaded_paper,
+    unique_upload_stem,
+    write_upload_metadata,
+)
 from ..tools import (
     CorpusIndex,
     ToolError,
@@ -603,6 +618,7 @@ def survey_ai(request: SurveyRequest) -> dict:
 @app.get("/api/papers")
 def papers() -> dict:
     items = []
+    uploaded_meta = {str(m.get("name") or ""): m for m in read_upload_metadata(UPLOAD_DIR)}
     for base in (PAPER_DIR, UPLOAD_DIR):
         if not base.exists():
             continue
@@ -615,6 +631,8 @@ def papers() -> dict:
                 pages, chunks = None, None
             zh = store.zh_map(name)
             meta = PAPER_META.get(name, {})
+            if base == UPLOAD_DIR and name in uploaded_meta:
+                meta = uploaded_meta[name]
             items.append(
                 {
                     "name": name,
@@ -1014,25 +1032,126 @@ def paper_index_status(name: str) -> dict:
 
 
 @app.post("/api/paper/upload")
-async def paper_upload(file: UploadFile = File(...)) -> dict:
+async def paper_upload(file: UploadFile = File(...), decision: str = Form("")) -> dict:
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="只支持 PDF")
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="空文件")
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^A-Za-z0-9_.\-]+", "_", Path(file.filename).stem)[:60] or "upload"
-    target = UPLOAD_DIR / f"{stem}.pdf"
-    target.write_bytes(await file.read())
-    paper = parse_pdf(target, name=stem, with_tables=True)
-    (UPLOAD_DIR / f"{stem}.chunks.json").write_text(
-        json.dumps(paper.to_dict(), ensure_ascii=False), encoding="utf-8"
-    )
-    store._papers.pop(stem, None)
-    return {
-        "name": stem,
-        "pages": paper.n_pages,
-        "chunks": len(paper.chunks),
-        "outline": len(paper.outline),
-        "references": len(paper.references),
-        "tables": len(paper.tables),
-        "ocr_pages": paper.ocr_pages,
-        "note": "已解析（含 OCR / 标题树 / 表格）。中文检索需要建库（云端逐块翻译），在此之前英文提问可直接用。",
-    }
+    decision = (decision or "").strip().lower()
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="hybridmind_upload_", suffix=".pdf", delete=False) as temp:
+            temp.write(data)
+            temp_path = Path(temp.name)
+        try:
+            paper = parse_pdf(temp_path, name=stem, with_tables=True)
+        except Exception as exc:  # 损坏/加密/非真正 PDF 给用户可读错误，不生成库条目
+            raise HTTPException(status_code=400, detail=f"PDF 解析失败：{exc}") from exc
+
+        front_text = paper_front_text(paper)
+        identity = extract_upload_identity(file.filename or f"{stem}.pdf", front_text)
+        upload_metas = read_upload_metadata(UPLOAD_DIR)
+        candidates = find_version_candidates(identity, front_text, PAPER_META.values(), upload_metas)
+        relation = classify_version_relation(identity.get("version_number"), candidates) if candidates else {}
+        incoming_title = candidates[0]["title"] if candidates else stem
+
+        if decision == "cancel":
+            return {"status": "cancelled", "message": "已取消上传；没有修改论文库。"}
+
+        if candidates and decision not in ("keep_both", "replace"):
+            compare_meta = choose_compare_target(candidates)
+            diff = None
+            if compare_meta:
+                try:
+                    diff = compare_uploaded_with_existing(paper, store.load(compare_meta["name"]))
+                except Exception:
+                    diff = None
+            payload = {
+                "status": "version_conflict",
+                "incoming": {
+                    "filename": file.filename or "",
+                    "name": stem,
+                    "title": incoming_title,
+                    "version": identity.get("version_label"),
+                    "version_number": identity.get("version_number"),
+                    "base_arxiv": identity.get("base_arxiv", ""),
+                },
+                "existing": candidates,
+                "relation": relation.get("relation"),
+                "recommendation": recommendation_text(
+                    str(relation.get("relation")),
+                    str(identity.get("version_label")),
+                    candidates,
+                    bool(relation.get("can_replace")),
+                ),
+                "recommended_action": relation.get("recommended_action"),
+                "can_replace": bool(relation.get("can_replace")),
+                "replace_targets": relation.get("replace_targets", []),
+                "same_version_exists": bool(relation.get("same_version_exists")),
+                "differences": (
+                    {"against": compare_meta, "headline": format_diff_headline(diff), "diff": diff}
+                    if compare_meta and diff else None
+                ),
+            }
+            return payload
+
+        if decision == "replace":
+            if not candidates or not relation.get("can_replace"):
+                raise HTTPException(
+                    status_code=409,
+                    detail="未执行替换：该操作只替换本次上传创建的同源上传版本；内置语料原件受保护，或本次不是更新版本。",
+                )
+            for old_name in relation.get("replace_targets", []):
+                remove_uploaded_paper(UPLOAD_DIR, old_name)
+                store._papers.pop(old_name, None)
+                store.invalidate(old_name)
+                INDEX_JOBS.pop(old_name, None)
+                _READING_CACHE.pop(old_name, None)
+
+        target_stem = unique_upload_stem(stem, UPLOAD_DIR, read_upload_metadata(UPLOAD_DIR), extra_taken=PAPER_META.keys())
+        target = UPLOAD_DIR / f"{target_stem}.pdf"
+        target.write_bytes(data)
+        paper.name = target_stem
+        paper.path = str(target)
+        (UPLOAD_DIR / f"{target_stem}.chunks.json").write_text(
+            json.dumps(paper.to_dict(), ensure_ascii=False), encoding="utf-8"
+        )
+        upload_meta = {
+            "name": target_stem,
+            "title": incoming_title,
+            "base_arxiv": identity.get("base_arxiv", ""),
+            "arxiv": (
+                f"{identity['base_arxiv']}{identity['version_label']}"
+                if identity.get("base_arxiv") and identity.get("version_number") is not None
+                else identity.get("base_arxiv", "")
+            ),
+            "version": identity.get("version_label") if identity.get("version_number") is not None else "",
+            "version_number": identity.get("version_number"),
+            "source": "upload",
+        }
+        write_upload_metadata(UPLOAD_DIR, target_stem, upload_meta)
+        for stale_name in {stem, target_stem}:
+            store._papers.pop(stale_name, None)
+            store.invalidate(stale_name)
+            INDEX_JOBS.pop(stale_name, None)
+            _READING_CACHE.pop(stale_name, None)
+        return {
+            "status": "ok",
+            "name": target_stem,
+            "pages": paper.n_pages,
+            "chunks": len(paper.chunks),
+            "outline": len(paper.outline),
+            "references": len(paper.references),
+            "tables": len(paper.tables),
+            "ocr_pages": paper.ocr_pages,
+            "note": "已解析（含 OCR / 标题树 / 表格）。中文检索需要建库（云端逐块翻译），在此之前英文提问可直接用。",
+            "resolution": decision if candidates else "",
+            "base_arxiv": identity.get("base_arxiv", ""),
+            "version": identity.get("version_label"),
+        }
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)

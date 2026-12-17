@@ -82,23 +82,110 @@ function updateIndexButton() {
   btn.hidden = !needs;
 }
 
-async function uploadPaper(file) {
+let pendingUploadFile = null;
+let pendingUploadConflict = null;
+
+function closeVersionDialog(clear = true) {
+  $("version-modal").hidden = true;
+  if (clear) {
+    pendingUploadFile = null;
+    pendingUploadConflict = null;
+  }
+}
+
+function cancelVersionUpload() {
+  closeVersionDialog();
+  $("conn").textContent = "已取消上传，论文库未改动";
+}
+
+function setVersionButtonsBusy(busy) {
+  $("version-cancel").disabled = busy;
+  $("version-close").disabled = busy;
+  $("version-keep-both").disabled = busy;
+  $("version-replace").disabled = busy || !(pendingUploadConflict && pendingUploadConflict.can_replace);
+}
+
+function renderVersionConflict(data) {
+  pendingUploadConflict = data;
+  const incoming = data.incoming || {};
+  $("version-recommendation").innerHTML =
+    `<strong>本次上传：</strong>${escapeHtml(incoming.version || "未标注")} · ${escapeHtml(incoming.filename || "")}<br>` +
+    escapeHtml(data.recommendation || "检测到同一论文的其他版本，请确认处理方式。");
+  const rows = (data.existing || []).map((row) => {
+    const source = row.source === "uploaded" ? "上传版本" : "内置语料";
+    return `<div class="version-existing-row"><span class="version-badge">${escapeHtml(row.version || "未标注")}</span>` +
+      `<span class="version-title">${escapeHtml(row.title || row.name || "")}</span>` +
+      `<span class="version-source">${escapeHtml(source)} · ${escapeHtml(row.name || "")}</span></div>`;
+  });
+  $("version-existing").innerHTML = rows.join("");
+  const info = data.differences;
+  if (info) {
+    const diff = info.diff || {};
+    const against = info.against || {};
+    let html = `<div class="version-diff-headline"><strong>与库内 ${escapeHtml(against.version || "已有版本")} 的差异：</strong>${escapeHtml(info.headline || "")}</div>`;
+    const abstract = diff.abstract || {};
+    (abstract.added || []).slice(0, 2).forEach((sentence) => {
+      html += `<div class="version-diff-line"><span class="plus">本次新增</span> ${escapeHtml(sentence)}</div>`;
+    });
+    (abstract.removed || []).slice(0, 2).forEach((sentence) => {
+      html += `<div class="version-diff-line"><span class="minus">库内有</span> ${escapeHtml(sentence)}</div>`;
+    });
+    $("version-diff").innerHTML = html;
+  } else {
+    $("version-diff").textContent = "本次未能生成差异摘要，请按版本号人工核对。";
+  }
+  const replaceBtn = $("version-replace");
+  replaceBtn.disabled = !data.can_replace;
+  replaceBtn.title = data.can_replace
+    ? "用本次上传替换同源的上传版本"
+    : "当前不可替换：本次不是更新版本，或内置语料原件受保护";
+  $("version-cancel").disabled = false;
+  $("version-close").disabled = false;
+  $("version-keep-both").disabled = false;
+  $("version-modal").hidden = false;
+  $("version-cancel").focus();
+}
+
+async function resolveVersionUpload(decision) {
+  if (!pendingUploadFile) return;
+  if (decision === "replace" && !(pendingUploadConflict && pendingUploadConflict.can_replace)) return;
+  setVersionButtonsBusy(true);
+  await uploadPaper(pendingUploadFile, decision);
+  if (pendingUploadConflict && !$("version-modal").hidden) setVersionButtonsBusy(false);
+}
+
+async function uploadPaper(file, decision = "") {
   const form = new FormData();
   form.append("file", file);
-  $("conn").textContent = "上传并解析中…";
+  if (decision) form.append("decision", decision);
+  $("conn").textContent = decision ? "正在按你的选择处理上传…" : "上传并解析中…";
   try {
     const res = await fetch("/api/paper/upload", { method: "POST", body: form });
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+    if (data.status === "version_conflict") {
+      pendingUploadFile = file;
+      $("conn").textContent = "发现同一论文的其他版本，请确认处理方式";
+      renderVersionConflict(data);
+      return;
+    }
+    if (data.status === "cancelled") {
+      cancelVersionUpload();
+      return;
+    }
+    closeVersionDialog();
     await loadPapers();
     state.paper = data.name;
     $("paper-select").value = data.name;
     resetPaperView();
     await loadMeta();
-    $("conn").textContent = `已上传《${data.name}》：${data.pages} 页 / ${data.chunks} 个片段`;
+    $("conn").textContent = decision === "replace"
+      ? `已用本次上传替换旧版：${data.name}，${data.pages} 页 / ${data.chunks} 个片段`
+      : `已上传《${data.name}》：${data.pages} 页 / ${data.chunks} 个片段`;
     updateIndexButton();
   } catch (err) {
     $("conn").textContent = `上传失败：${err.message}`;
+    if (pendingUploadConflict && !$("version-modal").hidden) setVersionButtonsBusy(false);
   }
 }
 
@@ -1130,6 +1217,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     hideSelectionPopup();
     closeTranslation();
+    if (!$("version-modal").hidden) cancelVersionUpload();
   }
 });
 
@@ -1139,6 +1227,13 @@ $("translation-modal").addEventListener("click", (e) => {
   if (e.target === $("translation-modal")) closeTranslation();
 });
 $("translation-copy").addEventListener("click", copyTranslation);
+$("version-close").addEventListener("click", cancelVersionUpload);
+$("version-cancel").addEventListener("click", cancelVersionUpload);
+$("version-keep-both").addEventListener("click", () => resolveVersionUpload("keep_both"));
+$("version-replace").addEventListener("click", () => resolveVersionUpload("replace"));
+$("version-modal").addEventListener("click", (e) => {
+  if (e.target === $("version-modal")) cancelVersionUpload();
+});
 
 $("paper-select").addEventListener("change", async (e) => {
   state.paper = e.target.value;

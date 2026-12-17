@@ -8,9 +8,11 @@
 
 <p class="lead"><b>版本对比</b>由 <code>compare_versions</code> 工具提供：从两篇论文抽取 Abstract，做句子级差异与章节相似度比对，并结合版本号给出“建议保留更新版本”的结论。Attention v1↔v7 的摘要相似度为 0.9662，但章节长度与若干表述发生变化，工具不会仅凭高相似度断言“没有实质变化”。</p>
 
+<p class="lead"><b>上传入口同源版本提醒（D13）</b>：上传先写入系统临时文件并解析，若正文 arXiv id（或标题回退）命中同一工作的已有版本，则返回冲突信息而不是写入。弹窗展示已有版本、建议与确定性差异（摘要相似度、句子增删、章节差异）；用户可选“保留两版”“用新版替换”或“取消上传”。内置语料原件受保护、不可被上传覆盖；上传件以唯一 stem 落盘并写 sidecar 元数据。Attention v1 真件实测：与 v7 摘要相似度 92.2%，本次 v1 为旧版/同版已存在，推荐取消，冲突阶段无任何文件写入。</p>
+
 <p class="lead"><b>解析链</b>分四步：① PyMuPDF 抽取文本行与坐标，去除页眉页脚，遇到 References 截断正文；② RapidOCR 处理文本层不足 20 字符且含图像的扫描页，bbox 换算回 PDF point；③ pdfplumber 懒抽取表格并转 Markdown；④ 标题树优先读取 PDF 书签，无书签时回退字号/编号与常见章节名启发式。20 份语料已补 outline，chunk 数仍为 2670；15 页扫描替代件经 OCR 得到 74 个 chunk / 31,302 字符；D12 取得 udlbook 官方 release v5.0.3 的 541 页原书，解析得到 2410 个块 / 181 条大纲项。</p>
 
-<p class="warn"><b>诚实边界：</b>上传入口的自动“同论文不同版本”提示与批量上传尚未接入，当前版本去重主要依赖语料清单的 <code>base_arxiv</code> 归并和显式 <code>compare_versions</code>；作者/机构尚未形成独立结构化字段。公式 D12 已接入确定性候选/KaTeX，但不是完整数学 OCR，丢失的上下标与分式仍需对照页图。官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR。</p>
+<p class="warn"><b>诚实边界：</b>D13 已接入上传入口的同源版本提示，但只对能识别 arXiv id 或完整标题的 PDF 生效，批量上传尚未接入；内置语料原件不通过该入口覆盖，未知版本号不臆造。作者/机构尚未形成独立结构化字段。公式 D12 已接入确定性候选/KaTeX，但不是完整数学 OCR，丢失的上下标与分式仍需对照页图。官方 <code>1706.03762v1_img.pdf</code> 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR。</p>
 
 <h2>3.2　抗幻觉问答与证据门控</h2>
 
@@ -127,13 +129,28 @@
 
 <h2>4.6　D12 公式、关注列表与并发验证</h2>
 
-<p class="lead">D12 新增 34 项测试（公式 11 + 关注列表 23），全量 221 项通过。公式 API 对 Attention v7 返回 15 条候选，主公式 page 4 / S22；离线 KaTeX 对 15 条 LaTeX 逐条 <code>renderToString(throwOnError:true)</code> 全部成功。关注列表覆盖添加、去重、删除、到期、成功/失败刷新与 API；后台线程/CLI 的调度均有测试，测试不联网。并发验证：<code>_READING_CACHE</code> 按 chunks/zh 文件签名做 32 项 LRU 缓存；冷缓存 20 篇 22.296 s；暖缓存 20/32 并发各 80 请求、错误 0，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（20 ms 采样），详见 <code>docs/性能验证_D12.md</code>。</p>
+<p class="lead">D12 新增 34 项测试（公式 11 + 关注列表 23），全量 221 项通过（D13 新增 17 项后为 238）。公式 API 对 Attention v7 返回 15 条候选，主公式 page 4 / S22；离线 KaTeX 对 15 条 LaTeX 逐条 <code>renderToString(throwOnError:true)</code> 全部成功。关注列表覆盖添加、去重、删除、到期、成功/失败刷新与 API；后台线程/CLI 的调度均有测试，测试不联网。并发验证：<code>_READING_CACHE</code> 按 chunks/zh 文件签名做 32 项 LRU 缓存；冷缓存 20 篇 22.296 s；暖缓存 20/32 并发各 80 请求、错误 0，p95 359.72 / 697.51 ms，生命周期 Working Set 峰值 178.8 MiB（20 ms 采样），详见 <code>docs/性能验证_D12.md</code>。</p>
 
-<h2>4.7　失败分析与否定结果</h2>
+<h2>4.7　D13 上传版本去重与独立跨论文评测</h2>
+
+<p class="lead"><b>独立跨论文评测（P2-1）</b>：新增 <code>data/eval_cross.jsonl</code> 17 题（10 道跨论文/跨模型对比 + 7 道单篇事实），覆盖 15 个论文条目，逐题人工核对答案与原文位置。每题带 <code>papers</code> 目标论文列表，用既有 <code>CorpusIndex.search(paper=...)</code> 每篇取 top-8 合并上下文，再用既有 <code>HybridPipeline</code> 跑 local/cloud/gated。该设置是“给定目标论文路由”的多文档检索问答，不是全语料开放检索；原 115 题、chunk、检索与判分均未改。</p>
+
+<table>
+<tr><th>策略</th><th>答对</th><th>准确率</th><th>gold 组证据召回</th><th>云端占比</th><th>平均延迟</th><th>总成本</th></tr>
+<tr><td>local 1.5B</td><td class="num">11/17</td><td class="num">64.7%</td><td class="num">58.8%</td><td class="num">0%</td><td class="num">36.5 s</td><td class="num">¥0</td></tr>
+<tr><td>cloud DeepSeek</td><td class="num">16/17</td><td class="num">94.1%</td><td class="num">100%</td><td class="num">100%</td><td class="num">1.42 s</td><td class="num">¥0.0679</td></tr>
+<tr><td>gated 证据门禁</td><td class="num">11/17</td><td class="num">64.7%</td><td class="num">70.6%</td><td class="num">11.8%</td><td class="num">7.66 s</td><td class="num">¥0.0086</td></tr>
+</table>
+
+<p class="lead">关键否定结果：17/17 题的全部 gold 论文组都被 top-8 检索覆盖，说明失败主要不在检索；但 <b>gated 只升级 2/17 题，且 local 的 6 道错题全部通过现有证据门禁</b>（例如 GPT-3 参数写成 175M、BM25 也答 78.4% 仍通门）。现有门禁是单篇场景的锚点/引用编号/数字可溯检查，不能当跨论文语义正确性判定；本表与原 115 题的 85.2% 分开报告、不能混用。详见 <code>docs/跨论文对比评测_D13.md</code>。</p>
+
+<p class="lead"><b>上传版本去重（P1-1）</b>：<code>app/upload_versions.py</code> 从 PDF 文本/文件名提取 arXiv base 与版本（标题回退），与 manifest 及上传 sidecar 元数据匹配；<code>/api/paper/upload</code> 在冲突时返回已有版本、关系、推荐与差异摘要，用户选择 <code>keep_both/replace/cancel</code> 前不写库。replace 仅作用于上传版本（同版本显式重传或更新的上传件），内置语料原件永不覆盖。真实 v1 PDF 在临时目录测得冲突（v7、v1 已有；无文件写入）、keep_both、再次冲突、显式 replace 全链路。详见 <code>docs/上传版本去重_D13.md</code>。</p>
+
+<h2>4.8　失败分析与否定结果</h2>
 
 <p class="lead"><b>学习型路由失效。</b>把在算术场景有效的 14+4 维学习型路由器原样搬到论文场景，5 折交叉验证 AUC 仅 0.66；阈值化后 89% 的请求都被判给云端，路由等于失效。原因不是实现错误，而是错误形态变化：算术题里本地错在“多步推理保持不住”，与题目写法强相关；论文题里它错在“在上下文里挑错了数”，与题目写法无关。系统因此改为验证证据门控。</p>
 
-<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2410 块；并发压测为单进程、暖缓存、CPU-only 范围（20/32 并发 0 错误），不能外推到多 worker 或 GPU；论文框架在跨论文主题下可能出现多个“待补充”。这些都已写入 README 与检查报告。</p>
+<p class="lead"><b>已知失败模式。</b>混合检索 top-1/MRR 略低于 BM25；跨 chunk 断句、表格内引用、跨页引用可能漏检；FiD 的 References 仍被合并成 1 条，其 6 条边有 4 条 reference_only；OCR 在无 GPU 机器上约 69 秒/页，不能当实时功能；长书解析 2410 块；并发压测为单进程、暖缓存、CPU-only 范围（20/32 并发 0 错误），不能外推到多 worker 或 GPU；论文框架在跨论文主题下可能出现多个“待补充”；D13 跨论文小样本评测显示现有门禁会出现 6 个 false accept。这些都已写入 README 与检查报告。</p>
 
 </section>
 

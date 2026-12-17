@@ -564,6 +564,53 @@ textarea:focus { outline: none; border-color: var(--cloud); }
 .translation-footer button.primary { background: linear-gradient(180deg, #4f8cff, #3d72d9); border-color: transparent; }
 .translation-footer button:hover { border-color: var(--cloud); }
 
+.version-card { width: min(800px, calc(100vw - 32px)); }
+.version-recommendation {
+  border: 1px solid rgba(245, 165, 36, 0.5);
+  border-radius: 9px;
+  background: rgba(64, 43, 10, 0.35);
+  color: #f0d39f;
+  padding: 11px 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+.version-existing { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+.version-existing-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.version-existing-row .version-badge {
+  display: inline-flex;
+  align-items: center;
+  min-width: 34px;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 164, 255, 0.35);
+  color: #9cc6ff;
+  padding: 2px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.version-existing-row .version-title { flex: 1; color: #d9e7f6; }
+.version-existing-row .version-source { color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+.version-diff { border-top: 1px solid var(--border); padding-top: 11px; font-size: 11.5px; line-height: 1.7; color: #aebdd0; }
+.version-diff strong { color: #d9e7f6; font-weight: 600; }
+.version-diff .version-diff-headline { color: #c7d9ec; margin-bottom: 7px; }
+.version-diff .version-diff-line { margin: 3px 0; }
+.version-diff .plus { color: #80dab2; }
+.version-diff .minus { color: #f0a5a5; }
+.version-safe { color: var(--muted); font-size: 10.5px; margin-top: 11px; }
+.version-footer button[disabled] { opacity: 0.42; cursor: not-allowed; }
+.version-footer button:not([disabled]):hover { border-color: var(--cloud); }
+
 .hm-toast {
   position: fixed;
   right: 18px;

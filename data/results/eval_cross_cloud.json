@@ -1,0 +1,2952 @@
+{
+  "summary": {
+    "n": 17,
+    "accuracy": 0.9412,
+    "answerable_n": 17,
+    "evidence_recall": 1.0,
+    "citation_valid_rate": 1.0,
+    "number_consistency": 0.8824,
+    "term_consistency": 0.7059,
+    "anchored_rate": 1.0,
+    "refusal_rate": 0.0,
+    "false_refusal_rate": 0.0,
+    "correct_refusal_rate": 0.0,
+    "cloud_ratio": 1.0,
+    "total_cost_cny": 0.06791,
+    "cost_per_1k_cny": 3.9947,
+    "avg_latency_ms": 1424.4,
+    "by_type": {
+      "comparison": {
+        "n": 10,
+        "correct": 10,
+        "evidence": 10,
+        "accuracy": 1.0,
+        "evidence_recall": 1.0
+      },
+      "single_fact": {
+        "n": 7,
+        "correct": 6,
+        "evidence": 7,
+        "accuracy": 0.8571,
+        "evidence_recall": 1.0
+      }
+    },
+    "mode": "cloud",
+    "dataset": "eval_cross.jsonl",
+    "n_total": 17,
+    "n_scored": 17,
+    "per_paper_k": 8,
+    "retrieval_mode": "hybrid",
+    "timestamp": "2026-12-17 19:35:50",
+    "scoring": "normalized required_facts (all groups must hit); anchors mapped to gold paper/chunk",
+    "retrieval_hit_rate": 1.0,
+    "anchor_gold_hit_rate": 1.0,
+    "retrieval_group_recall": 1.0,
+    "anchor_group_recall": 1.0
+  },
+  "records": [
+    {
+      "id": "cross_001",
+      "type": "comparison",
+      "question": "BERT-base、BERT-large 与 GPT-3 的参数量（nparams）分别是多少？",
+      "answer": "BERT-base 110M，BERT-large 340M，GPT-3 175B",
+      "required_facts": [
+        [
+          "110M",
+          "110 million"
+        ],
+        [
+          "340M",
+          "340 million"
+        ],
+        [
+          "175B",
+          "175 billion",
+          "175.0B",
+          "175.0 billion",
+          "1750亿"
+        ]
+      ],
+      "prediction": "BERT-base 为 110M 参数 [S6]，BERT-large 为 340M 参数 [S6]；GPT-3 为 175.0B 参数 [S9]。",
+      "correct": true,
+      "papers": [
+        "bert_1810.04805",
+        "gpt3_2005.14165"
+      ],
+      "gold_sources": [
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8
+        },
+        {
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S51",
+          "page": 8
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 2,
+      "gold_groups_total": 2,
+      "evidence_hit": true,
+      "anchor_groups_hit": 2,
+      "anchors": [
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8,
+          "score": 1.0,
+          "s_num": "S6",
+          "method": "cited",
+          "quote": "(Al-Rfou et al., 2018)."
+        },
+        {
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S51",
+          "page": 8,
+          "score": 1.0,
+          "s_num": "S9",
+          "method": "cited",
+          "quote": "Model Name nparams nlayers dmodel nheads dhead Batch Size Learning Rate GPT-3 Small 125M 0.5M 6.0 × 10−4 GPT-3 Medium 350M 1024 0.5M 3.0 × 10−4 GPT-3 Large 760M 1536 0.5M 2.5 × 10−4 GPT-3 XL 1.3B 2048 2.0 × 10−4 GPT-3 2.7B 2.7B 2560 1.6 × 10−4 GPT-3 6.7B 6.7B 4096 1.2 × 10−4 GPT-3 13B 13.0B 5140 1.0 × 10−4 GPT-3 175B or “GPT-3” 175.0B 12288 3.2M 0.6 × 10−4 Table 2.1: Sizes, architectures, and learning hyper-parameters (batch size in tokens and learning rate) of the models"
+        }
+      ],
+      "n_anchors": 2,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": false,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 12735.2,
+      "cost_cny": 0.00519,
+      "prompt_tokens": 2423,
+      "completion_tokens": 43,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S47",
+          "page": 5,
+          "score": 0.9734
+        },
+        {
+          "s_num": "S2",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S19",
+          "page": 2,
+          "score": 0.9394
+        },
+        {
+          "s_num": "S3",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S49",
+          "page": 6,
+          "score": 0.9364
+        },
+        {
+          "s_num": "S4",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S51",
+          "page": 6,
+          "score": 0.9328
+        },
+        {
+          "s_num": "S5",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S71",
+          "page": 8,
+          "score": 0.9189
+        },
+        {
+          "s_num": "S6",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8,
+          "score": 0.903
+        },
+        {
+          "s_num": "S7",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S85",
+          "page": 9,
+          "score": 0.8779
+        },
+        {
+          "s_num": "S8",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S74",
+          "page": 8,
+          "score": 0.8603
+        },
+        {
+          "s_num": "S9",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S51",
+          "page": 8,
+          "score": 0.9313
+        },
+        {
+          "s_num": "S10",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S345",
+          "page": 46,
+          "score": 0.8924
+        },
+        {
+          "s_num": "S11",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S134",
+          "page": 20,
+          "score": 0.8853
+        },
+        {
+          "s_num": "S12",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S291",
+          "page": 39,
+          "score": 0.8727
+        },
+        {
+          "s_num": "S13",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S435",
+          "page": 61,
+          "score": 0.867
+        },
+        {
+          "s_num": "S14",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S128",
+          "page": 19,
+          "score": 0.8603
+        },
+        {
+          "s_num": "S15",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S292",
+          "page": 39,
+          "score": 0.844
+        },
+        {
+          "s_num": "S16",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S129",
+          "page": 20,
+          "score": 0.8398
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_002",
+      "type": "comparison",
+      "question": "Longformer 最长能处理多少个 token，是 BERT 的多少倍？",
+      "answer": "4,096 token，是 BERT 的 8 倍",
+      "required_facts": [
+        [
+          "4096"
+        ],
+        [
+          "8倍",
+          "8 times longer",
+          "8x"
+        ]
+      ],
+      "prediction": "Longformer 可处理最长 4,096 个 token，是 BERT 的 8 倍 [S1]。",
+      "correct": true,
+      "papers": [
+        "longformer_2004.05150",
+        "bert_1810.04805"
+      ],
+      "gold_sources": [
+        {
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S53",
+          "page": 6
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S53",
+          "page": 6,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "The resulting model can process sequences up to 4,096 tokens long (8 times longer than BERT)5."
+        }
+      ],
+      "n_anchors": 1,
+      "citation_valid": true,
+      "number_ok": false,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": false,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 796.3,
+      "cost_cny": 0.004316,
+      "prompt_tokens": 2050,
+      "completion_tokens": 27,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S53",
+          "page": 6,
+          "score": 0.9955
+        },
+        {
+          "s_num": "S2",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 0.9598
+        },
+        {
+          "s_num": "S3",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S54",
+          "page": 6,
+          "score": 0.9412
+        },
+        {
+          "s_num": "S4",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S151",
+          "page": 16,
+          "score": 0.9385
+        },
+        {
+          "s_num": "S5",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S67",
+          "page": 7,
+          "score": 0.9129
+        },
+        {
+          "s_num": "S6",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S23",
+          "page": 3,
+          "score": 0.8935
+        },
+        {
+          "s_num": "S7",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S72",
+          "page": 8,
+          "score": 0.868
+        },
+        {
+          "s_num": "S8",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S87",
+          "page": 9,
+          "score": 0.8431
+        },
+        {
+          "s_num": "S9",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S28",
+          "page": 4,
+          "score": 0.9933
+        },
+        {
+          "s_num": "S10",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 0.962
+        },
+        {
+          "s_num": "S11",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S25",
+          "page": 3,
+          "score": 0.9446
+        },
+        {
+          "s_num": "S12",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S9",
+          "page": 1,
+          "score": 0.9223
+        },
+        {
+          "s_num": "S13",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S36",
+          "page": 4,
+          "score": 0.9118
+        },
+        {
+          "s_num": "S14",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S30",
+          "page": 4,
+          "score": 0.8907
+        },
+        {
+          "s_num": "S15",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S39",
+          "page": 5,
+          "score": 0.8835
+        },
+        {
+          "s_num": "S16",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S29",
+          "page": 4,
+          "score": 0.881
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_003",
+      "type": "comparison",
+      "question": "LLaMA 论文中，哪个较小的模型在多数基准上超过 GPT-3 175B？",
+      "answer": "LLaMA-13B",
+      "required_facts": [
+        [
+          "LLaMA-13B"
+        ]
+      ],
+      "prediction": "LLaMA-13B 在多数基准上超过 GPT-3（175B）[S1]。",
+      "correct": true,
+      "papers": [
+        "llama_2302.13971",
+        "gpt3_2005.14165"
+      ],
+      "gold_sources": [
+        {
+          "paper": "llama_2302.13971",
+          "chunk_id": "S1",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "llama_2302.13971",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "particular, LLaMA-13B outperforms GPT-3 (175B) on most benchmarks, and LLaMA- 65B is competitive with the best models,"
+        }
+      ],
+      "n_anchors": 1,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 483.4,
+      "cost_cny": 0.005454,
+      "prompt_tokens": 2635,
+      "completion_tokens": 23,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 0.9872
+        },
+        {
+          "s_num": "S2",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S35",
+          "page": 5,
+          "score": 0.9683
+        },
+        {
+          "s_num": "S3",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S37",
+          "page": 5,
+          "score": 0.9575
+        },
+        {
+          "s_num": "S4",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S23",
+          "page": 3,
+          "score": 0.9522
+        },
+        {
+          "s_num": "S5",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9069
+        },
+        {
+          "s_num": "S6",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S32",
+          "page": 4,
+          "score": 0.8653
+        },
+        {
+          "s_num": "S7",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S75",
+          "page": 10,
+          "score": 0.8625
+        },
+        {
+          "s_num": "S8",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S27",
+          "page": 4,
+          "score": 0.8616
+        },
+        {
+          "s_num": "S9",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S137",
+          "page": 21,
+          "score": 0.9598
+        },
+        {
+          "s_num": "S10",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S35",
+          "page": 6,
+          "score": 0.9446
+        },
+        {
+          "s_num": "S11",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S121",
+          "page": 18,
+          "score": 0.9431
+        },
+        {
+          "s_num": "S12",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S216",
+          "page": 32,
+          "score": 0.8821
+        },
+        {
+          "s_num": "S13",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S289",
+          "page": 39,
+          "score": 0.8782
+        },
+        {
+          "s_num": "S14",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S152",
+          "page": 23,
+          "score": 0.8237
+        },
+        {
+          "s_num": "S15",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S213",
+          "page": 31,
+          "score": 0.8236
+        },
+        {
+          "s_num": "S16",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S129",
+          "page": 20,
+          "score": 0.8217
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_004",
+      "type": "comparison",
+      "question": "GPT-3 与 Longformer 的最大输入上下文分别是多少 token？",
+      "answer": "GPT-3 是 2048 token；Longformer 是 4096 token",
+      "required_facts": [
+        [
+          "2048"
+        ],
+        [
+          "4096"
+        ]
+      ],
+      "prediction": "GPT-3 上下文窗口为 2048 token [S5]；Longformer 序列长度为 4096 token [S15]。",
+      "correct": true,
+      "papers": [
+        "gpt3_2005.14165",
+        "longformer_2004.05150"
+      ],
+      "gold_sources": [
+        {
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S54",
+          "page": 8
+        },
+        {
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S53",
+          "page": 6
+        },
+        {
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S67",
+          "page": 10
+        },
+        {
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S137",
+          "page": 14
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 2,
+      "gold_groups_total": 2,
+      "evidence_hit": true,
+      "anchor_groups_hit": 2,
+      "anchors": [
+        {
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S67",
+          "page": 10,
+          "score": 1.0,
+          "s_num": "S5",
+          "method": "cited",
+          "quote": "K can be any value from 0 to the maximum amount allowed by the model’s context window, which is nctx = 2048 for all models and typically fits 10 to 100 examples."
+        },
+        {
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S137",
+          "page": 14,
+          "score": 1.0,
+          "s_num": "S15",
+          "method": "cited",
+          "quote": "concatenate them to as much context as possible up to the model sequence length (512 for RoBERTa, 4,096 for Longformer), run the sequence through the model, collect the output activations, and repeat until all of the context is exhausted (for all models except Longformer-large, where we just include the first 4,096 length sequence due to memory re- quirements)."
+        }
+      ],
+      "n_anchors": 2,
+      "citation_valid": true,
+      "number_ok": false,
+      "term_ok": false,
+      "refused": false,
+      "gate_pass": false,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 1027.1,
+      "cost_cny": 0.004284,
+      "prompt_tokens": 2026,
+      "completion_tokens": 29,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S231",
+          "page": 33,
+          "score": 0.9057
+        },
+        {
+          "s_num": "S2",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S138",
+          "page": 21,
+          "score": 0.8853
+        },
+        {
+          "s_num": "S3",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S302",
+          "page": 40,
+          "score": 0.8851
+        },
+        {
+          "s_num": "S4",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S18",
+          "page": 4,
+          "score": 0.8683
+        },
+        {
+          "s_num": "S5",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S67",
+          "page": 10,
+          "score": 0.8682
+        },
+        {
+          "s_num": "S6",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S232",
+          "page": 33,
+          "score": 0.8626
+        },
+        {
+          "s_num": "S7",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S113",
+          "page": 17,
+          "score": 0.8496
+        },
+        {
+          "s_num": "S8",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S27",
+          "page": 5,
+          "score": 0.844
+        },
+        {
+          "s_num": "S9",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S43",
+          "page": 5,
+          "score": 0.9446
+        },
+        {
+          "s_num": "S10",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S65",
+          "page": 7,
+          "score": 0.9113
+        },
+        {
+          "s_num": "S11",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S151",
+          "page": 16,
+          "score": 0.9104
+        },
+        {
+          "s_num": "S12",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S135",
+          "page": 14,
+          "score": 0.9003
+        },
+        {
+          "s_num": "S13",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S150",
+          "page": 15,
+          "score": 0.8867
+        },
+        {
+          "s_num": "S14",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S87",
+          "page": 9,
+          "score": 0.884
+        },
+        {
+          "s_num": "S15",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S137",
+          "page": 14,
+          "score": 0.8771
+        },
+        {
+          "s_num": "S16",
+          "paper": "longformer_2004.05150",
+          "chunk_id": "S42",
+          "page": 5,
+          "score": 0.8641
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_005",
+      "type": "comparison",
+      "question": "只用 8 个 chain-of-thought 示例时，PaLM 540B 在 GSM8K 上超过了哪个带 verifier 的微调模型？",
+      "answer": "带 verifier 的 finetuned GPT-3（finetuned GPT-3 with a verifier）",
+      "required_facts": [
+        [
+          "finetunedGPT-3",
+          "finetuned GPT-3",
+          "微调的GPT-3",
+          "微调GPT-3",
+          "finetuned模型"
+        ],
+        [
+          "verifier",
+          "验证器"
+        ]
+      ],
+      "prediction": "超过了带 verifier 的微调 GPT-3 [S1]。",
+      "correct": true,
+      "papers": [
+        "cot_2201.11903",
+        "gpt3_2005.14165"
+      ],
+      "gold_sources": [
+        {
+          "paper": "cot_2201.11903",
+          "chunk_id": "S3",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "cot_2201.11903",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "For instance, prompting a PaLM 540B with just eight chain-of-thought exemplars achieves state-of-the-art accuracy on the GSM8K benchmark of math word problems, surpassing even finetuned GPT-3 with a verifier."
+        }
+      ],
+      "n_anchors": 1,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 726.2,
+      "cost_cny": 0.004386,
+      "prompt_tokens": 2133,
+      "completion_tokens": 15,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9689
+        },
+        {
+          "s_num": "S2",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S59",
+          "page": 7,
+          "score": 0.9678
+        },
+        {
+          "s_num": "S3",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S39",
+          "page": 5,
+          "score": 0.9562
+        },
+        {
+          "s_num": "S4",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S7",
+          "page": 2,
+          "score": 0.947
+        },
+        {
+          "s_num": "S5",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S45",
+          "page": 6,
+          "score": 0.903
+        },
+        {
+          "s_num": "S6",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S13",
+          "page": 2,
+          "score": 0.8998
+        },
+        {
+          "s_num": "S7",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S60",
+          "page": 7,
+          "score": 0.8858
+        },
+        {
+          "s_num": "S8",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S40",
+          "page": 5,
+          "score": 0.8645
+        },
+        {
+          "s_num": "S9",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S89",
+          "page": 13,
+          "score": 0.9562
+        },
+        {
+          "s_num": "S10",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S121",
+          "page": 18,
+          "score": 0.9417
+        },
+        {
+          "s_num": "S11",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S95",
+          "page": 13,
+          "score": 0.8823
+        },
+        {
+          "s_num": "S12",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S43",
+          "page": 6,
+          "score": 0.8798
+        },
+        {
+          "s_num": "S13",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S127",
+          "page": 19,
+          "score": 0.8682
+        },
+        {
+          "s_num": "S14",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S120",
+          "page": 18,
+          "score": 0.8667
+        },
+        {
+          "s_num": "S15",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S31",
+          "page": 5,
+          "score": 0.849
+        },
+        {
+          "s_num": "S16",
+          "paper": "gpt3_2005.14165",
+          "chunk_id": "S393",
+          "page": 53,
+          "score": 0.8306
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_006",
+      "type": "single_fact",
+      "question": "RAG 使用哪一种检索器与哪一种生成器？",
+      "answer": "DPR 检索器 + BART 生成器",
+      "required_facts": [
+        [
+          "DPR",
+          "Dense Passage Retriever"
+        ],
+        [
+          "BART"
+        ]
+      ],
+      "prediction": "RAG 使用可微检索器 pη(z|x) [S1]，生成器为预训练 seq2seq 模型（BART）[S4][S6]。",
+      "correct": false,
+      "papers": [
+        "rag_2005.11401",
+        "dpr_2004.04906"
+      ],
+      "gold_sources": [
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S11",
+          "page": 2
+        },
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S43",
+          "page": 5
+        },
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S25",
+          "page": 3
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S16",
+          "page": 2,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y."
+        },
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S25",
+          "page": 3,
+          "score": 1.0,
+          "s_num": "S4",
+          "method": "cited",
+          "quote": "We refer to the BART generator parameters θ as the parametric memory henceforth."
+        },
+        {
+          "paper": "rag_2005.11401",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S6",
+          "method": "cited",
+          "quote": "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense"
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 1065.6,
+      "cost_cny": 0.004454,
+      "prompt_tokens": 2075,
+      "completion_tokens": 38,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S16",
+          "page": 2,
+          "score": 0.9816
+        },
+        {
+          "s_num": "S2",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S4",
+          "page": 1,
+          "score": 0.9734
+        },
+        {
+          "s_num": "S3",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S61",
+          "page": 7,
+          "score": 0.9363
+        },
+        {
+          "s_num": "S4",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S25",
+          "page": 3,
+          "score": 0.9325
+        },
+        {
+          "s_num": "S5",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S36",
+          "page": 5,
+          "score": 0.9023
+        },
+        {
+          "s_num": "S6",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.8907
+        },
+        {
+          "s_num": "S7",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S19",
+          "page": 3,
+          "score": 0.8805
+        },
+        {
+          "s_num": "S8",
+          "paper": "rag_2005.11401",
+          "chunk_id": "S43",
+          "page": 5,
+          "score": 0.8726
+        },
+        {
+          "s_num": "S9",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S9",
+          "page": 1,
+          "score": 0.9853
+        },
+        {
+          "s_num": "S10",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S41",
+          "page": 4,
+          "score": 0.9051
+        },
+        {
+          "s_num": "S11",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S118",
+          "page": 12,
+          "score": 0.9002
+        },
+        {
+          "s_num": "S12",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S102",
+          "page": 11,
+          "score": 0.8946
+        },
+        {
+          "s_num": "S13",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S48",
+          "page": 5,
+          "score": 0.8762
+        },
+        {
+          "s_num": "S14",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S54",
+          "page": 6,
+          "score": 0.8744
+        },
+        {
+          "s_num": "S15",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S20",
+          "page": 2,
+          "score": 0.8649
+        },
+        {
+          "s_num": "S16",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S87",
+          "page": 9,
+          "score": 0.8494
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_007",
+      "type": "single_fact",
+      "question": "在 Natural Questions 的 Top-20 检索准确率上，DPR 与 BM25 分别是多少？",
+      "answer": "DPR 78.4%，BM25 59.1%",
+      "required_facts": [
+        [
+          "78.4"
+        ],
+        [
+          "59.1"
+        ]
+      ],
+      "prediction": "DPR 为 78.4%，BM25 为 59.1% [S3][S5]。",
+      "correct": true,
+      "papers": [
+        "dpr_2004.04906"
+      ],
+      "gold_sources": [
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5
+        },
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S47",
+          "page": 5
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "With the exception of SQuAD, DPR performs consistently better than BM25 on all datasets."
+        },
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S42",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S5",
+          "method": "cited",
+          "quote": "Training Retriever Top-20 Top-100 TriviaQA TREC SQuAD TriviaQA TREC SQuAD None BM25 59.1 66.9 55.0 70.9 68.8 73.7 76.7 71.1 84.1 80.0 DPR 78.4 79.4 73.2 79.8 63.2 85.4 85.0 81.4 89.1 77.2 BM25 + DPR 76.6 79.8 71.0 85.2 71.5 83.8 84.5 80.5 92.7 81.3 Multi DPR 79.4 78.8 75.0 89.1 51.6 86.0 84.7 82.9 93.9 67.6 BM25 + DPR 78.0 79.9 74.7 88.5 66.2 83.9 84.4 82.3 94.1 78.6 Table 2: Top-20 & Top-100 retrieval accuracy on test sets, measured as the percentage of top 20/100 retrieved"
+        }
+      ],
+      "n_anchors": 2,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 362.5,
+      "cost_cny": 0.003208,
+      "prompt_tokens": 1504,
+      "completion_tokens": 25,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S60",
+          "page": 6,
+          "score": 0.9872
+        },
+        {
+          "s_num": "S2",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S117",
+          "page": 12,
+          "score": 0.9544
+        },
+        {
+          "s_num": "S3",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5,
+          "score": 0.9531
+        },
+        {
+          "s_num": "S4",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S57",
+          "page": 6,
+          "score": 0.9351
+        },
+        {
+          "s_num": "S5",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S42",
+          "page": 5,
+          "score": 0.9233
+        },
+        {
+          "s_num": "S6",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S48",
+          "page": 5,
+          "score": 0.8918
+        },
+        {
+          "s_num": "S7",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S72",
+          "page": 8,
+          "score": 0.8765
+        },
+        {
+          "s_num": "S8",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S12",
+          "page": 2,
+          "score": 0.8747
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_008",
+      "type": "single_fact",
+      "question": "FlashAttention 在 BERT-large、GPT-2 与 long-range arena 上分别取得多少加速？",
+      "answer": "BERT-large 端到端 15%；GPT-2 3×；long-range arena 2.4×",
+      "required_facts": [
+        [
+          "15%"
+        ],
+        [
+          "3×",
+          "3x",
+          "3倍"
+        ],
+        [
+          "2.4×",
+          "2.4x",
+          "2.4倍"
+        ]
+      ],
+      "prediction": "BERT-large 加速 15% [S1][S2][S3]；GPT-2 加速 3× [S1][S2][S3]；long-range arena 加速 2.4× [S1][S2][S3]。",
+      "correct": true,
+      "papers": [
+        "flashattention_2205.14135"
+      ],
+      "gold_sources": [
+        {
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S3",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "length 1K), and 2.4× speedup on long-range arena (seq."
+        },
+        {
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S18",
+          "page": 3,
+          "score": 1.0,
+          "s_num": "S2",
+          "method": "cited",
+          "quote": "length 512) 15% faster than the training speed record in MLPerf 1.1 [58], GPT2 (seq."
+        },
+        {
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S54",
+          "page": 7,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "FlashAttention speeds up the long-range arena (LRA) benchmark 2.4×."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 572.2,
+      "cost_cny": 0.003116,
+      "prompt_tokens": 1330,
+      "completion_tokens": 57,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9977
+        },
+        {
+          "s_num": "S2",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S18",
+          "page": 3,
+          "score": 0.9683
+        },
+        {
+          "s_num": "S3",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S54",
+          "page": 7,
+          "score": 0.9531
+        },
+        {
+          "s_num": "S4",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S61",
+          "page": 8,
+          "score": 0.9483
+        },
+        {
+          "s_num": "S5",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S62",
+          "page": 8,
+          "score": 0.9254
+        },
+        {
+          "s_num": "S6",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S58",
+          "page": 7,
+          "score": 0.9144
+        },
+        {
+          "s_num": "S7",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S66",
+          "page": 8,
+          "score": 0.9116
+        },
+        {
+          "s_num": "S8",
+          "paper": "flashattention_2205.14135",
+          "chunk_id": "S19",
+          "page": 3,
+          "score": 0.8778
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_009",
+      "type": "comparison",
+      "question": "RoBERTa 与 BERT 的预训练对比中，移除 NSP loss 后的效果是什么？",
+      "answer": "与保留 NSP 的结果相当或略有提升（matches or slightly improves downstream task performance）",
+      "required_facts": [
+        [
+          "match",
+          "matches",
+          "相当",
+          "持平",
+          "等于",
+          "匹配",
+          "相同"
+        ],
+        [
+          "slightly impro",
+          "略优",
+          "略好",
+          "略有提升",
+          "略微提升",
+          "轻微提升",
+          "稍有提升",
+          "略提升",
+          "略有提升",
+          "略提高",
+          "稍有提高",
+          "略微优",
+          "略为优",
+          "稍微提升",
+          "略微提高",
+          "稍有改善",
+          "稍好"
+        ]
+      ],
+      "prediction": "RoBERTa：移除NSP loss匹配或略提升下游性能[S1]，FULL-SENTENCES无NSP在MNLI-m达84.7、SQuAD2.0达79.1[S5]。BERT：移除NSP显著损害QNLI、MNLI、SQuAD 1.1性能[S10]，No NSP的QNLI 84.9低于BERTBASE 88.4[S15]。",
+      "correct": true,
+      "papers": [
+        "roberta_1907.11692",
+        "bert_1810.04805"
+      ],
+      "gold_sources": [
+        {
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S43",
+          "page": 5
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S43",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "We find that this setting outperforms the originally published BERTBASE results and that removing the NSP loss matches or slightly improves downstream task performance, in contrast to Devlin et al."
+        },
+        {
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S38",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S5",
+          "method": "cited",
+          "quote": "Model SQuAD 1.1/2.0 MNLI-m SST-2 RACE Our reimplementation (with NSP loss): SEGMENT-PAIR 90.4/78.7 84.0 92.9 64.2 SENTENCE-PAIR 88.7/76.2 82.9 92.1 63.0 Our reimplementation (without NSP loss): FULL-SENTENCES 90.4/79.1 84.7 92.5 64.8 DOC-SENTENCES 90.6/79.7 84.7 92.7 65.6 BERTBASE 88.5/76.3 84.3 92.8 64.3 XLNetBASE (K = 7) –/81.3 85.8 92.7 66.1 XLNetBASE (K = 6) –/81.0 85.6 93.4 66.7 Table 2: Development set results for base models pretrained over BOOKCORPUS and WIKIPEDIA."
+        },
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S69",
+          "page": 8,
+          "score": 1.0,
+          "s_num": "S10",
+          "method": "cited",
+          "quote": "In Table 5, we show that removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1."
+        },
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S66",
+          "page": 8,
+          "score": 1.0,
+          "s_num": "S15",
+          "method": "cited",
+          "quote": "Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9 Table 5: Ablation over the pre-training tasks using the BERTBASE architecture."
+        }
+      ],
+      "n_anchors": 4,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": false,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 1173.6,
+      "cost_cny": 0.005316,
+      "prompt_tokens": 2286,
+      "completion_tokens": 93,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S43",
+          "page": 5,
+          "score": 1.0
+        },
+        {
+          "s_num": "S2",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S36",
+          "page": 4,
+          "score": 0.9816
+        },
+        {
+          "s_num": "S3",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S82",
+          "page": 10,
+          "score": 0.9562
+        },
+        {
+          "s_num": "S4",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S53",
+          "page": 6,
+          "score": 0.9385
+        },
+        {
+          "s_num": "S5",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S38",
+          "page": 5,
+          "score": 0.9069
+        },
+        {
+          "s_num": "S6",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S41",
+          "page": 5,
+          "score": 0.8984
+        },
+        {
+          "s_num": "S7",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S37",
+          "page": 4,
+          "score": 0.8983
+        },
+        {
+          "s_num": "S8",
+          "paper": "roberta_1907.11692",
+          "chunk_id": "S4",
+          "page": 1,
+          "score": 0.8971
+        },
+        {
+          "s_num": "S9",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S38",
+          "page": 4,
+          "score": 0.9933
+        },
+        {
+          "s_num": "S10",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S69",
+          "page": 8,
+          "score": 0.9728
+        },
+        {
+          "s_num": "S11",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S68",
+          "page": 8,
+          "score": 0.9553
+        },
+        {
+          "s_num": "S12",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S67",
+          "page": 8,
+          "score": 0.9449
+        },
+        {
+          "s_num": "S13",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S11",
+          "page": 2,
+          "score": 0.9391
+        },
+        {
+          "s_num": "S14",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S36",
+          "page": 4,
+          "score": 0.8921
+        },
+        {
+          "s_num": "S15",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S66",
+          "page": 8,
+          "score": 0.8839
+        },
+        {
+          "s_num": "S16",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S21",
+          "page": 3,
+          "score": 0.8525
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_010",
+      "type": "comparison",
+      "question": "ELECTRA 用哪一种预训练任务来替代 BERT 的 masked language modeling？",
+      "answer": "replaced token detection",
+      "required_facts": [
+        [
+          "replaced token detection",
+          "替换 token 检测",
+          "替换token检测",
+          "替换词检测"
+        ]
+      ],
+      "prediction": "ELECTRA 用 replaced token detection（替换词检测）替代 MLM [S1][S2][S3]。",
+      "correct": true,
+      "papers": [
+        "electra_2003.10555",
+        "bert_1810.04805"
+      ],
+      "gold_sources": [
+        {
+          "paper": "electra_2003.10555",
+          "chunk_id": "S2",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "electra_2003.10555",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "As an alternative, we propose a more sample-efficient pre-training task called replaced token detection."
+        },
+        {
+          "paper": "electra_2003.10555",
+          "chunk_id": "S6",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S2",
+          "method": "cited",
+          "quote": "As an alternative, we propose replaced token detection, a pre-training task in which the model learns to distinguish real input tokens from plausible but synthetically generated replacements."
+        },
+        {
+          "paper": "electra_2003.10555",
+          "chunk_id": "S80",
+          "page": 10,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "We have proposed replaced token detection, a new self-supervised task for language representation learning."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": false,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 654.3,
+      "cost_cny": 0.004214,
+      "prompt_tokens": 2007,
+      "completion_tokens": 25,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 0.9839
+        },
+        {
+          "s_num": "S2",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S6",
+          "page": 1,
+          "score": 0.9634
+        },
+        {
+          "s_num": "S3",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S80",
+          "page": 10,
+          "score": 0.9364
+        },
+        {
+          "s_num": "S4",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S66",
+          "page": 8,
+          "score": 0.9349
+        },
+        {
+          "s_num": "S5",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S54",
+          "page": 7,
+          "score": 0.9132
+        },
+        {
+          "s_num": "S6",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9127
+        },
+        {
+          "s_num": "S7",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S62",
+          "page": 8,
+          "score": 0.8898
+        },
+        {
+          "s_num": "S8",
+          "paper": "electra_2003.10555",
+          "chunk_id": "S9",
+          "page": 2,
+          "score": 0.8724
+        },
+        {
+          "s_num": "S9",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 0.9754
+        },
+        {
+          "s_num": "S10",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S9",
+          "page": 1,
+          "score": 0.9728
+        },
+        {
+          "s_num": "S11",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S31",
+          "page": 4,
+          "score": 0.9718
+        },
+        {
+          "s_num": "S12",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S11",
+          "page": 2,
+          "score": 0.9553
+        },
+        {
+          "s_num": "S13",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S23",
+          "page": 3,
+          "score": 0.9385
+        },
+        {
+          "s_num": "S14",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S10",
+          "page": 2,
+          "score": 0.9328
+        },
+        {
+          "s_num": "S15",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S40",
+          "page": 5,
+          "score": 0.877
+        },
+        {
+          "s_num": "S16",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S22",
+          "page": 3,
+          "score": 0.8751
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_011",
+      "type": "single_fact",
+      "question": "Self-RAG 使用哪一种特殊 token 来实现按需检索与自我反思？",
+      "answer": "reflection tokens",
+      "required_facts": [
+        [
+          "reflection tokens",
+          "reflection token",
+          "反思token",
+          "反思 token",
+          "反射token",
+          "反射 token"
+        ]
+      ],
+      "prediction": "Self-RAG 使用 reflection tokens（反思 token）实现按需检索与自我反思 [S1][S2]。这些 token 分为 retrieval tokens 和 critique tokens，分别指示检索需求与生成质量 [S4]。",
+      "correct": true,
+      "papers": [
+        "selfrag_2310.11511"
+      ],
+      "gold_sources": [
+        {
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S3",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "We introduce a new framework called Self-Reflective Retrieval-Augmented Gen- eration (SELF-RAG) that enhances an LM’s quality and factuality through retrieval and self-reflection."
+        },
+        {
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S94",
+          "page": 10,
+          "score": 1.0,
+          "s_num": "S2",
+          "method": "cited",
+          "quote": "SELF-RAG trains an LM to learn to retrieve, generate, and critique text passages and its own generation by predicting the next tokens from its original vocabulary as well as newly added special tokens, called reflection tokens."
+        },
+        {
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S7",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S4",
+          "method": "cited",
+          "quote": "Reflection tokens are categorized into retrieval and critique tokens to indicate the need for retrieval and its generation quality respectively (Figure 1 right)."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 503.5,
+      "cost_cny": 0.002524,
+      "prompt_tokens": 1074,
+      "completion_tokens": 47,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9892
+        },
+        {
+          "s_num": "S2",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S94",
+          "page": 10,
+          "score": 0.9862
+        },
+        {
+          "s_num": "S3",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S26",
+          "page": 3,
+          "score": 0.9427
+        },
+        {
+          "s_num": "S4",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S7",
+          "page": 1,
+          "score": 0.9207
+        },
+        {
+          "s_num": "S5",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S22",
+          "page": 3,
+          "score": 0.916
+        },
+        {
+          "s_num": "S6",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S28",
+          "page": 3,
+          "score": 0.8983
+        },
+        {
+          "s_num": "S7",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S79",
+          "page": 9,
+          "score": 0.8867
+        },
+        {
+          "s_num": "S8",
+          "paper": "selfrag_2310.11511",
+          "chunk_id": "S23",
+          "page": 3,
+          "score": 0.8722
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_012",
+      "type": "comparison",
+      "question": "ReAct 与 Chain-of-Thought 的核心区别是什么？",
+      "answer": "ReAct 将推理轨迹与任务动作交错，可调用外部工具；CoT 只生成推理步骤",
+      "required_facts": [
+        [
+          "reason",
+          "推理"
+        ],
+        [
+          "action",
+          "动作",
+          "行动"
+        ],
+        [
+          "external",
+          "tool",
+          "environment",
+          "外部",
+          "工具",
+          "环境"
+        ]
+      ],
+      "prediction": "ReAct 将推理与行动交错生成，推理轨迹可引导并更新行动计划 [S7]；CoT 仅生成推理、是静态黑箱，未与外部世界接轨 [S6]。ReAct 更事实、有据，CoT 推理结构更准但易幻觉 [S8]。",
+      "correct": true,
+      "papers": [
+        "react_2210.03629",
+        "cot_2201.11903"
+      ],
+      "gold_sources": [
+        {
+          "paper": "react_2210.03629",
+          "chunk_id": "S1",
+          "page": 1
+        },
+        {
+          "paper": "react_2210.03629",
+          "chunk_id": "S2",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "react_2210.03629",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S7",
+          "method": "cited",
+          "quote": "across tasks in language understanding and interactive decision making, their abilities for reasoning (e.g."
+        },
+        {
+          "paper": "react_2210.03629",
+          "chunk_id": "S16",
+          "page": 2,
+          "score": 1.0,
+          "s_num": "S6",
+          "method": "cited",
+          "quote": "However, this “chain-of-thought” reasoning is a static black box, in that the model uses its own internal representations to generate thoughts and is not grounded in the external world, which limits its ability to reason reactively or update its knowledge."
+        },
+        {
+          "paper": "react_2210.03629",
+          "chunk_id": "S44",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S8",
+          "method": "cited",
+          "quote": "the problem solving process demonstrated by ReAct is more factual and grounded, whereas CoT is more accurate in formulating reasoning structure but can easily suffer from hallucinated facts or thoughts."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 714.3,
+      "cost_cny": 0.004888,
+      "prompt_tokens": 2176,
+      "completion_tokens": 67,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "react_2210.03629",
+          "chunk_id": "S15",
+          "page": 2,
+          "score": 0.9611
+        },
+        {
+          "s_num": "S2",
+          "paper": "react_2210.03629",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9268
+        },
+        {
+          "s_num": "S3",
+          "paper": "react_2210.03629",
+          "chunk_id": "S59",
+          "page": 7,
+          "score": 0.9189
+        },
+        {
+          "s_num": "S4",
+          "paper": "react_2210.03629",
+          "chunk_id": "S42",
+          "page": 5,
+          "score": 0.9097
+        },
+        {
+          "s_num": "S5",
+          "paper": "react_2210.03629",
+          "chunk_id": "S73",
+          "page": 9,
+          "score": 0.9081
+        },
+        {
+          "s_num": "S6",
+          "paper": "react_2210.03629",
+          "chunk_id": "S16",
+          "page": 2,
+          "score": 0.9069
+        },
+        {
+          "s_num": "S7",
+          "paper": "react_2210.03629",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 0.8829
+        },
+        {
+          "s_num": "S8",
+          "paper": "react_2210.03629",
+          "chunk_id": "S44",
+          "page": 5,
+          "score": 0.879
+        },
+        {
+          "s_num": "S9",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S35",
+          "page": 4,
+          "score": 0.962
+        },
+        {
+          "s_num": "S10",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S13",
+          "page": 2,
+          "score": 0.955
+        },
+        {
+          "s_num": "S11",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S71",
+          "page": 9,
+          "score": 0.9238
+        },
+        {
+          "s_num": "S12",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S27",
+          "page": 4,
+          "score": 0.9189
+        },
+        {
+          "s_num": "S13",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S40",
+          "page": 5,
+          "score": 0.903
+        },
+        {
+          "s_num": "S14",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S6",
+          "page": 1,
+          "score": 0.8998
+        },
+        {
+          "s_num": "S15",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S19",
+          "page": 3,
+          "score": 0.895
+        },
+        {
+          "s_num": "S16",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S37",
+          "page": 5,
+          "score": 0.8934
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_013",
+      "type": "comparison",
+      "question": "T5 的 baseline/base 模型有多少参数，与 BERT-base 相比如何？",
+      "answer": "T5-base 约 220M；BERT-base 110M",
+      "required_facts": [
+        [
+          "220M",
+          "220 million",
+          "2.2亿"
+        ],
+        [
+          "110M",
+          "110 million",
+          "1.1亿"
+        ]
+      ],
+      "prediction": "T5 baseline/Base 约 220M 参数 [S2][S3]；BERT-base 为 110M 参数 [S9]。T5 Base 约为 BERT-base 的两倍。",
+      "correct": true,
+      "papers": [
+        "t5_1910.10683",
+        "bert_1810.04805"
+      ],
+      "gold_sources": [
+        {
+          "paper": "t5_1910.10683",
+          "chunk_id": "S78",
+          "page": 11
+        },
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8
+        },
+        {
+          "paper": "t5_1910.10683",
+          "chunk_id": "S241",
+          "page": 34
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 2,
+      "gold_groups_total": 2,
+      "evidence_hit": true,
+      "anchor_groups_hit": 2,
+      "anchors": [
+        {
+          "paper": "t5_1910.10683",
+          "chunk_id": "S241",
+          "page": 34,
+          "score": 1.0,
+          "s_num": "S2",
+          "method": "cited",
+          "quote": "How should you use it?” We start with our baseline model, which has 220M parameters and is pre-trained and fine-tuned for 219 and 218 steps respectively."
+        },
+        {
+          "paper": "t5_1910.10683",
+          "chunk_id": "S258",
+          "page": 36,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "This is our baseline model, whose hyperparameters are described in Section 3.1.1."
+        },
+        {
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8,
+          "score": 1.0,
+          "s_num": "S9",
+          "method": "cited",
+          "quote": "By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": false,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 760.0,
+      "cost_cny": 0.004678,
+      "prompt_tokens": 2159,
+      "completion_tokens": 45,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S279",
+          "page": 39,
+          "score": 0.964
+        },
+        {
+          "s_num": "S2",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S241",
+          "page": 34,
+          "score": 0.9522
+        },
+        {
+          "s_num": "S3",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S258",
+          "page": 36,
+          "score": 0.9345
+        },
+        {
+          "s_num": "S4",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S132",
+          "page": 19,
+          "score": 0.931
+        },
+        {
+          "s_num": "S5",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S291",
+          "page": 41,
+          "score": 0.9165
+        },
+        {
+          "s_num": "S6",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S288",
+          "page": 40,
+          "score": 0.9072
+        },
+        {
+          "s_num": "S7",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S292",
+          "page": 41,
+          "score": 0.8983
+        },
+        {
+          "s_num": "S8",
+          "paper": "t5_1910.10683",
+          "chunk_id": "S240",
+          "page": 34,
+          "score": 0.884
+        },
+        {
+          "s_num": "S9",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S75",
+          "page": 8,
+          "score": 0.9862
+        },
+        {
+          "s_num": "S10",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S65",
+          "page": 7,
+          "score": 0.9853
+        },
+        {
+          "s_num": "S11",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S63",
+          "page": 7,
+          "score": 0.9661
+        },
+        {
+          "s_num": "S12",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S23",
+          "page": 3,
+          "score": 0.9433
+        },
+        {
+          "s_num": "S13",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S84",
+          "page": 9,
+          "score": 0.8933
+        },
+        {
+          "s_num": "S14",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S21",
+          "page": 3,
+          "score": 0.8859
+        },
+        {
+          "s_num": "S15",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S47",
+          "page": 5,
+          "score": 0.8592
+        },
+        {
+          "s_num": "S16",
+          "paper": "bert_1810.04805",
+          "chunk_id": "S44",
+          "page": 5,
+          "score": 0.8536
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_014",
+      "type": "comparison",
+      "question": "LLaMA 的哪个版本与 PaLM-540B 具有竞争力？",
+      "answer": "LLaMA-65B",
+      "required_facts": [
+        [
+          "LLaMA-65B"
+        ]
+      ],
+      "prediction": "LLaMA-65B 与 PaLM-540B 具有竞争力 [S1][S3]。",
+      "correct": true,
+      "papers": [
+        "llama_2302.13971",
+        "cot_2201.11903"
+      ],
+      "gold_sources": [
+        {
+          "paper": "llama_2302.13971",
+          "chunk_id": "S37",
+          "page": 5
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "llama_2302.13971",
+          "chunk_id": "S37",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "On these benchmarks, LLaMA-65B is competitive with PaLM-540B, and, LLaMA-13B outperforms GPT-3 by a few percents."
+        },
+        {
+          "paper": "llama_2302.13971",
+          "chunk_id": "S89",
+          "page": 11,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "notably, LLaMA-13B outperforms GPT-3 while being more than 10× smaller, and LLaMA-65B is competitive with Chinchilla-70B and PaLM-540B."
+        }
+      ],
+      "n_anchors": 2,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 710.6,
+      "cost_cny": 0.004434,
+      "prompt_tokens": 2125,
+      "completion_tokens": 23,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S37",
+          "page": 5,
+          "score": 1.0
+        },
+        {
+          "s_num": "S2",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S7",
+          "page": 1,
+          "score": 0.9715
+        },
+        {
+          "s_num": "S3",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S89",
+          "page": 11,
+          "score": 0.9553
+        },
+        {
+          "s_num": "S4",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S6",
+          "page": 1,
+          "score": 0.9477
+        },
+        {
+          "s_num": "S5",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S35",
+          "page": 5,
+          "score": 0.9449
+        },
+        {
+          "s_num": "S6",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 0.8998
+        },
+        {
+          "s_num": "S7",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S62",
+          "page": 8,
+          "score": 0.8901
+        },
+        {
+          "s_num": "S8",
+          "paper": "llama_2302.13971",
+          "chunk_id": "S46",
+          "page": 6,
+          "score": 0.8724
+        },
+        {
+          "s_num": "S9",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S51",
+          "page": 6,
+          "score": 0.9782
+        },
+        {
+          "s_num": "S10",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S38",
+          "page": 5,
+          "score": 0.9705
+        },
+        {
+          "s_num": "S11",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S22",
+          "page": 3,
+          "score": 0.9363
+        },
+        {
+          "s_num": "S12",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S37",
+          "page": 5,
+          "score": 0.9242
+        },
+        {
+          "s_num": "S13",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S65",
+          "page": 8,
+          "score": 0.9153
+        },
+        {
+          "s_num": "S14",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S17",
+          "page": 3,
+          "score": 0.8915
+        },
+        {
+          "s_num": "S15",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S63",
+          "page": 8,
+          "score": 0.8642
+        },
+        {
+          "s_num": "S16",
+          "paper": "cot_2201.11903",
+          "chunk_id": "S46",
+          "page": 6,
+          "score": 0.844
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_015",
+      "type": "single_fact",
+      "question": "REALM 预训练知识检索器时，使用了哪种学习信号？",
+      "answer": "masked language modeling（MLM，掩码语言模型）",
+      "required_facts": [
+        [
+          "masked language modeling",
+          "MLM",
+          "掩码语言模型"
+        ]
+      ],
+      "prediction": "使用掩码语言建模（masked language modeling）作为学习信号 [S1]，即 MLM 损失 [S3]。",
+      "correct": true,
+      "papers": [
+        "realm_2002.08909"
+      ],
+      "gold_sources": [
+        {
+          "paper": "realm_2002.08909",
+          "chunk_id": "S2",
+          "page": 1
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "realm_2002.08909",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S1",
+          "method": "cited",
+          "quote": "For the first time, we show how to pre- train such a knowledge retriever in an unsuper- vised manner, using masked language model- ing as the learning signal and backpropagating through a retrieval step that considers millions of documents."
+        },
+        {
+          "paper": "realm_2002.08909",
+          "chunk_id": "S32",
+          "page": 4,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "language modeling (MLM) loss as in Devlin et al."
+        }
+      ],
+      "n_anchors": 2,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 566.8,
+      "cost_cny": 0.002446,
+      "prompt_tokens": 1115,
+      "completion_tokens": 27,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S2",
+          "page": 1,
+          "score": 0.9816
+        },
+        {
+          "s_num": "S2",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S5",
+          "page": 1,
+          "score": 0.958
+        },
+        {
+          "s_num": "S3",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S32",
+          "page": 4,
+          "score": 0.9531
+        },
+        {
+          "s_num": "S4",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S75",
+          "page": 8,
+          "score": 0.9362
+        },
+        {
+          "s_num": "S5",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S43",
+          "page": 5,
+          "score": 0.8981
+        },
+        {
+          "s_num": "S6",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S7",
+          "page": 1,
+          "score": 0.8924
+        },
+        {
+          "s_num": "S7",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S42",
+          "page": 5,
+          "score": 0.8668
+        },
+        {
+          "s_num": "S8",
+          "paper": "realm_2002.08909",
+          "chunk_id": "S1",
+          "page": 1,
+          "score": 0.8582
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_016",
+      "type": "single_fact",
+      "question": "在 DPR 的五个检索数据集中，哪一个数据集是 DPR 未能稳定优于 BM25 的？",
+      "answer": "SQuAD",
+      "required_facts": [
+        [
+          "SQuAD"
+        ]
+      ],
+      "prediction": "SQuAD 是例外，DPR 未能在该数据集上稳定优于 BM25 [S3]。",
+      "correct": true,
+      "papers": [
+        "dpr_2004.04906"
+      ],
+      "gold_sources": [
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "With the exception of SQuAD, DPR performs consistently better than BM25 on all datasets."
+        }
+      ],
+      "n_anchors": 1,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 611.6,
+      "cost_cny": 0.002694,
+      "prompt_tokens": 1255,
+      "completion_tokens": 23,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S48",
+          "page": 5,
+          "score": 0.9799
+        },
+        {
+          "s_num": "S2",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S74",
+          "page": 8,
+          "score": 0.9643
+        },
+        {
+          "s_num": "S3",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S46",
+          "page": 5,
+          "score": 0.964
+        },
+        {
+          "s_num": "S4",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S45",
+          "page": 5,
+          "score": 0.9307
+        },
+        {
+          "s_num": "S5",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S60",
+          "page": 6,
+          "score": 0.8983
+        },
+        {
+          "s_num": "S6",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S35",
+          "page": 4,
+          "score": 0.8927
+        },
+        {
+          "s_num": "S7",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S44",
+          "page": 5,
+          "score": 0.8921
+        },
+        {
+          "s_num": "S8",
+          "paper": "dpr_2004.04906",
+          "chunk_id": "S37",
+          "page": 4,
+          "score": 0.8811
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cross_017",
+      "type": "single_fact",
+      "question": "RAG 综述把 RAG 的发展分为哪三个范式？",
+      "answer": "Naive RAG、Advanced RAG、Modular RAG",
+      "required_facts": [
+        [
+          "Naive RAG"
+        ],
+        [
+          "Advanced RAG"
+        ],
+        [
+          "Modular RAG"
+        ]
+      ],
+      "prediction": "RAG 综述将 RAG 发展分为三个范式：Naive RAG、Advanced RAG 和 Modular RAG [S2][S3][S7]。",
+      "correct": true,
+      "papers": [
+        "rag_survey_2312.10997"
+      ],
+      "gold_sources": [
+        {
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S18",
+          "page": 2
+        }
+      ],
+      "retrieval_hit": true,
+      "retrieval_groups_hit": 1,
+      "gold_groups_total": 1,
+      "evidence_hit": true,
+      "anchor_groups_hit": 1,
+      "anchors": [
+        {
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S162",
+          "page": 16,
+          "score": 1.0,
+          "s_num": "S2",
+          "method": "cited",
+          "quote": "The analysis outlines three developmental paradigms within the RAG framework: Naive, Advanced, and Modu- lar RAG, each representing a progressive enhancement over its predecessors."
+        },
+        {
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S18",
+          "page": 2,
+          "score": 1.0,
+          "s_num": "S3",
+          "method": "cited",
+          "quote": "The RAG research paradigm is continuously evolving, and we categorize it into three stages: Naive RAG, Advanced RAG, and Modular RAG, as showed in Figure 3."
+        },
+        {
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 1.0,
+          "s_num": "S7",
+          "method": "cited",
+          "quote": "This comprehensive review paper offers a detailed examination of the progression of RAG paradigms, encompassing the Naive RAG, the Advanced RAG, and the Modular RAG."
+        }
+      ],
+      "n_anchors": 3,
+      "citation_valid": true,
+      "number_ok": true,
+      "term_ok": true,
+      "refused": false,
+      "gate_pass": true,
+      "gate_reason": "",
+      "route": "cloud",
+      "escalated": false,
+      "answerable": true,
+      "model": "deepseek-chat",
+      "latency_ms": 751.2,
+      "cost_cny": 0.002308,
+      "prompt_tokens": 1010,
+      "completion_tokens": 36,
+      "retrieval": [
+        {
+          "s_num": "S1",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S19",
+          "page": 2,
+          "score": 0.9643
+        },
+        {
+          "s_num": "S2",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S162",
+          "page": 16,
+          "score": 0.9575
+        },
+        {
+          "s_num": "S3",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S18",
+          "page": 2,
+          "score": 0.9498
+        },
+        {
+          "s_num": "S4",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S29",
+          "page": 4,
+          "score": 0.9232
+        },
+        {
+          "s_num": "S5",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S9",
+          "page": 1,
+          "score": 0.9206
+        },
+        {
+          "s_num": "S6",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S8",
+          "page": 1,
+          "score": 0.9106
+        },
+        {
+          "s_num": "S7",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S3",
+          "page": 1,
+          "score": 0.9069
+        },
+        {
+          "s_num": "S8",
+          "paper": "rag_survey_2312.10997",
+          "chunk_id": "S10",
+          "page": 1,
+          "score": 0.8961
+        }
+      ],
+      "error": null
+    }
+  ]
+}

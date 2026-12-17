@@ -7,6 +7,7 @@
 
 > **国赛版（2026-12-15，D1–D11 文档定稿，代码 D1–D10）**：语料 **20 份 PDF / 19 篇独立工作 / 518 页 / 2670 块**；Agent 已有 DeepSeek Function Calling 多轮工具循环、**22 个工具**、本地引用图、Guardrails、`/agent` 工作台；M3 已接入 RapidOCR 扫描件、pdfplumber 表格、PDF 书签/字号标题树、1403 条结构化 References；M4 已接入轻量 ONNX Dense + RRF 混合检索；D6 为 71 条引用边补上**被引上下文、引用含金量、应付式引用标记**，并新增 **Future Work 语义聚类与时间线过滤**、`/graph` 图谱页；D7 新增 **arXiv 自动检索、论文推荐、Future Work 最新进展与下钻下载**、`/tracking` 页面；D8 新增 **基于引用图谱的自动综述生成**（6 节 / 10 条 [E#] 来源，可用 DeepSeek 生成 AI 综述稿）、`/survey` 页面与 `scripts/check_delivery.py` 交付前检查；D9 新增 **科研首页、标题树侧栏、双语对照与划词翻译、正文引用↔References 双向跳转**；D10 新增 **论文框架、学术翻译与 CSV→Matplotlib + Figure Caption 工作台**（`/writing`）。详见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md)。
 > **D12 更新（2026-12-16）**：公式候选抽取 + 离线 KaTeX、arXiv 关注列表/到期自动刷新、论文精读 LRU 缓存、20/32 并发压测 0 错误；**221** 项单元测试。
+> **D13 更新（2026-12-17）**：**238** 项单元测试；上传入口 v1/v7 同源版本冲突提醒（差异摘要 + 保留两版/用新版替换/取消，内置原件不覆盖）；独立跨论文评测 17 题（local 64.7% / cloud 94.1% / gated 64.7%，门禁 false accept 已披露）；18 考察点三档自评（完整 7 / 部分 11 / 整项未实现 0）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/>。
 > 下方「实测结果」是 **3 篇 / 115 题**同一判分口径下的最新重跑结果；D5 检索改为混合检索后三组策略均已重跑（见 [`docs/PlanR_进展.md`](docs/PlanR_进展.md) 第 2.7 节）。
 > 最终提交表单三字段与打包检查见 [`docs/国赛提交清单.md`](docs/国赛提交清单.md)。
 
@@ -26,11 +27,11 @@
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 在线演示 | <https://hanyue0-hybridmind.ms.show> | 2026-12-16 已覆盖部署 D12 功能版（`master@d48a20f`）并验证：公式 15 / 关注列表 2 / scheduler 运行（Space 原地址不变） |
-| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证（v1.2），27 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
+| 技术文档 | [`docs/HybridMind_技术文档.pdf`](docs/HybridMind_技术文档.pdf) | D11 重写、D12 增补公式/关注列表/并发验证，D13 增补三档自评/上传去重/跨论文评测（v1.3），28 页（≤30 页）；含 AI 选型、集成、Prompt 调优、创新点与 18 项自检 |
 | 作品介绍 | [`docs/HybridMind_作品介绍.pdf`](docs/HybridMind_作品介绍.pdf) / [`docs/国赛作品介绍.md`](docs/国赛作品介绍.md) | D11 重写，12 页；覆盖表单 7 项要求，Markdown 可作在线链接源 |
-| 演示视频 | `国赛/视频/HybridMind_国赛演示视频_最终版.mp4`（交付工作区，不入 Git） | **最终版已生成：5:38.38、1920×1080、25 fps、H.264 + AAC、约 27.2 MiB**；用户录制的 9 段配音已合入，102 条字幕已烧录，音频与字幕同名源文件在 `国赛/视频/`；旧 5:04 省赛视频留档于 `docs/HybridMind_演示视频_最终版.mp4` |
+| 演示视频 | `国赛/视频/HybridMind_国赛演示视频_最终版.mp4`（交付工作区，不入 Git）；公开视频 <https://www.bilibili.com/video/BV15AmRz2Ems/> | **最终版已生成：5:38.38、1920×1080、25 fps、H.264 + AAC、约 27.2 MiB**；用户录制的 9 段配音已合入，102 条字幕已烧录，音频与字幕同名源文件在 `国赛/视频/`；旧 5:04 省赛视频留档于 `docs/HybridMind_演示视频_最终版.mp4` |
 | 评测复现 | `scripts/check_delivery.py` / [`docs/PlanR_进展.md`](docs/PlanR_进展.md) | 最新 `--final --run-tests --report`：**PASS=67 / WARN=1 / FAIL=0 / PENDING=0**；唯一 WARN 是官方 img 原文件未公开（同版替代件） |
-| 代码仓库 | 本仓库 | **221** 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21 + D12 34） |
+| 代码仓库 | 本仓库 | **238** 项单元测试（旧 22 + 论文 26 + D1 14 + D2 9 + D3 18 + D4 7 + D5 11 + D6 22 + D7 14 + D8 10 + D9 13 + D10 21 + D12 34 + D13 17） |
 
 ## 界面预览
 
@@ -82,7 +83,7 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - 综述事实：34 组 Future Work 中 0 组达到 0.62 的自动解决阈值；F1/F2/F28 仍没有达到门槛的 2024+ 候选；外部候选仅作最新进展，不进入 `resolved_by`。
 - Agent 新增 `survey` 工具（共 **19 个**），规则规划器新增 `survey` 意图；证据合成支持综述来源，AI 综述稿会把重排后的 `[E#]` 映射回综述来源卡片。
 - 新页面 `/survey`：结构化综述正文、右侧 10 条来源卡片、`复制 Markdown`、`AI 综述稿`（调用云端模型并做引用校验）。API：`GET /api/survey`、`POST /api/survey/ai`。
-- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、221 项测试、22 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
+- 交付前检查：`scripts/check_delivery.py` 核对语料/图谱/缓存数字、238 项测试、22 个工具、文档同步与密钥/仓库合规，并生成 `国赛/11_交付前检查报告.md`。
 - 真实浏览器验证：`/survey` 加载正常；点击 `AI 综述稿` 后用 DeepSeek 生成成功，Guardrails `citation_valid=true`，AI 引用可映射回右侧来源卡片。
 
 **D9（版式阅读与科研入口）**：不改 chunk、检索与判分，115 题数字继续有效。本轮新增：
@@ -109,6 +110,13 @@ D5 检索从 BM25 换成 hybrid 后：chunk hit@5 0.941→0.950、page hit@5 96.
 - **arXiv 关注列表 + 到期刷新**：`app/tracking/watchlist.py`、`/api/arxiv/watchlist*`、`/tracking` 顶部关注列表；支持添加/删除/到期判定/手动刷新/后台调度（`WATCHLIST_AUTO_REFRESH=1`）或 `scripts/refresh_watchlist.py --due-only` 定时运行。默认 2 个关注主题与 12 条缓存候选。
 - **并发与内存**：`/api/paper/{name}/reading` 增加按文件签名失效的 32 项 LRU 缓存；预热后 20 并发 80/80（p95 359.72 ms）、32 并发 80/80（p95 697.51 ms）、全生命周期 Working Set 峰值 178.8 MiB，详见 [`docs/性能验证_D12.md`](docs/性能验证_D12.md)。
 - **官方测试件**：取得 udlbook 官方 release v5.0.3 的 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf`（2410 块/181 大纲项/22 s）与 arXiv v1/v7 原版；官方 `1706.03762v1_img.pdf` 原文件未公开，仍以 150dpi 无文本层替代件验证 OCR，详见 [`docs/官方测试件_D12.md`](docs/官方测试件_D12.md)。
+
+**D13（同源版本去重 / 独立跨论文评测 / 三档自评）**：同样不改 chunk、检索、判分与既有 115 题结果。本轮新增：
+
+- **上传入口版本去重**：在 `/paper` 上传 v1/v7 等同一工作的不同版本时，先弹出版本冲突对话框，展示已有版本、摘要相似度/句子增删/章节差异与保留建议；用户选「保留两版」「用新版替换」或「取消上传」，未选择前不写论文库。内置语料原件受保护、不静默覆盖，所有写入用唯一名称；API 与前端在 `app/upload_versions.py`、`app/web/main.py`、`app/web/static/paper.js`，见 [`docs/上传版本去重_D13.md`](docs/上传版本去重_D13.md)。
+- **独立跨论文评测**：新增 `data/eval_cross.jsonl`（10 道跨论文对比 + 7 道单篇事实，覆盖 15 个论文条目），`app/eval/run_eval_cross.py` 跑 local/cloud/gated 三组，结果单列在 [`docs/跨论文对比评测_D13.md`](docs/跨论文对比评测_D13.md)。检索 gold 组覆盖 17/17；准确率 local 64.7%、cloud 94.1%、gated 64.7%；**现有门禁在跨论文任务上 6 个错误全部 false accept**，如实披露、不改变原 115 题 85.2% 口径。
+- **考察点三档自评**：18 项均有入口或证据，自评为完整实现 7 / 部分实现 11 / 整项未实现 0；`scripts/check_delivery.py` 的报告新增实现完整度列与未实现子项说明，见 [`docs/考察点三档自评.md`](docs/考察点三档自评.md)。
+- 本轮回测：新增 `tests/test_upload_versions.py`（12）与 `tests/test_cross_eval.py`（5），全量 **238 项通过**；`node --check paper.js`、`py_compile` 通过。
 
 配套图：[`fig_paper_strategies.png`](docs/figures/fig_paper_strategies.png)、[`fig_paper_gate.png`](docs/figures/fig_paper_gate.png)、[`fig_paper_cost.png`](docs/figures/fig_paper_cost.png)。
 
@@ -206,7 +214,8 @@ python scripts/build_future_work.py      # Future Work 语义聚类 + 时间线
 python scripts/build_arxiv_tracking.py   # arXiv 推荐 + Future Work 最新进展（需外网）
 python scripts/rescore_rag.py        # 换判分口径后离线重判
 python scripts/make_figures_rag.py   # 三张图
-python -m unittest discover -s tests -t .   # 221 项测试
+python -m app.eval.run_eval_cross --eval-set cross --mode local   # 独立跨论文评测（另有 cloud / gated）
+python -m unittest discover -s tests -t .   # 238 项测试
 python scripts/check_delivery.py --strict --run-tests --report   # 交付前检查并写国赛/11_交付前检查报告.md
 ```
 
@@ -287,7 +296,7 @@ data/papers/             语料清单、PDF 与索引、citation_edges.json、fu
 - 表格跨行、跨页时分块会失效；混合检索下 101 道可答题的 page hit@5 为 98.0%（仍有 2 道未命中）；
 - 数字可溯只能排除「凭空编造」，不能排除「抄错列」；表格结构仍需更强的结构化解析；
 - 本地推理约 13.9 s/题（CPU），门控让最终上云的题也要先等这一次；通过率低于 30% 时应直接上云。
-- 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF，跨论文问答尚未建立独立评测集；
+- 20 篇语料目前服务跨论文检索 / 图谱 / Future Work；省赛 115 题没有覆盖新增 17 份 PDF；D13 已补一个 **17 题小样本**的独立跨论文诊断集（10 对比 + 7 事实，覆盖 15 个论文条目），但题量很小、使用给定目标论文路由，不是完整评测集或通用准确率保证，详见 `docs/跨论文对比评测_D13.md`；
 - Agent 已有 Function Calling 多轮工具循环、22 个工具、Guardrails、`/agent` 工作台、RapidOCR 扫描件、pdfplumber 表格、标题树与结构化 References；Dense+RRF 检索、引用含金量/被引上下文、Future Work 语义去重、arXiv 自动检索/推荐/下钻下载、引用图自动综述、双语阅读/引用双向跳转与 `/graph`、`/tracking`、`/survey` 已接入；D10 又接入 CSV→Matplotlib 图注、论文框架与整段学术翻译（`/writing`）；D12 已接入公式候选/离线 KaTeX、arXiv 关注列表/到期刷新与阅读缓存；
 - D8 综述是基于本地引用图 + D6/D7 缓存的**结构化领域综述草稿**，不是系统综述：主题名称来自语料 group 标签启发式，引用边只覆盖语料内部；AI 综述稿还需要云端模型，且做了 [E#] 引用校验，但外部候选仍未做全文核验；
 - D9 阅读数据为**块级**双语对齐，不是句级翻译对齐；引用标记是确定性匹配（数字/标签/作者-年份），跨 chunk、表格内和特殊排版可能漏检；无云端模型时划词翻译降级到本地 1.5B，质量与时延都不如云端；
@@ -303,6 +312,7 @@ data/papers/             语料清单、PDF 与索引、citation_edges.json、fu
 - References 解析与标题树都是确定性启发式：References 共 1403 条（编号/标签/悬挂缩进），个别 PDF 的断词、双栏或跨页排版仍需人工抽检；DPR/Longformer/Lost 等无书签论文的标题树仍较稀疏；
 - RapidOCR 在无 GPU 的笔记本上很慢：15 页扫描件实测 1040 s（约 69 s/页），得到 74 个 chunk / 31,302 字符；表格抽取对跨页/合并单元格仍会丢失结构（D4 已如实记录，D10 未专门重做表格测试）；
 - 官方 `1706.03762v1_img.pdf` 原文件仍未公开；D12 已取得 arXiv v1/v7 原版与 udlbook 官方 release v5.0.3 的 541 页 `UnderstandingDeepLearning_02_09_26_C.pdf`（2410 块），扫描件继续用同版 150dpi 无文本层替代件；官方测试件不混入 20 篇语料统计。
+- D13 跨论文评测显示：local/gated 准确率 64.7%，cloud 94.1%；6 道 local 错题均通过现有证据门禁（false accept），说明该门禁是单篇锚点/数字一致性检查，不是跨论文语义正确性判定。门禁只升级了 2/17。
 
 ## 许可
 
